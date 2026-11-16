@@ -1,6 +1,7 @@
 
 #include "stdafx.h"
 #include "UI/HUD/BuffStrip.h"
+#include "GameLogic/Buffs/BuffCountdown.h"
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
@@ -117,6 +118,15 @@ std::vector<UI::RmlBridge::Tooltip::Line> BuildTooltip(eBuffState buff,
 
     std::wstring bufftime;
     g_BuffStringTime(buff, bufftime);
+    if (bufftime.empty())
+    {
+        // MU Volta: skill buffs have the server's countdown instead of an item time.
+        if (const auto left = GameLogic::Buffs::HeroBuffCountdown().RemainingSeconds(buff, std::chrono::steady_clock::now()))
+        {
+            bufftime = GameLogic::Buffs::BuffCountdown::LongText(*left);
+        }
+    }
+
     if (!bufftime.empty())
     {
         wchar_t durLine[128] = {};
@@ -167,6 +177,7 @@ void CBuffStrip::BindRmlModel(Rml::DataModelConstructor& c, BuffStripRmlModel& m
     // call, including on a theme switch -- no guard here.
     auto buff = c.RegisterStruct<BuffEntry>();
     buff.RegisterMember("decorator", &BuffEntry::decorator);
+    buff.RegisterMember("timer", &BuffEntry::timer);
     c.RegisterArray<std::vector<BuffEntry>>();
 
     c.BindEventCallback("buff_cancel",
@@ -248,11 +259,16 @@ void CBuffStrip::SyncRmlModel()
 
     // Slot positions are the stylesheets' own: #panel wraps its 20x28 slots at 8 per row, which is
     // what native's own counters produced. Order here is the order they appear.
+    const auto now = std::chrono::steady_clock::now();
     for (eBuffState buff : buffstate)
     {
         BuffEntry entry;
 
         entry.decorator = BuildIconDecorator(buff);
+        if (const auto left = GameLogic::Buffs::HeroBuffCountdown().RemainingSeconds(buff, now))
+        {
+            entry.timer = GameLogic::Buffs::BuffCountdown::ShortText(*left);
+        }
         model.buffs.push_back(entry);
     }
 
