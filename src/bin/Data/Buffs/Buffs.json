@@ -1297,6 +1297,11 @@
         "zh-CN": "晋升印章",
         "zh-TW": "晉升印章"
       },
+      "description": {
+        "en": "EXP +10%",
+        "es": "EXP +10%",
+        "pt": "EXP +10%"
+      },
       "item": {
         "group": 13,
         "number": 43
@@ -1330,6 +1335,11 @@
         "uk": "Печатка багатства",
         "zh-CN": "财富印章",
         "zh-TW": "財富印章"
+      },
+      "description": {
+        "en": "EXP +10%\nZen +10%",
+        "es": "EXP +10%\nZen +10%",
+        "pt": "EXP +10%\nZen +10%"
       },
       "item": {
         "group": 13,
@@ -2832,6 +2842,11 @@
         "zh-CN": "治愈印章",
         "zh-TW": "治癒印章"
       },
+      "description": {
+        "en": "EXP +10%\nLife recovery +5%",
+        "es": "EXP +10%\nRecuperación de vida +5%",
+        "pt": "EXP +10%\nRecuperação de vida +5%"
+      },
       "item": {
         "group": 13,
         "number": 62
@@ -3354,6 +3369,11 @@
         "zh-CN": "大师晋升印章",
         "zh-TW": "大師晉升印章"
       },
+      "description": {
+        "en": "Master EXP +10%",
+        "es": "EXP maestra +10%",
+        "pt": "EXP mestre +10%"
+      },
       "item": {
         "group": 13,
         "number": 93
@@ -3387,6 +3407,11 @@
         "uk": "Печатка багатства майстра",
         "zh-CN": "大师财富印章",
         "zh-TW": "大師財富印章"
+      },
+      "description": {
+        "en": "Master EXP +10%\nZen +10%",
+        "es": "EXP maestra +10%\nZen +10%",
+        "pt": "EXP mestre +10%\nZen +10%"
       },
       "item": {
         "group": 13,
