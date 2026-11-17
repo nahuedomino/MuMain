@@ -1223,6 +1223,7 @@ int GetJoinMapServerStage(std::span<const BYTE> packet)
 }
 
 static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXTENDED* Data);
+extern BOOL g_bPacketAfter_EquipmentItem;
 
 // What a hero starts a world with, before the join packet is read: no ability running, and no time or value the server
 // sent for its buffs before (a new hero, or the same one in a new world).
@@ -1239,6 +1240,10 @@ BOOL ReceiveJoinMapServer(std::span<const BYTE> ReceiveBuffer)
 {
     gSkillManager.ResetHeroTeleport();
     MouseLButton = false;
+    // MU Volta: an item move whose answer never came (the connection or the character changed) blocked every later
+    // move until the client restarted; the new session has none waiting.
+    EquipmentItem = false;
+    g_bPacketAfter_EquipmentItem = FALSE;
     HeroIndex = Random::Rand() % MAX_CHARACTERS_CLIENT;
     CHARACTER* c = &CharactersClient[HeroIndex];
 
