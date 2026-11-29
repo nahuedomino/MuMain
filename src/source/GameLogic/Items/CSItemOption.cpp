@@ -1031,6 +1031,7 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
 
+    bool isSetWorn = false;
     for (int i = 0; i < m_SetSearchResultCount; i++)
     {
         const auto& set = m_SetSearchResult[i];
@@ -1038,14 +1039,33 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
         {
             // Set Found.
             TNum = RenderSetOptionList(set, TNum, bIsEquippedItem, true);
+            isSetWorn = true;
             break;
         }
+    }
+
+    // MU Volta: a set with fewer than two items worn isn't among the worn sets, so the tooltip showed only its
+    // heading. It lists the set's options greyed out instead, as the original client does.
+    if (!isSetWorn)
+    {
+        TNum = RenderUnwornSetOptionList(setOption, TNum, gCharacterManager.GetBaseClass(Hero->Class),
+                                         gCharacterManager.IsSecondClass(Hero->Class));
     }
 
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
     return TNum;
+}
+
+int CSItemOption::RenderUnwornSetOptionList(const ITEM_SET_OPTION& setOption, int textIndex, int firstClass,
+                                            int secondClass)
+{
+    // No item worn: no option is active, and the list is drawn as for an item that isn't worn (grey).
+    SET_SEARCH_RESULT_OPT unworn{};
+    unworn.CompleteSetItemCount = setOption.bySetItemCount;
+    AddSetOptions(unworn, setOption, firstClass, secondClass);
+    return RenderSetOptionList(unworn, static_cast<std::uint8_t>(textIndex), false, true);
 }
 
 std::uint8_t  CSItemOption::RenderSetOptionList(const SET_SEARCH_RESULT_OPT& set, std::uint8_t textIndex, bool bIsEquippedItem, bool bShowInactive)

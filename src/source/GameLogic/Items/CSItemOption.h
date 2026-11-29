@@ -187,6 +187,10 @@ public:
     bool    BuildSetOptionTooltipModel(UI::Inventory::Tooltip::Model& outModel);
 
     int     RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bIsEquippedItem = false);
+    // Writes, from row `textIndex` on, the option lines of a set the hero doesn't wear two items of, all grey
+    // (none is active; a mastery option only for the class the set names); the next free row.
+    static int RenderUnwornSetOptionList(const ITEM_SET_OPTION& setOption, int textIndex, int firstClass,
+                                         int secondClass);
 
     void    ClearOptionHelper(void) { m_byRenderOptionList = 0; }
     // Opens the option table of the set a chat text "/<set name>" names (see FindSetByName).
