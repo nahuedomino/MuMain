@@ -146,6 +146,7 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
 void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType)
 {
     m_bLinesDirty = true;
+    const bool post = IsPostMessage(strID, MsgType);
     type_vector_msgs* pvecMsgs = GetMsgs(MsgType);
     if (pvecMsgs == nullptr)
     {
@@ -161,7 +162,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         if (!strText1.empty())
         {
             const auto pMsgText = new CMessageText;
-            if (!pMsgText->Create(strID, strText, MsgType))
+            if (!pMsgText->Create(strID, strText, MsgType, post))
                 delete pMsgText;
             else
             {
@@ -169,7 +170,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pAllMsgText = new CMessageText;
-            if (!pAllMsgText->Create(strID, strText1, MsgType))
+            if (!pAllMsgText->Create(strID, strText1, MsgType, post))
             {
                 delete pAllMsgText;
             }
@@ -188,7 +189,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
                 }
 
                 const auto pErrMsgText = new CMessageText;
-                if (!pErrMsgText->Create(strID, strText1, MsgType))
+                if (!pErrMsgText->Create(strID, strText1, MsgType, post))
                     delete pErrMsgText;
                 else
                 {
@@ -204,7 +205,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         if (!strText2.empty())
         {
             const auto pMsgText = new CMessageText;
-            if (!pMsgText->Create(L"", strText2, MsgType))
+            if (!pMsgText->Create(L"", strText2, MsgType, post))
                 delete pMsgText;
             else
             {
@@ -212,7 +213,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pAllMsgText = new CMessageText;
-            if (!pAllMsgText->Create(L"", strText2, MsgType))
+            if (!pAllMsgText->Create(L"", strText2, MsgType, post))
                 delete pAllMsgText;
             else
             {
@@ -229,7 +230,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
                 }
 
                 const auto pErrMsgText = new CMessageText;
-                if (!pErrMsgText->Create(L"", strText2, MsgType))
+                if (!pErrMsgText->Create(L"", strText2, MsgType, post))
                     delete pErrMsgText;
                 else
                 {
@@ -246,7 +247,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
     else
     {
         const auto pMsgText = new CMessageText;
-        if (!pMsgText->Create(strID, strText, MsgType))
+        if (!pMsgText->Create(strID, strText, MsgType, post))
             delete pMsgText;
         else
         {
@@ -254,7 +255,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         }
 
         const auto pAllMsgText = new CMessageText;
-        if (!pAllMsgText->Create(strID, strText, MsgType))
+        if (!pAllMsgText->Create(strID, strText, MsgType, post))
             delete pAllMsgText;
         else
         {
@@ -272,7 +273,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pErrMsgText = new CMessageText;
-            if (!pErrMsgText->Create(strID, strText, MsgType))
+            if (!pErrMsgText->Create(strID, strText, MsgType, post))
                 delete pErrMsgText;
             else
             {
@@ -788,7 +789,7 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
         }
 
         ChatLogLineEntry entry;
-        entry.kind = slug;
+        entry.kind = pMsgText->IsPost() ? "post" : slug;
         entry.hasId = !pMsgText->GetID().empty();
         const type_string composed = entry.hasId
             ? pMsgText->GetID() + L" : " + pMsgText->GetText()
