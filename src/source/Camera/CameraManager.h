@@ -88,7 +88,7 @@ private:
     CameraMode m_CurrentMode;
     ICamera* m_pActiveCamera;
     // MU Volta: unlocked, so the wheel zooms without pressing F10 first; F10 still locks it.
-    bool m_ZoomLocked = false;  // F10 toggles
+    bool m_ZoomLocked = false; // F10 toggles
 
     // Camera instances
     std::unique_ptr<ICamera> m_pDefaultCamera;

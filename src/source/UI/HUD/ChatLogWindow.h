@@ -62,7 +62,10 @@ namespace mu::ui::window
         const type_string& GetText() const { return m_strText; }
         MESSAGE_TYPE GetType() const { return m_MsgType; }
         // A line of a /post message (both lines of a long one), drawn in its own color.
-        bool IsPost() const { return m_bPost; }
+        bool IsPost() const
+        {
+            return m_bPost;
+        }
     };
 
     // MU Volta: the server sends a /post as a normal chat line from this sender ("[POST]", OpenMU's and

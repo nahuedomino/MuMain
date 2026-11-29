@@ -1030,7 +1030,6 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
-
     bool isSetWorn = false;
     for (int i = 0; i < m_SetSearchResultCount; i++)
     {
