@@ -34,6 +34,7 @@
 #include "GameLogic/Monsters/MonsterNames.h"
 #include "World/GameMaps/MonsterSpawnWorld.h"
 #include "Data/GameConfig/GameConfig.h"
+#include "Data/GameConfig/GameConfigConstants.h"
 #include "UI/Core/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Textures/ZzzTexture.h"
@@ -2216,6 +2217,10 @@ bool StartClient(char* szCmdLine)
 
     // Load game settings from INI file first
     GameConfig::GetInstance().Load();
+    // MU Volta: always the Season 6 interface (the default "legacy" theme) and the original textures; their option
+    // rows are hidden. The modern theme isn't finished and the classic 0.97 one doesn't fit a Season 6 server.
+    GameConfig::GetInstance().SetRmlTheme(CfgDefaults::CfgDefaultRmlTheme);
+    GameConfig::GetInstance().SetTexturePack(CfgDefaults::CfgDefaultTexturePack);
 
     // The animation task pool is off unless config.ini or the command line turns it on.
     if (GameConfig::GetInstance().GetEnableAnimationTaskPool() || wcsstr(GetCommandLineW(), L"--enable-taskpool"))
