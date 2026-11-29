@@ -274,3 +274,33 @@ TEST_CASE("Each mastery set option raises its own element's skills [gamelogic][i
     const SET_SEARCH_RESULT_OPT threeOfFour = WornSet(set, 3, CLASS_WIZARD, 0);
     CHECK(CSItemOption::GetMasteryBonus(threeOfFour, IceMastery) == 0);
 }
+
+TEST_CASE("An ancient item's tooltip lists its set's options in grey when the set isn't worn [gamelogic][items][sets]")
+{
+    EnglishTextsScope english;
+
+    ITEM_SET_OPTION set = EmptySet();
+    set.byStandardOption[0][0] = 3; // Increase stamina
+    set.byStandardOptionValue[0][0] = 10;
+    set.byStandardOption[1][0] = 24; // not supported: no line
+    set.byStandardOptionValue[1][0] = 2;
+    set.byExtOption[0] = 15; // Increase critical damage rate
+    set.byExtOptionValue[0] = 5;
+    set.byFullOption[0] = 17; // Increase excellent damage rate
+    set.byFullOptionValue[0] = 7;
+    set.byFullOption[1] = MASTERY_OPTION; // a mastery option of a set that names no class: no line
+    set.byFullOptionValue[1] = 20;
+
+    ClearTooltipRows();
+    const int next = CSItemOption::RenderUnwornSetOptionList(set, 0, CLASS_KNIGHT, 0);
+    const auto lines = TextLines(next);
+
+    REQUIRE(lines.size() == 3);
+    CHECK(lines[0].text == L"Increase stamina +10");
+    CHECK(lines[1].text == L"Increase critical damage rate 5%");
+    CHECK(lines[2].text == L"Increase excellent damage rate 7%");
+    for (const auto& line : lines)
+    {
+        CHECK(line.color == TEXT_COLOR_GRAY);
+    }
+}
