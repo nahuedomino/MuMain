@@ -84,7 +84,8 @@ mu::ui::window::CNameWindow::CNameWindow()
 {
     m_pNewUIMng = NULL;
 
-    m_bShowItemName = false;
+    // MU Volta: the items on the ground always show their names, as if Alt were held.
+    m_bShowItemName = true;
     m_bShowMonsterHealthBar = false;
 }
 
@@ -128,11 +129,8 @@ bool mu::ui::window::CNameWindow::UpdateMouseEvent()
 
 bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 {
-    if (mu::ui::window::IsPress(VK_MENU) == true)
-    {
-        m_bShowItemName = !m_bShowItemName;
-    }
-
+    // MU Volta: Alt no longer toggles the item names (they always show). Alt is held for picking an item
+    // under a monster, Alt+1..9 macros and Alt+right-click, so a toggle would hide the names by accident.
     if (mu::ui::window::IsPress(VK_F8) == true)
     {
         m_bShowMonsterHealthBar = !m_bShowMonsterHealthBar;
