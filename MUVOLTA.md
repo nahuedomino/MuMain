@@ -24,6 +24,11 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `fix(chat)`: the chat field stops taking characters (typed or pasted) once the message would not fit the chat log's two lines after the hero's name; the log clipped the rest of the second line for every reader. Applies to normal, party, guild, gens and whisper input (the 60-character cap stays as the upper bound).
 - `feat(bosses)`: a health bar over every boss in view, seen by every nearby player and not only the attacker, in the party bars' style (80 px): the remaining health over it rounded down (850, 8.5k, 35k, 1.2M), the fill green, amber below half and red below a quarter, eased between updates. Data from the MU Volta server's C1 0E FA 03 (mu-volta-plugins "boss health bars": object id, current and maximum health; after hits at most 4 a second, and every 2 s); hidden 6 s after the last update. The selected boss's bar at the top follows the same updates. Old servers send nothing and nothing changes.
 - `fix(reflect)`: the Summoner's Damage Reflection (Reflect) goes on the selected party member (or the Summoner) instead of always on the Summoner: a party member is not attackable, so the cast lost its target and never left the client. Anyone else selected (a stranger, a monster, a dead player) still casts it on the Summoner. The MU Helper's party buffs cast it on each member, as Soul Barrier; before, it recast it on the Summoner on every round. Server side: mu-volta-client `server-sql/reflect-party.sql` (TargetRestriction Party).
+- `feat(items)`: the names of the items on the ground always show, as if Alt were held; Alt no longer toggles them (it is held for picking an item under a monster, the Alt+1..9 macros and Alt+right-click).
+- `fix(options)`: the UI Theme and Texture Pack rows are hidden in both option layouts and the client always starts with the default legacy (Season 6) theme and the original textures, whatever config.ini says (the modern theme isn't finished, the classic 0.97 one doesn't fit Season 6).
+- `feat(chat)`: a /post (OpenMU and mu-volta-plugins send it as a normal chat line from the sender `[POST]`) is drawn purple in the chat log, both lines of a long one (`chat-line--post` in the three themes' `chat_log.rcss`).
+- `feat(camera)`: the zoom lock starts off, so the mouse wheel zooms the Default camera without F10 (F10 still locks it), between the normal distance (the starting rung, F11's) and the farthest rung, and only while the cursor is off every window, the HUD and the RmlUi documents (the wheel keeps scrolling the chat log, lists and shop).
+- `fix(items)`: an ancient item's tooltip lists its set's options greyed out when fewer than two of the set's items are worn; before, it showed only the "Set Item option info" heading (the list came only from the worn sets). The item tooltip snapshot is re-recorded (314 items per hero).
 
 Upstream `v1.40.0` ships seven former MU Volta patches (sven-n/MuMain#1027 to #1036: Metal bitmap rows,
 party card support skills, walk vs. position glide, cash shop item models, the E5 guild request, the skinned
@@ -154,6 +159,12 @@ game data change.
 Version 1.48.3 (fork-only, on upstream `v1.48.0`) adds `fix(bosses)`: the boss health bar stands over the boss's head (head bone, or
 the highest bone, times its scale; eased) instead of the generic 150-unit box, which put it in the middle of large
 bosses (2026-11-29, user's screenshots of Kundun and a Balrog). No game data or server change.
+
+Unreleased (on `muvolta` after 1.48.3, 2026-11-30): `feat(items)` ground names, `fix(options)` theme and texture pack,
+`feat(chat)` /post color, `feat(camera)` wheel zoom and `fix(items)` set options above. 3,507 macOS Release tests pass.
+Game data to copy into mu-volta-client `client-data/` for the release: `Interface/RmlUi/option_window.rml`,
+`Interface/RmlUi/themes/modern/option_window.rml` and `Interface/RmlUi/themes/{legacy,classic,modern}/chat_log.rcss`
+(without the rcss files the /post lines keep the normal chat color). No server change.
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
