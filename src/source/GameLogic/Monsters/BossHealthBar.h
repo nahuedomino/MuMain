@@ -80,6 +80,40 @@ inline float Fraction(std::uint32_t current, std::uint32_t maximum)
     return maximum == 0 ? 0.f : std::clamp(static_cast<float>(current) / static_cast<float>(maximum), 0.f, 1.f);
 }
 
+/// How far the top of a head stands over its head bone, in model units.
+inline constexpr float HeadAllowance = 30.f;
+/// The gap between the top of the boss and the bar, in world units.
+inline constexpr float BarMargin = 40.f;
+
+/// The height of the bar over the boss's feet, in world units, from its model-space bones (height in [2][3]): over
+/// the head bone when the model has one, else over its highest bone, times the boss's scale. The generic bounding box
+/// (150 for most monsters) put the bar into the middle of large bosses. fallback without bones.
+inline float BarHeight(const float (*bones)[3][4], int boneCount, int headBone, float scale, float fallback)
+{
+    if (bones == nullptr || boneCount <= 0)
+        return fallback;
+
+    float top;
+    if (headBone >= 0 && headBone < boneCount)
+    {
+        top = bones[headBone][2][3] + HeadAllowance;
+    }
+    else
+    {
+        top = bones[0][2][3];
+        for (int i = 1; i < boneCount; ++i)
+            top = std::max(top, bones[i][2][3]);
+    }
+    return std::max(0.f, top) * scale + BarMargin;
+}
+
+/// Moves the shown height toward the target at speed units per second, so an attack swing doesn't shake the bar.
+inline float EaseHeight(float shown, float target, float elapsedSeconds, float speed = 400.f)
+{
+    const float step = std::max(0.f, elapsedSeconds) * speed;
+    return target > shown ? std::min(target, shown + step) : std::max(target, shown - step);
+}
+
 struct Entry
 {
     std::uint32_t current = 0;
@@ -87,6 +121,7 @@ struct Entry
     std::uint64_t receivedAtMs = 0;
     int monsterType = -1; // the monster the id belonged to when the update came
     float shown = 1.f;   // the eased fill drawn
+    float height = 0.f;  // the eased height of the bar over the boss
     bool fresh = true;   // no fill drawn yet: start at the reported one
 };
 
