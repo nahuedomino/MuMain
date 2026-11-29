@@ -27,9 +27,9 @@ automatically returns you to Default.
 | Key | Action |
 |-----|--------|
 | **F9** | Cycle to the next camera (Default ↔ Orbital). |
-| **F10** | Toggle zoom lock. Default is **on** so the wheel never zooms by accident. |
+| **F10** | Toggle zoom lock. MU Volta: default is **off**, so the wheel zooms right away; F10 locks it. |
 | **F11** | Reset the active camera. Default returns to its starting zoom rung; Orbital also resets rotation. |
-| **Mouse wheel** | Zoom in / out (when zoom is unlocked). |
+| **Mouse wheel** | Zoom in / out (when zoom is unlocked). MU Volta: the Default camera zooms between its starting rung and the farthest one, and only while the cursor is not over a window, the HUD or the chat. |
 | **Middle-mouse drag** | Rotate the Orbital camera. |
 
 Tip: F10 is "global" - toggling it once unlocks the wheel for whichever
