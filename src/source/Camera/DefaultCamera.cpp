@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
 
+#include <algorithm>
 #include <iterator>
 
 #ifndef M_PI
@@ -22,6 +23,8 @@
 #include "World/MapInfra/MapManager.h"
 #include "Camera/CameraMove.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/MainFrameWindow.h"
+#include "Core/Input/UiInputRouter.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "World/MapInfra/w_MapHeaders.h"
 #include "UI/Core/UIManager.h"
@@ -89,6 +92,16 @@ namespace
     };
     constexpr int PLAYER_ZOOM_LEVEL_DEFAULT = 3;
     constexpr int PLAYER_ZOOM_LEVEL_COUNT   = static_cast<int>(std::size(PLAYER_ZOOM_LADDER));
+    // MU Volta: the wheel zooms between the normal distance and the farthest rung, never closer than normal.
+    constexpr int PLAYER_ZOOM_LEVEL_WHEEL_MIN = PLAYER_ZOOM_LEVEL_DEFAULT;
+
+    // Whether the cursor is over a window, the HUD or an RmlUi document: the wheel belongs to the UI there
+    // (chat log, lists, shop...), the same gates the world picking uses (Input/Selection.cpp).
+    bool IsCursorOverUi()
+    {
+        const bool overHud = g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud();
+        return MouseOnWindow || overHud || g_pNewUISystem->CheckMouseUse() || Core::Input::IsMouseOverUI();
+    }
 }
 
 DefaultCamera::DefaultCamera(CameraState& state)
@@ -721,18 +734,14 @@ void DefaultCamera::HandleWheelZoom()
     const int wheel = MouseWheel;
     MouseWheel = 0;
 
-    if (CameraManager::Instance().IsZoomLocked())
+    // A notch the UI under the cursor didn't use (a window without a list) is dropped, not zoomed.
+    if (CameraManager::Instance().IsZoomLocked() || IsCursorOverUi())
         return;
 
     // Wheel up (positive ticks) zooms in -> lower index. MouseWheel is
     // already normalized to ticks in Winmain (HIWORD / WHEEL_DELTA), so a
     // fast scroll producing 2+ ticks per frame moves multiple ladder rungs.
-    m_PlayerZoomLevel -= wheel;
-
-    if (m_PlayerZoomLevel < 0)
-        m_PlayerZoomLevel = 0;
-    if (m_PlayerZoomLevel >= PLAYER_ZOOM_LEVEL_COUNT)
-        m_PlayerZoomLevel = PLAYER_ZOOM_LEVEL_COUNT - 1;
+    m_PlayerZoomLevel = std::clamp(m_PlayerZoomLevel - wheel, PLAYER_ZOOM_LEVEL_WHEEL_MIN, PLAYER_ZOOM_LEVEL_COUNT - 1);
 }
 
 void DefaultCamera::UpdateCameraDistance()
