@@ -58,8 +58,8 @@ public:
     /**
      * @brief Whether camera zoom (and orbital rotation) is locked.
      *
-     * F10 toggles this flag. It defaults to true so the camera doesn't
-     * react to the wheel until the player explicitly unlocks it.
+     * F10 toggles this flag. MU Volta: it defaults to false, so the wheel
+     * zooms right away (the Default camera only while the cursor is off the UI).
      */
     bool IsZoomLocked() const { return m_ZoomLocked; }
 
@@ -87,7 +87,8 @@ private:
 
     CameraMode m_CurrentMode;
     ICamera* m_pActiveCamera;
-    bool m_ZoomLocked = true;  // F10 toggles; default = locked
+    // MU Volta: unlocked, so the wheel zooms without pressing F10 first; F10 still locks it.
+    bool m_ZoomLocked = false;  // F10 toggles
 
     // Camera instances
     std::unique_ptr<ICamera> m_pDefaultCamera;
