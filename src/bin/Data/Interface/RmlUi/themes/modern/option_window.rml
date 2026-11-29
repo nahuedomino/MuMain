@@ -542,7 +542,7 @@
 							</div>
 						</div>
 					</div>
-					<div class="opt-row">
+					<div style="display: none;" class="opt-row">
 						<span class="opt-label">{{theme_row_label}}</span>
 						<div class="opt-control">
 							<div class="option-dropdown">
@@ -556,7 +556,7 @@
 						</div>
 					</div>
 					<!-- The tip sits after the control so it paints above an open list. -->
-					<div class="opt-row opt-row-tipped">
+					<div style="display: none;" class="opt-row opt-row-tipped">
 						<span class="opt-label">{{texture_pack_row_label}}</span>
 						<div class="opt-control">
 							<div class="option-dropdown">

@@ -559,7 +559,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="option-row option-select-row">
+		<div style="display: none;" class="option-row option-select-row">
 			<span class="option-row-label">{{theme_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(2)">{{theme_value_label}}</div>
@@ -571,7 +571,7 @@
 			</div>
 		</div>
 		<!-- Texture pack -- the hint says where packs come from and that a change needs a restart. -->
-		<div class="option-row option-select-row option-row-tipped" data-attr-data-hint="texture_pack_tooltip">
+		<div style="display: none;" class="option-row option-select-row option-row-tipped" data-attr-data-hint="texture_pack_tooltip">
 			<span class="option-row-label">{{texture_pack_row_label}}</span>
 			<div class="option-dropdown">
 				<div class="option-dropdown-value" data-event-click="option_toggle_dropdown(8)">{{texture_pack_value_label}}</div>
