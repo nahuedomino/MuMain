@@ -32,12 +32,13 @@ namespace mu::ui::window
         type_string	m_strID, m_strText;
         MESSAGE_TYPE m_MsgType;
         DWORD m_dwIndentSize;
+        bool m_bPost;
 
     public:
-        TMessageText() : m_MsgType(TYPE_UNKNOWN), m_dwIndentSize(0) {}
+        TMessageText() : m_MsgType(TYPE_UNKNOWN), m_dwIndentSize(0), m_bPost(false) {}
         ~TMessageText() { Release(); }
 
-        bool Create(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType)
+        bool Create(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, bool bPost = false)
         {
             if (MsgType >= NUMBER_OF_TYPES)
                 return false;
@@ -45,6 +46,7 @@ namespace mu::ui::window
             m_strID = strID;
             m_strText = strText;
             m_MsgType = MsgType;
+            m_bPost = bPost;
 
             return true;
         }
@@ -53,12 +55,25 @@ namespace mu::ui::window
             m_strID.resize(0);
             m_strText.resize(0);
             m_MsgType = TYPE_UNKNOWN;
+            m_bPost = false;
         }
 
         const type_string& GetID() const { return m_strID; }
         const type_string& GetText() const { return m_strText; }
         MESSAGE_TYPE GetType() const { return m_MsgType; }
+        // A line of a /post message (both lines of a long one), drawn in its own color.
+        bool IsPost() const { return m_bPost; }
     };
+
+    // MU Volta: the server sends a /post as a normal chat line from this sender ("[POST]", OpenMU's and
+    // mu-volta-plugins' PostChatCommandPlugIn), with "<character>: <message>" as its text.
+    inline constexpr wchar_t PostSenderId[] = L"[POST]";
+
+    // Whether a chat line of `MsgType` from `strID` is a /post.
+    inline bool IsPostMessage(const std::wstring& strID, MESSAGE_TYPE MsgType)
+    {
+        return MsgType == TYPE_CHAT_MESSAGE && strID == PostSenderId;
+    }
 
     typedef TMessageText<wchar_t> CMessageText;
 
