@@ -102,3 +102,48 @@ TEST_CASE("boss health table starts the fill over for another boss under the sam
     table.Apply({ 7, 60000, 60000 }, 200, 25);
     CHECK(table.Find(7, 25, 200)->fresh);
 }
+
+namespace
+{
+// A bone at height z in model space (the translation's z is [2][3]).
+void SetBoneHeight(float (&bone)[3][4], float z)
+{
+    for (auto& row : bone)
+        for (float& v : row)
+            v = 0.f;
+    bone[2][3] = z;
+}
+} // namespace
+
+TEST_CASE("boss health bar stands over the head bone, scaled with the boss")
+{
+    float bones[3][3][4];
+    SetBoneHeight(bones[0], 10.f);
+    SetBoneHeight(bones[1], 200.f); // the head
+    SetBoneHeight(bones[2], 260.f); // a raised staff
+
+    const float atScaleOne = Boss::BarHeight(bones, 3, 1, 1.f, 250.f);
+    CHECK(atScaleOne == doctest::Approx(200.f + Boss::HeadAllowance + Boss::BarMargin));
+    CHECK(Boss::BarHeight(bones, 3, 1, 2.5f, 250.f)
+          == doctest::Approx((200.f + Boss::HeadAllowance) * 2.5f + Boss::BarMargin));
+}
+
+TEST_CASE("boss health bar without a head bone stands over the highest bone, and without bones at the fallback")
+{
+    float bones[3][3][4];
+    SetBoneHeight(bones[0], 10.f);
+    SetBoneHeight(bones[1], 200.f);
+    SetBoneHeight(bones[2], 260.f);
+
+    CHECK(Boss::BarHeight(bones, 3, -1, 2.f, 250.f) == doctest::Approx(260.f * 2.f + Boss::BarMargin));
+    CHECK(Boss::BarHeight(bones, 3, 7, 1.f, 250.f) == doctest::Approx(260.f + Boss::BarMargin)); // bad head index
+    CHECK(Boss::BarHeight(nullptr, 3, 1, 1.f, 250.f) == doctest::Approx(250.f));
+    CHECK(Boss::BarHeight(bones, 0, 1, 1.f, 250.f) == doctest::Approx(250.f));
+}
+
+TEST_CASE("boss health bar height eases toward the target without overshooting")
+{
+    CHECK(Boss::EaseHeight(300.f, 500.f, 0.1f) == doctest::Approx(340.f));
+    CHECK(Boss::EaseHeight(500.f, 300.f, 0.1f) == doctest::Approx(460.f));
+    CHECK(Boss::EaseHeight(300.f, 310.f, 0.1f) == doctest::Approx(310.f));
+}

@@ -4067,8 +4067,14 @@ void RenderBossHP()
         if (entry == nullptr || entry->current == 0)
             continue;
 
+        const BMD& model = Models[o->Type];
+        const int headBone = model.HeadTurnBones[0] >= 0 ? model.HeadTurnBones[0] : model.BoneHead;
+        const float targetHeight = Boss::BarHeight(o->EnableBoneMatrix ? o->BoneTransform : nullptr, model.NumBones,
+                                                   headBone, o->Scale, o->BoundingBoxMax[2] + 100.f);
+        entry->height = entry->fresh ? targetHeight : Boss::EaseHeight(entry->height, targetHeight, elapsedSeconds);
+
         vec3_t Position;
-        Vector(o->Position[0], o->Position[1], o->Position[2] + o->BoundingBoxMax[2] + 100.f, Position);
+        Vector(o->Position[0], o->Position[1], o->Position[2] + entry->height, Position);
         vec3_t transformed;
         VectorTransform(Position, g_Camera.Matrix, transformed);
         if (transformed[2] >= 0)
