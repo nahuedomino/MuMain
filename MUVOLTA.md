@@ -151,6 +151,10 @@ boss health bars for everyone near a boss (needs mu-volta-plugins "boss health b
 and Reflect castable on party members (pairs with `server-sql/reflect-party.sql`, live since 2026-11-28 00:11 CET). No
 game data change.
 
+Unreleased (on `muvolta` after 1.48.2): `fix(bosses)`: the boss health bar stands over the boss's head (head bone, or
+the highest bone, times its scale; eased) instead of the generic 150-unit box, which put it in the middle of large
+bosses (2026-11-29, user's screenshots of Kundun and a Balrog). Ship with the next client release.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
