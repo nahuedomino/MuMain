@@ -117,6 +117,8 @@
 .chat-line--union   { border-left-color: rgb(200, 200, 0);   color: rgb(230, 230, 130); }
 .chat-line--gens    { border-left-color: rgb(150, 200, 100); color: rgb(200, 230, 170); }
 .chat-line--gm      { border-left-color: token(accent-gold); color: token(accent-gold); font-weight: bold; }
+/* MU Volta: a /post (UI/HUD/ChatLogWindow.h PostSenderId), purple: no other chat line uses it. */
+.chat-line--post    { border-left-color: rgb(170, 100, 255); color: rgb(215, 180, 255); }
 
 /* Legacy drops chat-line alpha while the frame is shown so the frame fill reads through; the same
    need exists here, stated against this theme's own ground. */

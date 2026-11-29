@@ -10,6 +10,7 @@ mu_add_test(
     NAME chat_input_limits_tests
     SOURCES
         test_chat_input_limits.cpp
+        test_chat_post_lines.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient mu_test_rml_layout_fixture
 )
