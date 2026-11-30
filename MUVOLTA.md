@@ -160,9 +160,9 @@ Version 1.48.3 (fork-only, on upstream `v1.48.0`) adds `fix(bosses)`: the boss h
 the highest bone, times its scale; eased) instead of the generic 150-unit box, which put it in the middle of large
 bosses (2026-11-29, user's screenshots of Kundun and a Balrog). No game data or server change.
 
-Unreleased (on `muvolta` after 1.48.3, 2026-11-30): `feat(items)` ground names, `fix(options)` theme and texture pack,
-`feat(chat)` /post color, `feat(camera)` wheel zoom and `fix(items)` set options above. 3,507 macOS Release tests pass.
-Game data to copy into mu-volta-client `client-data/` for the release: `Interface/RmlUi/option_window.rml`,
+Version 1.48.4 (fork-only, on upstream `v1.48.0`, 2026-11-30) adds `feat(items)` ground names, `fix(options)` theme and
+texture pack, `feat(chat)` /post color, `feat(camera)` wheel zoom and `fix(items)` set options above. Game data shipped
+in mu-volta-client `client-data/`: `Interface/RmlUi/option_window.rml`,
 `Interface/RmlUi/themes/modern/option_window.rml` and `Interface/RmlUi/themes/{legacy,classic,modern}/chat_log.rcss`
 (without the rcss files the /post lines keep the normal chat color). No server change.
 
