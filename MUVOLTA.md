@@ -166,9 +166,14 @@ in mu-volta-client `client-data/`: `Interface/RmlUi/option_window.rml`,
 `Interface/RmlUi/themes/modern/option_window.rml` and `Interface/RmlUi/themes/{legacy,classic,modern}/chat_log.rcss`
 (without the rcss files the /post lines keep the normal chat color). No server change.
 
-Unreleased (on `muvolta` after 1.48.4, 2026-11-30, user: the purple /post line is too intrusive for trade chat):
-legacy and classic `chat_log.rcss` draw a /post with the normal chat background and lavender text, as modern does.
-Data only (mu-volta-client `client-data/`), no exe change. Ship with the next client release.
+Version 1.49.0 (2026-11-30) rebases the MU Volta patches onto upstream `v1.49.0`: Moss Merchant and gamble shop
+buying fixed, a jewel the server refuses stays a normal held item, the keypad Enter sends chat, `/dance`, the FPS counter
+no longer covers the map name, wings above 255 decode, buff tooltips list item buffs' values (upstream #1212; our seal
+`description`s still win, and our C1 07 FA 01 countdown still comes before upstream's timer). The upstream Windows build
+job is unchanged. Conflicts: only the seal descriptions in `Buffs/Buffs.json` (kept ours). Fork change: a /post is
+lavender text on the normal chat background in legacy and classic (as modern; 2026-11-30, user: the purple line was too
+intrusive for trade chat). Game data: mu-volta-client `client-data/` (`Buffs/Buffs.json`, `Items/Group13_Helper.json`,
+`chat_log.rcss`).
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
@@ -234,10 +239,10 @@ When syncing with a new upstream release, rebase from the upstream tag (not the 
 ```sh
 git fetch --no-recurse-submodules origin --tags
 git switch muvolta
-git branch muvolta-pre-1.48.0
-git rebase --onto v1.48.0 v1.45.0      # replay our patches on the new tag
+git branch muvolta-pre-1.49.0
+git rebase --onto v1.49.0 v1.48.0      # replay our patches on the new tag
 ```
 
 Drop a patch when upstream ships its own fix. Compare the `build-windows` job of
 `.github/workflows/ci.yml` with `muvolta-release.yml` and copy any changes. Then tag
-`muvolta-v1.48.0` and push with `--force-with-lease` for the rebased branch.
+`muvolta-v1.49.0` and push with `--force-with-lease` for the rebased branch.
