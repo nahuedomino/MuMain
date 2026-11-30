@@ -26,7 +26,7 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `fix(reflect)`: the Summoner's Damage Reflection (Reflect) goes on the selected party member (or the Summoner) instead of always on the Summoner: a party member is not attackable, so the cast lost its target and never left the client. Anyone else selected (a stranger, a monster, a dead player) still casts it on the Summoner. The MU Helper's party buffs cast it on each member, as Soul Barrier; before, it recast it on the Summoner on every round. Server side: mu-volta-client `server-sql/reflect-party.sql` (TargetRestriction Party).
 - `feat(items)`: the names of the items on the ground always show, as if Alt were held; Alt no longer toggles them (it is held for picking an item under a monster, the Alt+1..9 macros and Alt+right-click).
 - `fix(options)`: the UI Theme and Texture Pack rows are hidden in both option layouts and the client always starts with the default legacy (Season 6) theme and the original textures, whatever config.ini says (the modern theme isn't finished, the classic 0.97 one doesn't fit Season 6).
-- `feat(chat)`: a /post (OpenMU and mu-volta-plugins send it as a normal chat line from the sender `[POST]`) is drawn purple in the chat log, both lines of a long one (`chat-line--post` in the three themes' `chat_log.rcss`).
+- `feat(chat)`: a /post (OpenMU and mu-volta-plugins send it as a normal chat line from the sender `[POST]`) is drawn in lavender text on the normal chat background (legacy/classic; modern: purple left border and lavender text; until 1.48.4 a solid purple background), both lines of a long one (`chat-line--post` in the three themes' `chat_log.rcss`).
 - `feat(camera)`: the zoom lock starts off, so the mouse wheel zooms the Default camera without F10 (F10 still locks it), between the normal distance (the starting rung, F11's) and the farthest rung, and only while the cursor is off every window, the HUD and the RmlUi documents (the wheel keeps scrolling the chat log, lists and shop).
 - `fix(items)`: an ancient item's tooltip lists its set's options greyed out when fewer than two of the set's items are worn; before, it showed only the "Set Item option info" heading (the list came only from the worn sets). The item tooltip snapshot is re-recorded (314 items per hero).
 
@@ -165,6 +165,10 @@ texture pack, `feat(chat)` /post color, `feat(camera)` wheel zoom and `fix(items
 in mu-volta-client `client-data/`: `Interface/RmlUi/option_window.rml`,
 `Interface/RmlUi/themes/modern/option_window.rml` and `Interface/RmlUi/themes/{legacy,classic,modern}/chat_log.rcss`
 (without the rcss files the /post lines keep the normal chat color). No server change.
+
+Unreleased (on `muvolta` after 1.48.4, 2026-11-30, user: the purple /post line is too intrusive for trade chat):
+legacy and classic `chat_log.rcss` draw a /post with the normal chat background and lavender text, as modern does.
+Data only (mu-volta-client `client-data/`), no exe change. Ship with the next client release.
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing

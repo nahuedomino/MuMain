@@ -128,12 +128,14 @@
 .chat-line--union   { background-color: rgba(200, 200, 0, 200);  color: rgb(0, 0, 0); }
 .chat-line--gens    { background-color: rgba(150, 200, 100, 200); color: rgb(0, 0, 0); }
 .chat-line--gm      { background-color: rgba(30, 30, 30, 200);   color: rgb(250, 200, 50); font-weight: bold; }
-/* MU Volta: a /post (UI/HUD/ChatLogWindow.h PostSenderId), purple: no other chat line uses it. */
-.chat-line--post    { background-color: rgba(140, 60, 220, 200);  color: rgb(255, 255, 255); }
+/* MU Volta: a /post (UI/HUD/ChatLogWindow.h PostSenderId): normal chat background, lavender text (as the
+   modern theme), so a busy trade chat stays readable; no other chat line uses this text colour. */
+.chat-line--post    { background-color: rgba(0, 0, 0, 150);      color: rgb(215, 180, 255); }
 
 /* Native drops chat-line background alpha from 150 to 100 while the frame is shown, so the frame's
    own fill reads through it -- the one per-type colour that depends on frame state. */
 #panel.framed .chat-line--chat { background-color: rgba(0, 0, 0, 100); }
+#panel.framed .chat-line--post { background-color: rgba(0, 0, 0, 100); }
 
 /* Native's pointed-message highlight. NOT a :hover rule -- these lines are pointer-events:none
    so world clicks pass through, which also means they never receive hover. C++ resolves the
