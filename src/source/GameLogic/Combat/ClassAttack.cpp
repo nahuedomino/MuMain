@@ -1766,7 +1766,11 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
         case AT_SKILL_ALICE_SLEEP_STR:
         case AT_SKILL_ALICE_BLIND:
         {
-            if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT && CharactersClient[SelectedCharacter].Object.Kind == KIND_PLAYER)
+            // MU Volta: Sleep works on players wherever an attack would (CheckAttack below: Ctrl, a player killer,
+            // a duel); the server keeps it short in PvP and gives 5 s of immunity after it. Blind keeps the original
+            // rule: on players only in the PvP events and duels.
+            if (Skill == AT_SKILL_ALICE_BLIND && SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT
+                && CharactersClient[SelectedCharacter].Object.Kind == KIND_PLAYER)
             {
                 if (gMapManager.InChaosCastle() == true
                     || gMapManager.IsCursedTemple() == true
