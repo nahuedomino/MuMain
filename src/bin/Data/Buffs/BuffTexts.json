@@ -1,6 +1,20 @@
 {
   "formatVersion": 1,
   "texts": {
+    "againstPlayers": {
+      "en": "Against players: -{value} %",
+      "de": "Gegen Spieler: -{value} %",
+      "es": "Contra jugadores: -{value} %",
+      "id": "Melawan pemain: -{value} %",
+      "ja": "対プレイヤー: -{value} %",
+      "pl": "Przeciw graczom: -{value} %",
+      "pt": "Contra jogadores: -{value} %",
+      "ru": "Против игроков: -{value} %",
+      "tl": "Laban sa mga manlalaro: -{value} %",
+      "uk": "Проти гравців: -{value} %",
+      "zh-CN": "对玩家: -{value} %",
+      "zh-TW": "對玩家: -{value} %"
+    },
     "attackDamageIncrease": {
       "en": "Damage +{value} %",
       "de": "Schaden +{value} %",
@@ -392,6 +406,20 @@
       "uk": "Рейтинг захисту +{value}",
       "zh-CN": "防御率 +{value}",
       "zh-TW": "防禦率 +{value}"
+    },
+    "innovationDefense": {
+      "en": "Target's defense -{value} %",
+      "de": "Verteidigung des Ziels -{value} %",
+      "es": "Defensa del objetivo -{value} %",
+      "id": "Pertahanan target -{value} %",
+      "ja": "対象の防御力 -{value} %",
+      "pl": "Obrona celu -{value} %",
+      "pt": "Defesa do alvo -{value} %",
+      "ru": "Защита цели -{value} %",
+      "tl": "Depensa ng target -{value} %",
+      "uk": "Захист цілі -{value} %",
+      "zh-CN": "目标防御力 -{value} %",
+      "zh-TW": "目標防禦力 -{value} %"
     },
     "manaRecoveryMultiplier": {
       "en": "Recovers {value}% mana automatically",
@@ -812,6 +840,20 @@
       "uk": "Життєздатність +{value}",
       "zh-CN": "体力 +{value}",
       "zh-TW": "活力 +{value}"
+    },
+    "weaknessDamage": {
+      "en": "Target's physical damage -{value} %",
+      "de": "Physischer Schaden des Ziels -{value} %",
+      "es": "Daño físico del objetivo -{value} %",
+      "id": "Kerusakan fisik target -{value} %",
+      "ja": "対象の物理ダメージ -{value} %",
+      "pl": "Obrażenia fizyczne celu -{value} %",
+      "pt": "Dano físico do alvo -{value} %",
+      "ru": "Физический урон цели -{value} %",
+      "tl": "Pisikal na pinsala ng target -{value} %",
+      "uk": "Фізична шкода цілі -{value} %",
+      "zh-CN": "目标物理伤害 -{value} %",
+      "zh-TW": "目標物理傷害 -{value} %"
     },
     "wizardryBaseDmg": {
       "en": "Wizardry +{value}",

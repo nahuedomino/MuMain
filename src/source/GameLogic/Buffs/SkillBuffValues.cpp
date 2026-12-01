@@ -226,4 +226,41 @@ bool CastsOnlyOnCaster(int skill)
     const int buff = FindSkillBuff(skill);
     return buff == eBuff_Berserker || buff == eBuff_InfinityArrow;
 }
+namespace
+{
+// OpenMU's PowerUpDefinitionValue: the constant plus the energy times 1 / divisor, at most the maximum.
+struct DebuffRule
+{
+    double constant;
+    double energyDivisor;
+    double maximum;
+
+    double At(double totalEnergy) const
+    {
+        return std::min(constant + totalEnergy / energyDivisor, maximum);
+    }
+};
+
+// InnovationEffectInitializer: 20 % + energy/90 (at most 64 %); against players 12 % + energy/110 (at most 48 %).
+constexpr DebuffRule InnovationMonsters{0.20, 9000, 0.64};
+constexpr DebuffRule InnovationPlayers{0.12, 11000, 0.48};
+// WeaknessSummonerEffectInitializer: 4 % + energy/58 (at most 73 %); against players 3 % + energy/93 (at most 46 %).
+constexpr DebuffRule WeaknessMonsters{0.04, 5800, 0.73};
+constexpr DebuffRule WeaknessPlayers{0.03, 9300, 0.46};
+} // namespace
+
+std::optional<SkillDebuffValues> ComputeSkillDebuff(int skill, double totalEnergy)
+{
+    switch (skill)
+    {
+    case AT_SKILL_ALICE_ENERVATION:
+        return SkillDebuffValues{Data::Buffs::BuffLineText::InnovationDefense, InnovationMonsters.At(totalEnergy),
+                                 InnovationPlayers.At(totalEnergy)};
+    case AT_SKILL_ALICE_WEAKNESS:
+        return SkillDebuffValues{Data::Buffs::BuffLineText::WeaknessDamage, WeaknessMonsters.At(totalEnergy),
+                                 WeaknessPlayers.At(totalEnergy)};
+    default:
+        return std::nullopt;
+    }
+}
 } // namespace GameLogic::Buffs
