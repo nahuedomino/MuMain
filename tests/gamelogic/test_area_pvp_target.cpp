@@ -67,7 +67,7 @@ TEST_CASE("Neutral AoE targets require Ctrl at the outgoing cast boundary [skill
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
 }
 
-TEST_CASE("A player killer from the second kill on is attacked without Ctrl, one kill still needs it [skills][area-pvp]")
+TEST_CASE("Red player killers need no Ctrl, one kill still needs it [skills][area-pvp]")
 {
     AreaTargetFixture fixture;
     auto& target = fixture.characters[0];
@@ -146,7 +146,7 @@ TEST_CASE("AoE target validation requires Ctrl for hostile players but preserves
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
 }
 
-TEST_CASE("An ordinary AoE player cast needs Ctrl unless the target is a red player killer, whatever the caster's karma [skills][area-pvp]")
+TEST_CASE("AoE on a player needs Ctrl unless he is a red killer, any caster karma [skills][area-pvp]")
 {
     AreaTargetFixture fixture;
     for (const int casterState : {PVP_NEUTRAL, PVP_MURDERER1, PVP_MURDERER2})

@@ -10,7 +10,8 @@ class TeleportCooldown
 {
 public:
     using Clock = std::chrono::steady_clock;
-    // The recovery after a landing; the server's "MU Volta teleport cooldown" plugin has the same (CooldownMilliseconds).
+    // The recovery after a landing; the server's "MU Volta teleport cooldown" plugin has the same
+    // (CooldownMilliseconds).
     static constexpr auto Recovery = std::chrono::milliseconds(1500);
 
     bool Request(Clock::time_point now = Clock::now())
