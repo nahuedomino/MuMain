@@ -72,14 +72,15 @@ namespace mu::ui::window
         // The hovered slot's buff, in the shared tooltip.
         UI::RmlBridge::ElementTooltip m_Tooltip;
         void SyncTooltip();
-        // The hovered buff's value lines, kept until the buff, the server's values, the texts or the hero's
-        // attributes change.
+        // The hovered buff's value lines, kept until the buff, the server's values, the texts, the hero's
+        // attributes or the hero's skill that casts it change.
         struct ValueLinesCache
         {
             int buff = -1;
             std::uint32_t sentVersion = 0;
             std::uint32_t textsVersion = 0;
             GameLogic::Buffs::BuffCasterStats stats{};
+            int ownSkill = 0; // the hero's skill that casts the buff, 0 for none
             std::vector<GameLogic::Buffs::BuffTooltipLine> lines;
         };
         ValueLinesCache m_ValueLines;

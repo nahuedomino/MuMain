@@ -103,6 +103,23 @@ std::vector<BuffTooltipLine> SentLines(const Data::Buffs::BuffDefinition& buff, 
     return lines;
 }
 
+// The totals of the hero's own cast, as SentLines shows the server's: ComputeSkillBuff already chained them.
+std::vector<BuffTooltipLine> OwnLines(const Data::Buffs::BuffDefinition& buff, const OwnCast& own)
+{
+    std::vector<BuffTooltipLine> lines;
+    const SkillBuffValues& values = *own.values;
+    for (size_t index = 0; index < values.powerUpCount && index < buff.powerUps.size(); ++index)
+    {
+        AddValueLine(lines, buff.powerUps[index].attributeIndex, values.powerUps[index].total);
+    }
+    const std::wstring* note = g_BuffLineTexts.Get(BuffLineText::IfYouCastIt);
+    if (own.maybeOthers && !lines.empty() && note != nullptr)
+    {
+        lines.push_back({*note, true});
+    }
+    return lines;
+}
+
 std::vector<BuffTooltipLine> UnknownLines(const Data::Buffs::BuffDefinition& buff)
 {
     std::vector<BuffTooltipLine> lines;
@@ -127,12 +144,20 @@ std::vector<BuffTooltipLine> UnknownLines(const Data::Buffs::BuffDefinition& buf
 } // namespace
 
 std::vector<BuffTooltipLine> BuildBuffValueLines(const Data::Buffs::BuffDefinition& buff, const ServerBuffValues& sent,
-                                                 const BuffCasterStats& owner)
+                                                 const BuffCasterStats& owner, const OwnCast& own)
 {
     if (buff.valuesFrom == Data::Buffs::BuffValuesFrom::Caster)
     {
-        const std::vector<SentValue>* values = sent.Find(buff.number);
-        return values != nullptr ? SentLines(buff, *values) : UnknownLines(buff);
+        if (const std::vector<SentValue>* values = sent.Find(buff.number); values != nullptr)
+        {
+            return SentLines(buff, *values);
+        }
+        // The own cast's values are of the buff the skill casts: Berserker's master skills cast 81 too.
+        if (own.values != nullptr && own.values->buff != nullptr && own.values->buff->number == buff.number)
+        {
+            return OwnLines(buff, own);
+        }
+        return UnknownLines(buff);
     }
     if (!buff.description.IsEmpty())
     {

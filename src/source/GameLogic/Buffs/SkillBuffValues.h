@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstddef>
+#include <span>
 
 // What a buff skill gives when the hero casts it (buffs design B9, B18, B21): its buff's values and duration with the
 // hero as the caster, split into the parts the skill tooltip lists. Fixed sizes, no allocation: the tooltip asks every
@@ -62,4 +63,11 @@ int FindSkillBuff(int skill);
 // the skill casts no buff, or a buff without values from its caster.
 bool ComputeSkillBuff(int skill, const CHARACTER_ATTRIBUTE& caster, const BuffCasterStats& stats,
                       SkillBuffValues& values);
+
+// The first of `skills` that casts `buff` (FindSkillBuff), 0 for none: the hero's own skill for a buff on the hero.
+int FindSkillCasting(int buff, std::span<const ActionSkillType> skills);
+
+// Whether the skill only ever buffs its caster: it casts a buff of OpenMU's SkillTargetRestriction.Self skills
+// (Berserker, Infinity Arrow). Such a buff on the hero is the hero's own.
+bool CastsOnlyOnCaster(int skill);
 } // namespace GameLogic::Buffs

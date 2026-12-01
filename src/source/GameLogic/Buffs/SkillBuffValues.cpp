@@ -205,4 +205,25 @@ bool ComputeSkillBuff(int skill, const CHARACTER_ATTRIBUTE& caster, const BuffCa
     }
     return true;
 }
+int FindSkillCasting(int buff, std::span<const ActionSkillType> skills)
+{
+    if (buff <= 0)
+    {
+        return 0;
+    }
+    for (const ActionSkillType skill : skills)
+    {
+        if (skill > 0 && FindSkillBuff(skill) == buff)
+        {
+            return skill;
+        }
+    }
+    return 0;
+}
+
+bool CastsOnlyOnCaster(int skill)
+{
+    const int buff = FindSkillBuff(skill);
+    return buff == eBuff_Berserker || buff == eBuff_InfinityArrow;
+}
 } // namespace GameLogic::Buffs
