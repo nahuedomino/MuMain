@@ -5,6 +5,7 @@
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzInventory.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -18,6 +19,7 @@
 #include "Data/GameData/BuffData/BuffDatabase.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "GameLogic/Buffs/BuffTooltipLines.h"
+#include "GameLogic/Buffs/SkillBuffValues.h"
 #include "Data/GameData/BuffData/BuffLineTexts.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
@@ -289,22 +291,35 @@ void CBuffStrip::SyncTooltip()
 const std::vector<GameLogic::Buffs::BuffTooltipLine>& CBuffStrip::HoveredValueLines(eBuffState buff)
 {
     // The tooltip shows every frame; its value lines change only with the buff, the values the server sent, the
-    // texts' language or the hero's attributes an own value reads (coding rules, section 12).
+    // texts' language, the hero's attributes an own value reads or the hero's skill that casts it (coding rules,
+    // section 12).
     const std::uint32_t sentVersion = GameLogic::Buffs::HeroServerBuffValues().Version();
     const std::uint32_t textsVersion = g_BuffLineTexts.Version();
     const GameLogic::Buffs::BuffCasterStats stats = GameLogic::Buffs::GetHeroCasterStats();
+    const int ownSkill = CharacterAttribute != nullptr
+                             ? GameLogic::Buffs::FindSkillCasting(static_cast<int>(buff), CharacterAttribute->Skill)
+                             : 0;
     if (m_ValueLines.buff != static_cast<int>(buff) || m_ValueLines.sentVersion != sentVersion ||
-        m_ValueLines.textsVersion != textsVersion || m_ValueLines.stats != stats)
+        m_ValueLines.textsVersion != textsVersion || m_ValueLines.stats != stats || m_ValueLines.ownSkill != ownSkill)
     {
         m_ValueLines.buff = static_cast<int>(buff);
         m_ValueLines.sentVersion = sentVersion;
         m_ValueLines.textsVersion = textsVersion;
         m_ValueLines.stats = stats;
+        m_ValueLines.ownSkill = ownSkill;
         m_ValueLines.lines.clear();
         if (const Data::Buffs::BuffDefinition* entry = g_BuffDatabase.Find(buff); entry != nullptr)
         {
+            // Our server sends no buff values (OpenMU before #1476): a buff the hero can cast shows the hero's own
+            // cast.
+            GameLogic::Buffs::SkillBuffValues ownValues;
+            GameLogic::Buffs::OwnCast own;
+            if (ownSkill != 0 && GameLogic::Buffs::ComputeSkillBuff(ownSkill, *CharacterAttribute, stats, ownValues))
+            {
+                own = {&ownValues, !GameLogic::Buffs::CastsOnlyOnCaster(ownSkill)};
+            }
             m_ValueLines.lines =
-                GameLogic::Buffs::BuildBuffValueLines(*entry, GameLogic::Buffs::HeroServerBuffValues(), stats);
+                GameLogic::Buffs::BuildBuffValueLines(*entry, GameLogic::Buffs::HeroServerBuffValues(), stats, own);
         }
     }
     return m_ValueLines.lines;

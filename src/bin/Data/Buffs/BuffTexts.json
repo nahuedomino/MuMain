@@ -365,6 +365,20 @@
       "zh-CN": "自动恢复 {value}% 生命值",
       "zh-TW": "自動恢復 {value}% 生命"
     },
+    "ifYouCastIt": {
+      "en": "If you cast it",
+      "de": "Wenn du ihn wirkst",
+      "es": "Si lo lanzas tú",
+      "id": "Jika kamu yang merapalnya",
+      "ja": "自分で使用した場合",
+      "pl": "Jeśli rzucisz go sam",
+      "pt": "Se você o lançar",
+      "ru": "Если наложите вы",
+      "tl": "Kung ikaw ang gumamit",
+      "uk": "Якщо накладете ви",
+      "zh-CN": "若由你施放",
+      "zh-TW": "若由你施放"
+    },
     "increaseBlockBonus": {
       "en": "Defense rate +{value}",
       "de": "Verteidigungsrate +{value}",
