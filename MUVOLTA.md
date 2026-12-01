@@ -17,7 +17,7 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `fix(models)`: always load the original S6 player bodies and hide the "S6 player models" option, because the improved bodies break unequipping a set after switching characters.
 - `fix(combat)`: a knockback (server position packet 0x15) keeps the attack or skill animation instead of resetting to the stand pose, and the hero's slide to the new tile keeps a skill held on the right button casting (Evil Spirit, Triple Shot...), like auto-attack.
 - `fix(logout)`: Exit Game, Switch Character and Select Server only send the request and keep the game running; the server (mu-volta-plugins "Safe log out") refuses during PvP combat and counts down 5 s, and its answer exits or switches. The buttons don't lock the hotkeys, so the player can chat, open the inventory and pick up items during the countdown or after a refusal. The exit answer clears the reconnect session. Needs the server plugin; an old server answers at once.
-- `fix(skills)`: self-Teleport waits for server-confirmed animations, cannot cast during transit or its post-landing recovery (2 s; 1.5 s since 2026-12-01, matching the server plugin, unreleased after 1.49.0), and shows a top-to-bottom cooldown shadow in all themes. Wizard area casts retain the explicitly aimed opponent so the server can allow PvP opening hits without enabling attacks on unrelated bystanders.
+- `fix(skills)`: self-Teleport waits for server-confirmed animations, cannot cast during transit or its post-landing recovery (2 s; 1.5 s since version 1.50.0, matching the server plugin), and shows a top-to-bottom cooldown shadow in all themes. Wizard area casts retain the explicitly aimed opponent so the server can allow PvP opening hits without enabling attacks on unrelated bystanders.
 - `fix(follow)`: the Command window's Follow runs wherever the mouse is; a background client's last cursor position over the HUD stopped its follower.
 - `fix(macos)`: `NSAppSleepDisabled` in Info.plist, so macOS doesn't nap a background client.
 - `fix(render)`: a covered or minimized window skips the swapchain wait and the drawing and runs the game at 25 fps; on macOS such a window waited up to a second per frame, so a follower in another client crawled.
@@ -29,12 +29,12 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `feat(chat)`: a /post (OpenMU and mu-volta-plugins send it as a normal chat line from the sender `[POST]`) is drawn in lavender text on the normal chat background (legacy/classic; modern: purple left border and lavender text; until 1.48.4 a solid purple background), both lines of a long one (`chat-line--post` in the three themes' `chat_log.rcss`).
 - `feat(camera)`: the zoom lock starts off, so the mouse wheel zooms the Default camera without F10 (F10 still locks it), between the normal distance (the starting rung, F11's) and the farthest rung, and only while the cursor is off every window, the HUD and the RmlUi documents (the wheel keeps scrolling the chat log, lists and shop).
 - `fix(items)`: an ancient item's tooltip lists its set's options greyed out when fewer than two of the set's items are worn; before, it showed only the "Set Item option info" heading (the list came only from the worn sets). The item tooltip snapshot is re-recorded (314 items per hero).
-- `fix(buffs)`: a buff whose values come from its caster (Berserker, Damage Reflection, Greater Damage...) shows the hero's own cast's values on its icon when the server sent none and the hero has a skill that casts it, instead of "?" and "The value depends on its caster". Our OpenMU `muvolta/v0.11.0` doesn't have MUnique/OpenMU#1476 (the extended C1 07 with the values), so every caster buff showed "?". No note: a party member's cast (Damage Reflection) may have other values, which the client can't know. Buffs from others the hero can't cast keep "?". Unreleased after 1.49.0.
-- `feat(skills)`: the Innovation and Weakness skill tooltips say what they do with the hero's energy, as OpenMU computes it: "Target's defense -36 %" / "Target's physical damage -29 %" and "Against players: -25 %" / "-19 %" (Innovation 20 % + energy/90, at most 64 %, players 12 % + energy/110, at most 48 %; Weakness 4 % + energy/58, at most 73 %, players 3 % + energy/93, at most 46 %). Texts in `Data/Buffs/BuffTexts.json` (copy to the client data). Unreleased after 1.49.0.
-- `feat(skills)`: Chaotic Diseier costs 25 AG and waits 0.5 s between casts, Dragon Roar costs 15 AG and 40 mana, as the server charges (server-sql `chaotic-diseier-pvp.sql`, `rf-balance.sql`; OpenMU `SkillCooldowns`). `Skill.bmd` is encrypted, so `GameLogic/Skills/MuVoltaSkillOverrides` changes them after it loads (not in the editor). Unreleased after 1.49.0.
-- `feat(combat)`: a player killer from the second kill on (red name, `PVP_MURDERER1`) can be clicked or aimed at with an area skill without Ctrl; the original client waited for the third kill (`PVP_MURDERER2`). One kill (orange) still needs Ctrl. Unreleased after 1.49.0.
-- `feat(skills)`: Sleep can target players wherever an attack would (Ctrl, a red player killer, a duel); before, only in duels and the PvP events. The server keeps it at most 5 s in PvP and gives 5 s of immunity after it (OpenMU image mv17 + `sleep-pvp.sql`). Blind keeps the original rule. Unreleased after 1.49.0.
-- `feat(helper)`: the MU Helper's "PvP Counterattack" fights back at players; before, it only switched to a monster that attacked the hero and never targeted a player. `GameLogic/Combat/HeroAggressors` notes a player's attack or hostile skill aimed at the hero (not buffs, heals or Teleport Ally) and counts it when the hero takes damage within 1.5 s; such a player stays an attacker for 1 minute (OpenMU's self-defense). With the option on, the helper attacks the nearest one in hunting range (any range with long distance counterattack) before monsters, never a party member, and needs no Ctrl for him. Unreleased after 1.49.0.
+- `fix(buffs)`: a buff whose values come from its caster (Berserker, Damage Reflection, Greater Damage...) shows the hero's own cast's values on its icon when the server sent none and the hero has a skill that casts it, instead of "?" and "The value depends on its caster". Our OpenMU didn't have MUnique/OpenMU#1476 (the extended C1 07 with the values) until image mv17, so every caster buff showed "?"; since then the server's values win and this covers older servers. No note: a party member's cast (Damage Reflection) may have other values, which the client can't know. Buffs from others the hero can't cast keep "?". Version 1.50.0.
+- `feat(skills)`: the Innovation and Weakness skill tooltips say what they do with the hero's energy, as OpenMU computes it: "Target's defense -36 %" / "Target's physical damage -29 %" and "Against players: -25 %" / "-19 %" (Innovation 20 % + energy/90, at most 64 %, players 12 % + energy/110, at most 48 %; Weakness 4 % + energy/58, at most 73 %, players 3 % + energy/93, at most 46 %). Texts in `Data/Buffs/BuffTexts.json` (copy to the client data). Version 1.50.0.
+- `feat(skills)`: Chaotic Diseier costs 25 AG and waits 0.5 s between casts, Dragon Roar costs 15 AG and 40 mana, as the server charges (server-sql `chaotic-diseier-pvp.sql`, `rf-balance.sql`; OpenMU `SkillCooldowns`). `Skill.bmd` is encrypted, so `GameLogic/Skills/MuVoltaSkillOverrides` changes them after it loads (not in the editor). Version 1.50.0.
+- `feat(combat)`: a player killer from the second kill on (red name, `PVP_MURDERER1`) can be clicked or aimed at with an area skill without Ctrl; the original client waited for the third kill (`PVP_MURDERER2`). One kill (orange) still needs Ctrl. Version 1.50.0.
+- `feat(skills)`: Sleep can target players wherever an attack would (Ctrl, a red player killer, a duel); before, only in duels and the PvP events. The server keeps it at most 5 s in PvP and gives 5 s of immunity after it (OpenMU image mv17 + `sleep-pvp.sql`). Blind keeps the original rule. Version 1.50.0.
+- `feat(helper)`: the MU Helper's "PvP Counterattack" fights back at players; before, it only switched to a monster that attacked the hero and never targeted a player. `GameLogic/Combat/HeroAggressors` notes a player's attack or hostile skill aimed at the hero (not buffs, heals or Teleport Ally) and counts it when the hero takes damage within 1.5 s; such a player stays an attacker for 1 minute (OpenMU's self-defense). With the option on, the helper attacks the nearest one in hunting range (any range with long distance counterattack) before monsters, never a party member, and needs no Ctrl for him. Version 1.50.0.
 
 Upstream `v1.40.0` ships seven former MU Volta patches (sven-n/MuMain#1027 to #1036: Metal bitmap rows,
 party card support skills, walk vs. position glide, cash shop item models, the E5 guild request, the skinned
@@ -181,6 +181,13 @@ lavender text on the normal chat background in legacy and classic (as modern; 20
 intrusive for trade chat). Game data: mu-volta-client `client-data/` (`Buffs/Buffs.json`, `Items/Group13_Helper.json`,
 `chat_log.rcss`).
 
+Version 1.50.0 (2026-12-01) rebases the MU Volta patches onto upstream `v1.50.0` (render and lighting refactor with
+extension points for Enhanced graphics, a folder of resx files can override the texts, a hidden system notice still
+releases a pending item use; same game data as 1.49.0). No conflicts; the upstream Windows build job is unchanged. Fork
+changes since 1.49.0: caster buff icons show the hero's own values without server values, Innovation/Weakness tooltips,
+Chaotic Diseier and Dragon Roar costs, red player killers without Ctrl, Sleep on players, 1.5 s teleport recovery, the MU
+Helper's PvP counterattack against players. Game data: mu-volta-client `client-data/` adds `Buffs/BuffTexts.json`.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
@@ -245,10 +252,10 @@ When syncing with a new upstream release, rebase from the upstream tag (not the 
 ```sh
 git fetch --no-recurse-submodules origin --tags
 git switch muvolta
-git branch muvolta-pre-1.49.0
-git rebase --onto v1.49.0 v1.48.0      # replay our patches on the new tag
+git branch muvolta-pre-1.50.0
+git rebase --onto v1.50.0 v1.49.0      # replay our patches on the new tag
 ```
 
 Drop a patch when upstream ships its own fix. Compare the `build-windows` job of
 `.github/workflows/ci.yml` with `muvolta-release.yml` and copy any changes. Then tag
-`muvolta-v1.49.0` and push with `--force-with-lease` for the rebased branch.
+`muvolta-v1.50.0` and push with `--force-with-lease` for the rebased branch.
