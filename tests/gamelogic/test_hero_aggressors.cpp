@@ -32,7 +32,8 @@ TEST_CASE("An aim at the hero counts as an attack only when the hero is hit soon
     CHECK(keys.size() == 1);
 }
 
-TEST_CASE("Only an active MU Helper with PvP Counterattack lifts the Ctrl rule, and death or a new world forgets [combat][counterattack]")
+TEST_CASE("Only an active MU Helper with PvP Counterattack lifts the Ctrl rule, and death or a new world forgets "
+          "[combat][counterattack]")
 {
     HeroAggressors aggressors;
     const auto now = HeroAggressors::Clock::time_point{} + 1h;

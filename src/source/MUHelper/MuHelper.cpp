@@ -463,9 +463,9 @@ namespace MUHelper
         for (const int iPlayerId : GameLogic::Combat::GetHeroAggressors().Aggressors(m_now))
         {
             CHARACTER* pPlayer = FindCharacterByKey(iPlayerId);
-            if (pPlayer == nullptr || pPlayer == Hero || pPlayer->Dead > 0 || !pPlayer->Object.Live
-                || pPlayer->Object.Kind != KIND_PLAYER || g_pPartyManager->IsPartyMemberChar(pPlayer)
-                || IsTargetCoolingDown(iPlayerId))
+            if (pPlayer == nullptr || pPlayer == Hero || pPlayer->Dead > 0 || !pPlayer->Object.Live ||
+                pPlayer->Object.Kind != KIND_PLAYER || g_pPartyManager->IsPartyMemberChar(pPlayer) ||
+                IsTargetCoolingDown(iPlayerId))
             {
                 continue;
             }
@@ -522,9 +522,8 @@ namespace MUHelper
         }
 
         const bool bCounterAttack =
-            m_config.bLongRangeCounterAttack
-            && (m_setTargetsAttacking.count(iTargetId) > 0
-                || GameLogic::Combat::GetHeroAggressors().IsAggressor(iTargetId, m_now));
+            m_config.bLongRangeCounterAttack && (m_setTargetsAttacking.count(iTargetId) > 0 ||
+                                                 GameLogic::Combat::GetHeroAggressors().IsAggressor(iTargetId, m_now));
         return bCounterAttack || ComputeDistanceFromTarget(pTarget) <= m_iHuntingDistance;
     }
 

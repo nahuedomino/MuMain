@@ -692,8 +692,9 @@ bool CheckAttack_Fenrir(CHARACTER* c)
         {
             return false;
         }
-        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) || GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key)
-                 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) ||
+                 GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key) ||
+                 (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -941,8 +942,9 @@ bool CanAttackCharacter(int characterIndex)
         {
             return false;
         }
-        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) || GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key)
-                 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) ||
+                 GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key) ||
+                 (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -1036,8 +1038,9 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if (((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) || GameLogic::Combat::MayCounterattackWithoutCtrl(sc->Key))
-         && sc->Object.Kind == KIND_PLAYER) ||
+    if (((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) ||
+          GameLogic::Combat::MayCounterattackWithoutCtrl(sc->Key)) &&
+         sc->Object.Kind == KIND_PLAYER) ||
         (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
     {
         return sc->Key;

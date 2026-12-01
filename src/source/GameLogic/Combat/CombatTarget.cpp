@@ -85,9 +85,9 @@ int ValidateAreaAttackTargetKey(int targetKey)
     if (target == Hero || !target->Object.Live || !CanAttackCharacter(index))
         return 0xffff;
     if (target->Object.Kind == KIND_PLAYER && !Core::Input::IsKeyDown(VK_CONTROL) &&
-        !IsAttackableWithoutCtrl(target->PK) && !MayCounterattackWithoutCtrl(target->Key) && !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle() &&
-        !battleCastle::IsBattleCastleStart() && !IsStrifeMap(gMapManager.WorldActive) &&
-        !gMapManager.IsCursedTemple() && !EnableGuildWar)
+        !IsAttackableWithoutCtrl(target->PK) && !MayCounterattackWithoutCtrl(target->Key) &&
+        !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle() && !battleCastle::IsBattleCastleStart() &&
+        !IsStrifeMap(gMapManager.WorldActive) && !gMapManager.IsCursedTemple() && !EnableGuildWar)
         return 0xffff;
     return targetKey;
 }
