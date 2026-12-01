@@ -43,6 +43,7 @@
 #include "Engine/Object/Movement/FlightFeel.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Effects/StatDownDebuffLights.h"
+#include "GameLogic/Combat/HeroAggressors.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -1238,6 +1239,7 @@ void ResetHeroForNewWorld()
     CharacterAttribute->AbilityTime[1] = 0;
     CharacterAttribute->AbilityTime[2] = 0;
     GameLogic::Buffs::ForgetHeroSentBuffs();
+    GameLogic::Combat::GetHeroAggressors().Clear();
 }
 
 BOOL ReceiveJoinMapServer(std::span<const BYTE> ReceiveBuffer)
@@ -3729,6 +3731,12 @@ void ReceiveAttackDamageExtended(const BYTE* ReceiveBuffer)
     }
 
     App::Control::Events::RecordAttackDamage(AttackPlayer, Key, Damage, ShieldDamage, DamageType);
+
+    // MU Volta: a hit on the hero confirms the players who just aimed at it (the MU Helper's PvP counterattack).
+    if (c == Hero && Success && (Damage > 0 || ShieldDamage > 0))
+    {
+        GameLogic::Combat::GetHeroAggressors().NoteHeroDamaged(GameLogic::Combat::HeroAggressors::Clock::now());
+    }
 }
 
 namespace
@@ -3801,6 +3809,10 @@ void ReceiveAction(const BYTE* ReceiveBuffer, int Size)
         if (IsMonster(c))
         {
             MUHelper::g_MuHelper.AddTarget(Key, iTargetKey == HeroKey);
+        }
+        else if (c != Hero && c->Object.Kind == KIND_PLAYER && iTargetKey == HeroKey)
+        {
+            GameLogic::Combat::GetHeroAggressors().NoteAim(Key, GameLogic::Combat::HeroAggressors::Clock::now());
         }
 
         AttackPlayer = Index;
@@ -4436,6 +4448,13 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     // The skill's sounds play for the caster (Q-SM13).
     std::optional<Audio::ScopedSoundPlace> casterPlace;
     Audio::PlaceCharacter(casterPlace, *sc);
+
+    // MU Volta: another player's hostile skill on the hero, for the MU Helper's PvP counterattack.
+    if (Index != MAX_CHARACTERS_CLIENT && sc != Hero && sc->Object.Kind == KIND_PLAYER && tc == Hero
+        && !GameLogic::Combat::IsFriendlySkill(MagicNumber))
+    {
+        GameLogic::Combat::GetHeroAggressors().NoteAim(SourceKey, GameLogic::Combat::HeroAggressors::Clock::now());
+    }
 
     if (MagicNumber != AT_SKILL_COMBO)
     {
@@ -6221,6 +6240,15 @@ void ReceiveDie(const BYTE* ReceiveBuffer, int Size)
     WORD SkillType = ((int)(Data->MagicH) << 8) + Data->MagicL;
 
     c->m_byDieType = SkillType;
+
+    if (c == Hero)
+    {
+        GameLogic::Combat::GetHeroAggressors().Clear();
+    }
+    else
+    {
+        GameLogic::Combat::GetHeroAggressors().Forget(Key);
+    }
 
     App::Control::Events::RecordDeathOf(Key, -1);
 

@@ -268,6 +268,15 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/KeyConfiguration/KeyConfigurationGate.cpp
 )
 
+# MU Volta: the players who attacked the hero, for the MU Helper's PvP counterattack.
+mu_add_test(
+    NAME test_hero_aggressors
+    SOURCES
+        test_hero_aggressors.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
 # MU Volta: skill costs and cooldowns over Skill.bmd.
 mu_add_test(
     NAME test_skill_overrides

@@ -81,6 +81,13 @@ private:
     int SimulateComboAttack();
     int GetNearestTarget();
     int GetFarthestAttackingTarget();
+    // MU Volta: the nearest player who attacked the hero (GameLogic::Combat::HeroAggressors) and the helper may fight
+    // back at with "PvP Counterattack": alive, in view, not a party member, within the hunting range (any distance
+    // with long range counterattack); -1 for none.
+    int GetCounterattackTarget();
+    bool IsPlayerTarget(int iTargetId);
+    // Tells the aggressors whether the helper fights back now (it is active with PvP Counterattack on).
+    void UpdateCounterattacking();
     void CleanupTargets();
     bool IsWithinHuntingRange(int iTargetId);
     void ForgetTarget(int iTargetId, bool bUnreachable);
