@@ -24,12 +24,14 @@
 #include "GameLogic/Skills/SkillManager.h"
 
 #include <algorithm>
+#include <climits>
 #include "GameLogic/Social/PartyManager.h"
 #include "World/MapInfra/MapManager.h"
 #include "Network/Server/WSclient.h"
 #include "Scenes/SceneCore.h"
 
 #include "MuHelper.h"
+#include "GameLogic/Combat/HeroAggressors.h"
 
 constexpr int MAX_ACTIONABLE_DISTANCE = 10;
 constexpr int DEFAULT_DURABILITY_THRESHOLD = 50;
@@ -77,6 +79,12 @@ namespace MUHelper
         m_config = config;
         m_iHuntingDistance = ComputeDistanceByRange(m_config.iHuntingRange);
         m_iObtainingDistance = ComputeDistanceByRange(m_config.iObtainingRange);
+        UpdateCounterattacking();
+    }
+
+    void CMuHelper::UpdateCounterattacking()
+    {
+        GameLogic::Combat::GetHeroAggressors().SetCounterattacking(m_bActive && m_config.bUseSelfDefense);
     }
 
     ConfigData CMuHelper::GetConfig() const {
@@ -146,6 +154,7 @@ namespace MUHelper
         m_bSupportWaitingForMana = false;
 
         m_bActive = true;
+        UpdateCounterattacking();
 
         // Monsters already in view sent their packets before the helper listened.
         for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -163,6 +172,7 @@ namespace MUHelper
     void CMuHelper::Stop()
     {
         m_bActive = false;
+        UpdateCounterattacking();
         g_ConsoleDebug->Write(MCD_NORMAL, L"[MU Helper] Stopped");
     }
 
@@ -441,6 +451,41 @@ namespace MUHelper
         return iFarthestMonsterId;
     }
 
+    int CMuHelper::GetCounterattackTarget()
+    {
+        if (!m_config.bUseSelfDefense)
+        {
+            return -1;
+        }
+
+        int iNearestId = -1;
+        int iMinDistance = m_config.bLongRangeCounterAttack ? INT_MAX : m_iHuntingDistance;
+        for (const int iPlayerId : GameLogic::Combat::GetHeroAggressors().Aggressors(m_now))
+        {
+            CHARACTER* pPlayer = FindCharacterByKey(iPlayerId);
+            if (pPlayer == nullptr || pPlayer == Hero || pPlayer->Dead > 0 || !pPlayer->Object.Live
+                || pPlayer->Object.Kind != KIND_PLAYER || g_pPartyManager->IsPartyMemberChar(pPlayer)
+                || IsTargetCoolingDown(iPlayerId))
+            {
+                continue;
+            }
+
+            const int iDistance = ComputeDistanceFromTarget(pPlayer);
+            if (iDistance <= iMinDistance)
+            {
+                iMinDistance = iDistance;
+                iNearestId = iPlayerId;
+            }
+        }
+        return iNearestId;
+    }
+
+    bool CMuHelper::IsPlayerTarget(int iTargetId)
+    {
+        const CHARACTER* pTarget = FindCharacterByKey(iTargetId);
+        return pTarget != nullptr && pTarget->Object.Kind == KIND_PLAYER;
+    }
+
     void CMuHelper::CleanupTargets()
     {
         std::set<int> setTargets;
@@ -476,7 +521,10 @@ namespace MUHelper
             return false;
         }
 
-        const bool bCounterAttack = m_config.bLongRangeCounterAttack && m_setTargetsAttacking.count(iTargetId) > 0;
+        const bool bCounterAttack =
+            m_config.bLongRangeCounterAttack
+            && (m_setTargetsAttacking.count(iTargetId) > 0
+                || GameLogic::Combat::GetHeroAggressors().IsAggressor(iTargetId, m_now));
         return bCounterAttack || ComputeDistanceFromTarget(pTarget) <= m_iHuntingDistance;
     }
 
@@ -871,6 +919,18 @@ namespace MUHelper
     {
         // Condition counts read these sets, so they are refreshed even while the current target lives.
         CleanupTargets();
+
+        // A player who attacked the hero comes before any monster (PvP Counterattack).
+        if (const int iAggressor = GetCounterattackTarget(); iAggressor != -1)
+        {
+            m_iCurrentTarget = iAggressor;
+            return true;
+        }
+        if (m_iCurrentTarget != -1 && IsPlayerTarget(m_iCurrentTarget))
+        {
+            m_iCurrentTarget = -1; // No longer one to fight back at.
+        }
+
         if (m_iCurrentTarget != -1)
         {
             const auto* target = FindCharacterByKey(m_iCurrentTarget);
@@ -1041,7 +1101,9 @@ namespace MUHelper
             return 0;
         }
 
-        const AttackResult result = GameLogic::Automation::AttackObject(iTarget, false, m_iHuntingDistance);
+        // Players only when fighting back at one (PvP Counterattack); otherwise monsters, as it always was.
+        const bool bAllowPlayers = IsPlayerTarget(iTarget) && GetCounterattackTarget() == iTarget;
+        const AttackResult result = GameLogic::Automation::AttackObject(iTarget, bAllowPlayers, m_iHuntingDistance);
 
         if (GameLogic::Automation::ShouldForgetTarget(result))
         {

@@ -21,6 +21,7 @@
 #include "GameLogic/Buffs/BuffTooltipLines.h"
 #include "GameLogic/Buffs/w_BuffTimeControl.h"
 #include "GameLogic/Buffs/w_Buff.h"
+#include "GameLogic/Combat/HeroAggressors.h"
 #include "UI/HUD/Skills/SkillBuffLines.h"
 
 #include <algorithm>
@@ -788,6 +789,20 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     sent.Set(71, read->values);
     CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection})) ==
           std::vector<std::wstring>{L"Damage reflected 40 %"});
+}
+
+TEST_CASE("Buffs and heals on the hero are friendly, debuffs and damage skills hostile (PvP counterattack) [buffs]")
+{
+    SkillBuffScope scope;
+    REQUIRE(scope.loaded);
+    using GameLogic::Combat::IsFriendlySkill;
+    CHECK(IsFriendlySkill(AT_SKILL_ATTACK));
+    CHECK(IsFriendlySkill(AT_SKILL_ALICE_THORNS));
+    CHECK(IsFriendlySkill(AT_SKILL_HEALING));
+    CHECK(IsFriendlySkill(AT_SKILL_TELEPORT_ALLY));
+    CHECK_FALSE(IsFriendlySkill(AT_SKILL_ALICE_WEAKNESS));
+    CHECK_FALSE(IsFriendlySkill(AT_SKILL_ALICE_SLEEP));
+    CHECK_FALSE(IsFriendlySkill(AT_SKILL_ALICE_CHAINLIGHTNING));
 }
 
 TEST_CASE("Innovation and Weakness lower their targets' defense and damage by the caster's energy, as OpenMU [buffs]")

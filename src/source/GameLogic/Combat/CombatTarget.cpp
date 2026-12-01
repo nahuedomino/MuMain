@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GameLogic/Combat/CombatTarget.h"
+#include "GameLogic/Combat/HeroAggressors.h"
 #include "GameLogic/Combat/SkillAim.h"
 #include "Core/Input/KeyState.h"
 #include "GameLogic/Combat/DuelMgr.h"
@@ -84,7 +85,7 @@ int ValidateAreaAttackTargetKey(int targetKey)
     if (target == Hero || !target->Object.Live || !CanAttackCharacter(index))
         return 0xffff;
     if (target->Object.Kind == KIND_PLAYER && !Core::Input::IsKeyDown(VK_CONTROL) &&
-        !IsAttackableWithoutCtrl(target->PK) && !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle() &&
+        !IsAttackableWithoutCtrl(target->PK) && !MayCounterattackWithoutCtrl(target->Key) && !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle() &&
         !battleCastle::IsBattleCastleStart() && !IsStrifeMap(gMapManager.WorldActive) &&
         !gMapManager.IsCursedTemple() && !EnableGuildWar)
         return 0xffff;
