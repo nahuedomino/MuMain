@@ -1033,7 +1033,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if ((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
+    if ((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) && sc->Object.Kind == KIND_PLAYER) ||
+        (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
     {
         return sc->Key;
     }
