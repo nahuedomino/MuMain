@@ -67,6 +67,26 @@ TEST_CASE("Neutral AoE targets require Ctrl at the outgoing cast boundary [skill
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
 }
 
+TEST_CASE("A player killer from the second kill on is attacked without Ctrl, one kill still needs it [skills][area-pvp]")
+{
+    AreaTargetFixture fixture;
+    auto& target = fixture.characters[0];
+
+    // One kill (orange): like a normal player.
+    target.PK = PVP_CAUTION;
+    CHECK_FALSE(CheckAttack());
+    CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
+
+    // Two kills (red) and more: no Ctrl needed, for the click and for an area skill.
+    for (const int pk : {PVP_MURDERER1, PVP_MURDERER2})
+    {
+        target.PK = pk;
+        CHECK(CheckAttack());
+        CHECK(GameLogic::Combat::GetAimedAttackTargetKey(Hero) == 123);
+        CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
+    }
+}
+
 TEST_CASE("Saved AoE targets are checked independently of the current selection [skills][area-pvp]")
 {
     AreaTargetFixture fixture;
@@ -110,7 +130,7 @@ TEST_CASE("AoE target validation requires Ctrl for hostile players but preserves
     target.Object.Kind = KIND_MONSTER;
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
     target.Object.Kind = KIND_PLAYER;
-    target.PK = PVP_MURDERER2;
+    target.PK = PVP_CAUTION;
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
     SDL_SetModState(SDL_KMOD_LCTRL);
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
@@ -126,23 +146,24 @@ TEST_CASE("AoE target validation requires Ctrl for hostile players but preserves
     CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
 }
 
-TEST_CASE("Every ordinary AoE player cast needs Ctrl regardless of either players karma [skills][area-pvp]")
+TEST_CASE("An ordinary AoE player cast needs Ctrl unless the target is a red player killer, whatever the caster's karma [skills][area-pvp]")
 {
     AreaTargetFixture fixture;
     for (const int casterState : {PVP_NEUTRAL, PVP_MURDERER1, PVP_MURDERER2})
     {
-        for (const int targetState : {PVP_NEUTRAL, PVP_MURDERER1, PVP_MURDERER2})
+        for (const int targetState : {PVP_NEUTRAL, PVP_CAUTION, PVP_MURDERER1, PVP_MURDERER2})
         {
             CAPTURE(casterState);
             CAPTURE(targetState);
             Hero->PK = casterState;
             fixture.characters[0].PK = targetState;
+            const int withoutCtrl = targetState >= PVP_MURDERER1 ? 123 : 0xffff;
             SDL_SetModState(SDL_KMOD_NONE);
-            CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
+            CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == withoutCtrl);
             SDL_SetModState(SDL_KMOD_LCTRL);
             CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 123);
             SDL_SetModState(SDL_KMOD_NONE);
-            CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == 0xffff);
+            CHECK(GameLogic::Combat::ValidateAreaAttackTargetKey(123) == withoutCtrl);
         }
     }
 }
