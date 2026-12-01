@@ -4450,8 +4450,8 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     Audio::PlaceCharacter(casterPlace, *sc);
 
     // MU Volta: another player's hostile skill on the hero, for the MU Helper's PvP counterattack.
-    if (Index != MAX_CHARACTERS_CLIENT && sc != Hero && sc->Object.Kind == KIND_PLAYER && tc == Hero
-        && !GameLogic::Combat::IsFriendlySkill(MagicNumber))
+    if (Index != MAX_CHARACTERS_CLIENT && sc != Hero && sc->Object.Kind == KIND_PLAYER && tc == Hero &&
+        !GameLogic::Combat::IsFriendlySkill(MagicNumber))
     {
         GameLogic::Combat::GetHeroAggressors().NoteAim(SourceKey, GameLogic::Combat::HeroAggressors::Clock::now());
     }
