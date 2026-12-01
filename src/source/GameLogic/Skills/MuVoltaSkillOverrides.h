@@ -2,11 +2,13 @@
 
 #include "Data/GameData/SkillData/SkillStructs.h"
 
-// MU Volta: the skill costs and cooldowns our server changed (mu-volta-client server-sql), over the values of
+// MU Volta: the skill costs, cooldowns and damage our server changed (mu-volta-client server-sql), over the values of
 // Data/Local/Skill.bmd, so the skill tooltip shows what the server charges and the client waits what the server waits.
 // Skill.bmd is encrypted; changing it in code keeps it the upstream file.
-//   - Chaotic Diseier (238): 25 AG instead of 15, 0.5 s between casts (chaotic-diseier-pvp.sql, OpenMU SkillCooldowns).
+//   - Chaotic Diseier (238): 25 AG instead of 15 (chaotic-diseier-pvp.sql); it waits what Skill.bmd says again.
 //   - Dragon Roar (264): 15 AG instead of 30, 40 mana instead of 50 (rf-balance.sql).
+//   - Sleep (219) and Sleep Strengthener (454): 60 AG, 10 s between casts (sleep-ag-cooldown.sql, OpenMU SkillCooldowns).
+//   - Fire Slash (55) and its master skill (490): 64 damage instead of 80 (skill-balance-1201.sql).
 namespace GameLogic::Skills
 {
 // Applies the overrides to the loaded skill data (`count` skills, by number).

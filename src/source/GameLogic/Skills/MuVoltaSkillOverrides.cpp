@@ -14,13 +14,16 @@ struct SkillOverride
     int mana;         // -1: unchanged
     int abilityGauge; // -1: unchanged
     int delayMs;      // -1: unchanged
+    int damage;       // -1: unchanged
 };
 
 constexpr SkillOverride Overrides[] = {
-    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, 500},
-    {AT_SKILL_DRAGON_ROAR, 40, 15, -1},
-    {AT_SKILL_ALICE_SLEEP, -1, 60, 10000},
-    {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000},
+    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, -1, -1},
+    {AT_SKILL_DRAGON_ROAR, 40, 15, -1, -1},
+    {AT_SKILL_ALICE_SLEEP, -1, 60, 10000, -1},
+    {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1},
+    {AT_SKILL_FIRE_SLASH, -1, -1, -1, 64},
+    {AT_SKILL_FIRE_SLASH_STR, -1, -1, -1, 64},
 };
 } // namespace
 
@@ -48,6 +51,10 @@ void ApplyMuVoltaSkillOverrides(SKILL_ATTRIBUTE* skills, int count)
         if (change.delayMs >= 0)
         {
             skill.Delay = change.delayMs;
+        }
+        if (change.damage >= 0)
+        {
+            skill.Damage = static_cast<WORD>(change.damage);
         }
     }
 }
