@@ -797,6 +797,47 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
           std::vector<std::wstring>{L"Damage reflected 40 %"});
 }
 
+TEST_CASE("Innovation and Weakness lower their targets' defense and damage by the caster's energy, as OpenMU [buffs]")
+{
+    SkillBuffScope scope;
+    REQUIRE(scope.loaded);
+    using GameLogic::Buffs::ComputeSkillDebuff;
+    using Data::Buffs::BuffLineText;
+
+    // Innovation: 20 % + 1500/90 % = 36 %; against players 12 % + 1500/110 % = 25 %.
+    auto innovation = ComputeSkillDebuff(AT_SKILL_ALICE_ENERVATION, 1500);
+    REQUIRE(innovation.has_value());
+    CHECK(innovation->text == BuffLineText::InnovationDefense);
+    CHECK(CutToWhole(innovation->monsters * 100) == 36);
+    CHECK(CutToWhole(innovation->players * 100) == 25);
+    // At most 64 % and 48 %.
+    innovation = ComputeSkillDebuff(AT_SKILL_ALICE_ENERVATION, 5000);
+    REQUIRE(innovation.has_value());
+    CHECK(innovation->monsters == doctest::Approx(0.64));
+    CHECK(innovation->players == doctest::Approx(0.48));
+
+    // Weakness: 4 % + 1500/58 % = 29 %; against players 3 % + 1500/93 % = 19 %; at most 73 % and 46 %.
+    auto weakness = ComputeSkillDebuff(AT_SKILL_ALICE_WEAKNESS, 1500);
+    REQUIRE(weakness.has_value());
+    CHECK(weakness->text == BuffLineText::WeaknessDamage);
+    CHECK(CutToWhole(weakness->monsters * 100) == 29);
+    CHECK(CutToWhole(weakness->players * 100) == 19);
+    weakness = ComputeSkillDebuff(AT_SKILL_ALICE_WEAKNESS, 5000);
+    REQUIRE(weakness.has_value());
+    CHECK(weakness->monsters == doctest::Approx(0.73));
+    CHECK(weakness->players == doctest::Approx(0.46));
+
+    CHECK_FALSE(ComputeSkillDebuff(AT_SKILL_ALICE_BERSERKER, 1500).has_value());
+
+    // Their lines' texts are in BuffTexts.json.
+    REQUIRE(g_BuffLineTexts.Get(BuffLineText::InnovationDefense) != nullptr);
+    CHECK(*g_BuffLineTexts.Get(BuffLineText::InnovationDefense) == L"Target's defense -{value} %");
+    REQUIRE(g_BuffLineTexts.Get(BuffLineText::WeaknessDamage) != nullptr);
+    CHECK(*g_BuffLineTexts.Get(BuffLineText::WeaknessDamage) == L"Target's physical damage -{value} %");
+    REQUIRE(g_BuffLineTexts.Get(BuffLineText::AgainstPlayers) != nullptr);
+    CHECK(*g_BuffLineTexts.Get(BuffLineText::AgainstPlayers) == L"Against players: -{value} %");
+}
+
 TEST_CASE("The character stats sum the server's values over the buffs whose values come from the caster (B24) [buffs]")
 {
     SkillBuffScope scope;

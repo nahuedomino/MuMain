@@ -2,11 +2,13 @@
 
 #include "Core/Globals/_struct.h"
 #include "Data/GameData/BuffData/BuffDefinition.h"
+#include "Data/GameData/BuffData/BuffLineTexts.h"
 #include "Data/GameData/SkillData/MasterSkillDefinition.h"
 #include "GameLogic/Buffs/BuffValues.h"
 
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <span>
 
 // What a buff skill gives when the hero casts it (buffs design B9, B18, B21): its buff's values and duration with the
@@ -70,4 +72,17 @@ int FindSkillCasting(int buff, std::span<const ActionSkillType> skills);
 // Whether the skill only ever buffs its caster: it casts a buff of OpenMU's SkillTargetRestriction.Self skills
 // (Berserker, Infinity Arrow). Such a buff on the hero is the hero's own.
 bool CastsOnlyOnCaster(int skill);
+
+// What a Summoner debuff skill lowers on its targets, as fractions: on monsters and on players.
+struct SkillDebuffValues
+{
+    Data::Buffs::BuffLineText text = Data::Buffs::BuffLineText::Count; // the skill tooltip's line for it
+    double monsters = 0;
+    double players = 0;
+};
+
+// Innovation's defense and Weakness's physical damage decrement with the caster's total energy, as OpenMU computes
+// them (InnovationEffectInitializer, WeaknessSummonerEffectInitializer): a constant plus energy over a divisor, stopped
+// at a maximum. nullopt for another skill. The client has no buff data for them: they aren't caster buffs.
+std::optional<SkillDebuffValues> ComputeSkillDebuff(int skill, double totalEnergy);
 } // namespace GameLogic::Buffs

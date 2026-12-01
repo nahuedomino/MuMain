@@ -7,6 +7,8 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzInventory.h"   // PartyNumber, STRP_*
+#include "Data/GameData/BuffData/BuffLineTexts.h"
+#include "GameLogic/Buffs/BuffLineFormat.h"
 #include "GameLogic/Buffs/SkillBuffValues.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/HUD/Skills/SkillBuffLines.h"
@@ -386,6 +388,37 @@ void EmitBuffValues(Model& m, int skillType)
     }
 }
 
+// Innovation's and Weakness's decrement with the hero's energy: on monsters, then against players (OpenMU's PvP
+// values). Formatted into the lines' own buffers: the tooltip builds them every frame while it shows.
+void EmitDebuffValues(Model& m, int skillType)
+{
+    const GameLogic::Buffs::BuffCasterStats stats = GameLogic::Buffs::GetHeroCasterStats();
+    const std::optional<GameLogic::Buffs::SkillDebuffValues> debuff = GameLogic::Buffs::ComputeSkillDebuff(
+        skillType, stats[static_cast<size_t>(Data::Buffs::BuffTermAttribute::TotalEnergy)]);
+    if (!debuff.has_value())
+    {
+        return;
+    }
+    const auto addLine = [&m](Data::Buffs::BuffLineText text, double value)
+    {
+        const std::wstring* format = g_BuffLineTexts.Get(text);
+        if (format == nullptr)
+        {
+            return;
+        }
+        wchar_t number[32];
+        GameLogic::Buffs::FormatBuffTotal(value, Data::Buffs::BuffAttributeUnit::Fraction, number);
+        Line& line = NextSlot(m);
+        line.text[0] = L'\0';
+        GameLogic::Buffs::AppendBuffText(line.text, *format, number);
+        line.color = LineColor::White;
+        line.isBold = false;
+        line.isBlank = false;
+    };
+    addLine(debuff->text, debuff->monsters);
+    addLine(Data::Buffs::BuffLineText::AgainstPlayers, debuff->players);
+}
+
 void EmitBodyDamage(Model& m, int skillType)
 {
     const int before = m.count;
@@ -395,6 +428,7 @@ void EmitBodyDamage(Model& m, int skillType)
     EmitPlasmaStormFenrirDamage(m, skillType, ctx);
     EmitElfBuffValues(m, skillType, ctx);
     EmitBuffValues(m, skillType);
+    EmitDebuffValues(m, skillType);
     EndSection(m, before);
 }
 
