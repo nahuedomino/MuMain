@@ -48,8 +48,8 @@ enum class BuffLineText : std::uint8_t
 };
 
 constexpr std::array<std::string_view, static_cast<size_t>(BuffLineText::Count)> BuffLineTextKeys = {
-    "duration",          "base",          "seconds",          "maximum",       "ruleDivisor", "ruleTimes",
-    "dependsOnCaster",   "ifYouCastIt",   "innovationDefense", "weaknessDamage", "againstPlayers",
+    "duration",        "base",        "seconds",           "maximum",        "ruleDivisor",    "ruleTimes",
+    "dependsOnCaster", "ifYouCastIt", "innovationDefense", "weaknessDamage", "againstPlayers",
 };
 
 // The key of a term attribute's label: "term" and the name with a capital.

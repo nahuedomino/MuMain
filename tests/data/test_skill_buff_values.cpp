@@ -801,8 +801,8 @@ TEST_CASE("Innovation and Weakness lower their targets' defense and damage by th
 {
     SkillBuffScope scope;
     REQUIRE(scope.loaded);
-    using GameLogic::Buffs::ComputeSkillDebuff;
     using Data::Buffs::BuffLineText;
+    using GameLogic::Buffs::ComputeSkillDebuff;
 
     // Innovation: 20 % + 1500/90 % = 36 %; against players 12 % + 1500/110 % = 25 %.
     auto innovation = ComputeSkillDebuff(AT_SKILL_ALICE_ENERVATION, 1500);
