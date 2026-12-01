@@ -83,7 +83,7 @@ int ValidateAreaAttackTargetKey(int targetKey)
     const CHARACTER* target = &CharactersClient[index];
     if (target == Hero || !target->Object.Live || !CanAttackCharacter(index))
         return 0xffff;
-    if (target->Object.Kind == KIND_PLAYER && !Core::Input::IsKeyDown(VK_CONTROL)
+    if (target->Object.Kind == KIND_PLAYER && !Core::Input::IsKeyDown(VK_CONTROL) && !IsAttackableWithoutCtrl(target->PK)
         && !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle()
         && !battleCastle::IsBattleCastleStart() && !IsStrifeMap(gMapManager.WorldActive)
         && !gMapManager.IsCursedTemple() && !EnableGuildWar)
@@ -126,3 +126,4 @@ void AimAtGround(CHARACTER* c, int skill, float distance, const float ground[3])
     SetTargetTile(c);
 }
 }
+static_assert(GameLogic::Combat::AttackableWithoutCtrlFromPk == PVP_MURDERER1);

@@ -691,7 +691,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
         {
             return false;
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -939,7 +939,7 @@ bool CanAttackCharacter(int characterIndex)
         {
             return false;
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -1033,7 +1033,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
+    if ((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
     {
         return sc->Key;
     }

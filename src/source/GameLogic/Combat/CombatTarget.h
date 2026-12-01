@@ -15,4 +15,12 @@ bool CheckTarget(CHARACTER* c, int skill, float distance);
 void AimAtGround(CHARACTER* c, int skill, float distance, const float ground[3]);
 int GetAimedAttackTargetKey(CHARACTER* c);
 int ValidateAreaAttackTargetKey(int targetKey);
+
+// MU Volta: a player killer from the second kill on (red name, PVP_MURDERER1) can be attacked without holding Ctrl;
+// the original client waited for the third (PVP_MURDERER2). One kill (orange, PVP_CAUTION) still needs Ctrl.
+constexpr int AttackableWithoutCtrlFromPk = 5; // PVP_MURDERER1
+inline bool IsAttackableWithoutCtrl(int pkLevel)
+{
+    return pkLevel >= AttackableWithoutCtrlFromPk;
+}
 }
