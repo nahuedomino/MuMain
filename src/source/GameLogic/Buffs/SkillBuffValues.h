@@ -69,9 +69,6 @@ bool ComputeSkillBuff(int skill, const CHARACTER_ATTRIBUTE& caster, const BuffCa
 // The first of `skills` that casts `buff` (FindSkillBuff), 0 for none: the hero's own skill for a buff on the hero.
 int FindSkillCasting(int buff, std::span<const ActionSkillType> skills);
 
-// Whether the skill only ever buffs its caster: it casts a buff of OpenMU's SkillTargetRestriction.Self skills
-// (Berserker, Infinity Arrow). Such a buff on the hero is the hero's own.
-bool CastsOnlyOnCaster(int skill);
 
 // What a Summoner debuff skill lowers on its targets, as fractions: on monsters and on players.
 struct SkillDebuffValues

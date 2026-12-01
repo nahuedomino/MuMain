@@ -112,11 +112,6 @@ std::vector<BuffTooltipLine> OwnLines(const Data::Buffs::BuffDefinition& buff, c
     {
         AddValueLine(lines, buff.powerUps[index].attributeIndex, values.powerUps[index].total);
     }
-    const std::wstring* note = g_BuffLineTexts.Get(BuffLineText::IfYouCastIt);
-    if (own.maybeOthers && !lines.empty() && note != nullptr)
-    {
-        lines.push_back({*note, true});
-    }
     return lines;
 }
 

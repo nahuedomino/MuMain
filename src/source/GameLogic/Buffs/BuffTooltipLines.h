@@ -18,19 +18,17 @@ struct BuffTooltipLine
 };
 
 // What the hero's own cast of a buff gives (ComputeSkillBuff with the hero as the caster): the server sends no values
-// (OpenMU before MUnique/OpenMU#1476), so a buff the hero can cast shows those. `maybeOthers` when someone else could
-// have cast it on the hero (Damage Reflection, not Berserker): the lines then get the note that they are the hero's own
-// cast.
+// (OpenMU before MUnique/OpenMU#1476), so a buff the hero can cast shows those. Another caster's cast (a party
+// member's Damage Reflection) may differ; the client can't tell who cast it.
 struct OwnCast
 {
     const SkillBuffValues* values = nullptr;
-    bool maybeOthers = false;
 };
 
 // The lines of `buff` on the hero:
 //   - a buff whose values come from its caster: one line per value the server sent (`sent`), chained as the buff's
 //     power-ups are (Berserker's multipliedBy and valueOf), in the order of its power-ups; without sent values, the
-//     hero's own cast's (`own`, with the note "If you cast it" when `own.maybeOthers`); without either, its lines with
+//     hero's own cast's (`own`); without either, its lines with
 //     "?" and the note that the value depends on its caster (B8);
 //   - any other buff with a description: none, the description shows instead (B26);
 //   - any other buff: one line per power-up, its value from Buffs.json with `owner`'s attributes (B24).
