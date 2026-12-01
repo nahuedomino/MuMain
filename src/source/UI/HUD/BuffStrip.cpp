@@ -316,7 +316,7 @@ const std::vector<GameLogic::Buffs::BuffTooltipLine>& CBuffStrip::HoveredValueLi
             GameLogic::Buffs::OwnCast own;
             if (ownSkill != 0 && GameLogic::Buffs::ComputeSkillBuff(ownSkill, *CharacterAttribute, stats, ownValues))
             {
-                own = {&ownValues, !GameLogic::Buffs::CastsOnlyOnCaster(ownSkill)};
+                own.values = &ownValues;
             }
             m_ValueLines.lines =
                 GameLogic::Buffs::BuildBuffValueLines(*entry, GameLogic::Buffs::HeroServerBuffValues(), stats, own);

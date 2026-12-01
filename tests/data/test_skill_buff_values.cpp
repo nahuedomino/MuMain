@@ -749,7 +749,6 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     SkillBuffScope scope;
     REQUIRE(scope.loaded);
     using GameLogic::Buffs::BuildBuffValueLines;
-    using GameLogic::Buffs::CastsOnlyOnCaster;
     using GameLogic::Buffs::FindSkillCasting;
     using GameLogic::Buffs::OwnCast;
     using GameLogic::Buffs::ReadExtendedBuffStatus;
@@ -761,12 +760,6 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     CHECK(FindSkillCasting(eBuff_Berserker, skills) == AT_SKILL_BerserkerProficiency);
     CHECK(FindSkillCasting(eBuff_Attack, skills) == 0);
     CHECK(FindSkillCasting(0, skills) == 0);
-    // Berserker and Infinity Arrow only buff their caster (OpenMU's SkillTargetRestriction.Self); Damage Reflection
-    // reaches the party.
-    CHECK(CastsOnlyOnCaster(AT_SKILL_ALICE_BERSERKER));
-    CHECK(CastsOnlyOnCaster(AT_SKILL_BerserkerProficiency));
-    CHECK(CastsOnlyOnCaster(AT_SKILL_INFINITY_ARROW_STR));
-    CHECK_FALSE(CastsOnlyOnCaster(AT_SKILL_ALICE_THORNS));
 
     const BuffCasterStats summoner = Stats({{BuffTermAttribute::TotalEnergy, 1500},
                                             {BuffTermAttribute::TotalStrength, 300},
@@ -779,11 +772,11 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     CHECK(own == std::vector<std::wstring>{L"Maximum mana +50 %", L"Maximum life -15 %", L"Minimum damage +77",
                                            L"Maximum damage +91", L"Wizardry damage +50 %", L"Curse damage +50 %"});
 
-    // 30 % + 1500/42 % = 65 %, stopped at 60 %; someone else may have cast it, so the note says whose values these are.
+    // 30 % + 1500/42 % = 65 %, stopped at 60 %, without a note.
     SkillBuffValues reflection;
     REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), summoner, reflection));
-    CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection, true})) ==
-          std::vector<std::wstring>{L"Damage reflected 60 %", L"(note) If you cast it"});
+    CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection})) ==
+          std::vector<std::wstring>{L"Damage reflected 60 %"});
 
     // Another buff's values don't count: "?" as before.
     CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&berserker})).back() ==
@@ -793,7 +786,7 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     auto read = ReadExtendedBuffStatus(ExtendedStatus(71, 0, {{OpenMuIdOf("damageReflection"), 0, 0.4f}}));
     REQUIRE(read.has_value());
     sent.Set(71, read->values);
-    CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection, true})) ==
+    CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection})) ==
           std::vector<std::wstring>{L"Damage reflected 40 %"});
 }
 

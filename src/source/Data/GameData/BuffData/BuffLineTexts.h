@@ -35,9 +35,6 @@ enum class BuffLineText : std::uint8_t
     RuleTimes,
     // "The value depends on its caster": the buff tooltip's note when the server sent no value (buffs design B8)
     DependsOnCaster,
-    // "If you cast it": the buff tooltip's note under the hero's own cast's values when someone else could have cast
-    // the buff on the hero
-    IfYouCastIt,
     // "Target's defense -{value} %": Innovation's skill tooltip line (OpenMU InnovationDefDecrement)
     InnovationDefense,
     // "Target's physical damage -{value} %": Weakness's skill tooltip line (OpenMU WeaknessPhysDmgDecrement)
@@ -48,8 +45,8 @@ enum class BuffLineText : std::uint8_t
 };
 
 constexpr std::array<std::string_view, static_cast<size_t>(BuffLineText::Count)> BuffLineTextKeys = {
-    "duration",        "base",        "seconds",           "maximum",        "ruleDivisor",    "ruleTimes",
-    "dependsOnCaster", "ifYouCastIt", "innovationDefense", "weaknessDamage", "againstPlayers",
+    "duration",          "base",           "seconds",        "maximum", "ruleDivisor", "ruleTimes", "dependsOnCaster",
+    "innovationDefense", "weaknessDamage", "againstPlayers",
 };
 
 // The key of a term attribute's label: "term" and the name with a capital.

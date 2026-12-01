@@ -221,11 +221,6 @@ int FindSkillCasting(int buff, std::span<const ActionSkillType> skills)
     return 0;
 }
 
-bool CastsOnlyOnCaster(int skill)
-{
-    const int buff = FindSkillBuff(skill);
-    return buff == eBuff_Berserker || buff == eBuff_InfinityArrow;
-}
 namespace
 {
 // OpenMU's PowerUpDefinitionValue: the constant plus the energy times 1 / divisor, at most the maximum.
