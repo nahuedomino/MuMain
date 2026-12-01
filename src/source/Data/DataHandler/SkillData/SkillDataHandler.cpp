@@ -8,6 +8,7 @@
 #include "Core/Globals/_struct.h"
 #include "Core/Globals/_define.h"
 #include "Engine/Object/ZzzInfomation.h"
+#include "GameLogic/Skills/MuVoltaSkillOverrides.h"
 
 #ifdef _EDITOR
 #include "SkillDataExportAsCSV.h"
@@ -45,7 +46,15 @@ int CSkillDataHandler::GetSkillCount() const
 
 bool CSkillDataHandler::Load(wchar_t* fileName)
 {
-    return SkillDataLoader::Load(fileName);
+    if (!SkillDataLoader::Load(fileName))
+    {
+        return false;
+    }
+#ifndef _EDITOR
+    // Not in the editor: it would save the overrides into Skill.bmd.
+    GameLogic::Skills::ApplyMuVoltaSkillOverrides(SkillAttribute, MAX_SKILLS);
+#endif
+    return true;
 }
 
 #ifdef _EDITOR

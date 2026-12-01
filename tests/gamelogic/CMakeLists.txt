@@ -268,6 +268,14 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/GameLogic/KeyConfiguration/KeyConfigurationGate.cpp
 )
 
+# MU Volta: skill costs and cooldowns over Skill.bmd.
+mu_add_test(
+    NAME test_skill_overrides
+    SOURCES
+        test_skill_overrides.cpp
+    LINK_LIBS MuClient
+)
+
 mu_add_test(
     NAME test_teleport_cooldown
     SOURCES
