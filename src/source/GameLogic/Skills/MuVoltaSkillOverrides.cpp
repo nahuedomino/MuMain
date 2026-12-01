@@ -1,0 +1,52 @@
+#include "stdafx.h"
+
+#include "GameLogic/Skills/MuVoltaSkillOverrides.h"
+
+#include "Core/Globals/_enum.h"
+
+namespace GameLogic::Skills
+{
+namespace
+{
+struct SkillOverride
+{
+    int skill;
+    int mana;         // -1: unchanged
+    int abilityGauge; // -1: unchanged
+    int delayMs;      // -1: unchanged
+};
+
+constexpr SkillOverride Overrides[] = {
+    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, 500},
+    {AT_SKILL_DRAGON_ROAR, 40, 15, -1},
+};
+} // namespace
+
+void ApplyMuVoltaSkillOverrides(SKILL_ATTRIBUTE* skills, int count)
+{
+    if (skills == nullptr)
+    {
+        return;
+    }
+    for (const SkillOverride& change : Overrides)
+    {
+        if (change.skill < 0 || change.skill >= count)
+        {
+            continue;
+        }
+        SKILL_ATTRIBUTE& skill = skills[change.skill];
+        if (change.mana >= 0)
+        {
+            skill.Mana = static_cast<WORD>(change.mana);
+        }
+        if (change.abilityGauge >= 0)
+        {
+            skill.AbilityGuage = static_cast<WORD>(change.abilityGauge);
+        }
+        if (change.delayMs >= 0)
+        {
+            skill.Delay = change.delayMs;
+        }
+    }
+}
+} // namespace GameLogic::Skills
