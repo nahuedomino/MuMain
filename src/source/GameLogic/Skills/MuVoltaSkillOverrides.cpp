@@ -19,6 +19,8 @@ struct SkillOverride
 constexpr SkillOverride Overrides[] = {
     {AT_SKILL_CHAOTIC_DISEIER, -1, 25, 500},
     {AT_SKILL_DRAGON_ROAR, 40, 15, -1},
+    {AT_SKILL_ALICE_SLEEP, -1, 60, 10000},
+    {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000},
 };
 } // namespace
 
