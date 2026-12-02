@@ -285,6 +285,14 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 
+# MU Volta: the server's health potion cooldown, for the Q/W/E/R wipe.
+mu_add_test(
+    NAME test_health_potion_cooldown
+    SOURCES
+        test_health_potion_cooldown.cpp
+    LINK_LIBS MuClient
+)
+
 mu_add_test(
     NAME test_teleport_cooldown
     SOURCES

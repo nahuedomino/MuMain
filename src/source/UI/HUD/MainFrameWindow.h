@@ -191,6 +191,8 @@ namespace mu::ui::window
             // slots. The 3D-rendered potion icon itself is untouched (permanent native content).
             bool itemSlot0Hovered = false, itemSlot1Hovered = false, itemSlot2Hovered = false, itemSlot3Hovered = false;
             Rml::String itemSlot0Count, itemSlot1Count, itemSlot2Count, itemSlot3Count;
+            // MU Volta: the health potion cooldown wipe of the Q/W/E/R slots.
+            float itemSlot0Cooldown = 0.f, itemSlot1Cooldown = 0.f, itemSlot2Cooldown = 0.f, itemSlot3Cooldown = 0.f;
         };
         void BindRmlModel(Rml::DataModelConstructor& c, MainFrameRmlModel& model);
         void OnRmlReloaded();

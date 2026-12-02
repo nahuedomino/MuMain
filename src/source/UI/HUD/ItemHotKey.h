@@ -76,6 +76,9 @@ namespace mu::ui::window
         // Stack count for the slot's bound item (0 if unbound/non-stacking); feeds #item_slots' stack-label binding.
         int GetSlotItemCount(int iSlotIndex);
 
+        // MU Volta: the health potion cooldown left on the slot's item (0 for other items), for its cooldown wipe.
+        float GetSlotCooldownFraction(int iSlotIndex);
+
     private:
         int GetHotKeyItemIndex(int iType, bool bItemCount = false);
         int GetHotKeyItemCount(int iType);
