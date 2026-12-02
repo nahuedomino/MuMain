@@ -26,6 +26,7 @@
 #include "GameLogic/Social/MonkSystem.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
+#include "GameLogic/Items/HealthPotionCooldown.h"
 
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "GameShop/InGameShopSystem.h"
@@ -366,4 +367,11 @@ void mu::ui::window::CItemHotKey::OnHotkeySlotRightClick(int iSlotIndex)
 int mu::ui::window::CItemHotKey::GetSlotItemCount(int iSlotIndex)
 {
     return GetHotKeyItemIndex(iSlotIndex, true);
+}
+
+float mu::ui::window::CItemHotKey::GetSlotCooldownFraction(int iSlotIndex)
+{
+    const ITEM* pItem = GetSlotItem(iSlotIndex);
+    const auto& cooldown = GameLogic::Items::HeroHealthPotionCooldown();
+    return pItem != nullptr && cooldown.IsWaiting(pItem->Type) ? cooldown.Fraction() : 0.f;
 }

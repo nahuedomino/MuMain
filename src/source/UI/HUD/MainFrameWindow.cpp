@@ -262,6 +262,10 @@ void mu::ui::window::CMainFrameWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("item_slot_1_count", &model.itemSlot1Count);
     c.Bind("item_slot_2_count", &model.itemSlot2Count);
     c.Bind("item_slot_3_count", &model.itemSlot3Count);
+    c.Bind("item_slot_0_cooldown", &model.itemSlot0Cooldown);
+    c.Bind("item_slot_1_cooldown", &model.itemSlot1Cooldown);
+    c.Bind("item_slot_2_cooldown", &model.itemSlot2Cooldown);
+    c.Bind("item_slot_3_cooldown", &model.itemSlot3Cooldown);
 
     c.BindEventCallback("item_hotkey_hover",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args) { m_ItemHotKey.OnHotkeySlotHover(args.empty() ? 0 : args[0].Get<int>()); });
@@ -774,6 +778,10 @@ void mu::ui::window::CMainFrameWindow::SyncRmlModel()
     syncText(&MainFrameRmlModel::itemSlot1Count, "item_slot_1_count", stackCountText(m_ItemHotKey.GetSlotItemCount(1)));
     syncText(&MainFrameRmlModel::itemSlot2Count, "item_slot_2_count", stackCountText(m_ItemHotKey.GetSlotItemCount(2)));
     syncText(&MainFrameRmlModel::itemSlot3Count, "item_slot_3_count", stackCountText(m_ItemHotKey.GetSlotItemCount(3)));
+    syncFloat(&MainFrameRmlModel::itemSlot0Cooldown, "item_slot_0_cooldown", m_ItemHotKey.GetSlotCooldownFraction(0));
+    syncFloat(&MainFrameRmlModel::itemSlot1Cooldown, "item_slot_1_cooldown", m_ItemHotKey.GetSlotCooldownFraction(1));
+    syncFloat(&MainFrameRmlModel::itemSlot2Cooldown, "item_slot_2_cooldown", m_ItemHotKey.GetSlotCooldownFraction(2));
+    syncFloat(&MainFrameRmlModel::itemSlot3Cooldown, "item_slot_3_cooldown", m_ItemHotKey.GetSlotCooldownFraction(3));
     syncFloat(&MainFrameRmlModel::currentSkillCooldown, "current_skill_cooldown", g_pSkillList->GetCurrentSkillCooldownFraction());
 
     syncBool(&MainFrameRmlModel::skillGridOpen, "skill_grid_open", g_pSkillList->IsSkillGridOpen());

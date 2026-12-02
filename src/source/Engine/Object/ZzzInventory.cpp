@@ -42,6 +42,7 @@
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "GameLogic/Items/PendingItemUses.h"
+#include "GameLogic/Items/HealthPotionCooldown.h"
 #include "GameLogic/Items/ItemOptions.h"
 #include "GameLogic/Items/ItemStats.h"
 #include "GameLogic/Items/TransformationRing.h"
@@ -431,6 +432,12 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
         return false;
     }
     if (EnableUse > 0)
+    {
+        return false;
+    }
+    // MU Volta: the server refuses a health potion within its cooldown, so don't send it (and start the cooldown).
+    if (const ITEM* item = g_pMyInventory != nullptr ? g_pMyInventory->FindItem(Index) : nullptr;
+        item != nullptr && !GameLogic::Items::HeroHealthPotionCooldown().TryUse(item->Type))
     {
         return false;
     }
