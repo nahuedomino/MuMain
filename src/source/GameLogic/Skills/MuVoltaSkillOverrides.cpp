@@ -15,17 +15,19 @@ struct SkillOverride
     int abilityGauge; // -1: unchanged
     int delayMs;      // -1: unchanged
     int damage;       // -1: unchanged
+    int level;        // -1: unchanged (minimum character level)
 };
 
 constexpr SkillOverride Overrides[] = {
-    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, -1, -1},
-    {AT_SKILL_DRAGON_ROAR, 40, 15, -1, -1},
-    {AT_SKILL_ALICE_SLEEP, -1, 60, 10000, -1},
-    {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1},
-    {AT_SKILL_FIRE_SLASH, -1, -1, -1, 64},
-    {AT_SKILL_FIRE_SLASH_STR, -1, -1, -1, 64},
-    {AT_SKILL_ICE_ARROW, -1, 30, -1, -1},
-    {AT_SKILL_ICE_ARROW_STR, -1, 36, -1, -1},
+    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, -1, -1, -1},
+    {AT_SKILL_DRAGON_ROAR, 40, 15, -1, -1, -1},
+    {AT_SKILL_ALICE_SLEEP, -1, 60, 10000, -1, -1},
+    {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1, -1},
+    {AT_SKILL_FIRE_SLASH, -1, -1, -1, 64, -1},
+    {AT_SKILL_FIRE_SLASH_STR, -1, -1, -1, 64, -1},
+    {AT_SKILL_ICE_ARROW, -1, 30, -1, -1, -1},
+    {AT_SKILL_ICE_ARROW_STR, -1, 36, -1, -1, -1},
+    {AT_SKILL_MULTI_SHOT, -1, -1, -1, -1, 220},
 };
 } // namespace
 
@@ -57,6 +59,10 @@ void ApplyMuVoltaSkillOverrides(SKILL_ATTRIBUTE* skills, int count)
         if (change.damage >= 0)
         {
             skill.Damage = static_cast<WORD>(change.damage);
+        }
+        if (change.level >= 0)
+        {
+            skill.Level = static_cast<WORD>(change.level);
         }
     }
 }
