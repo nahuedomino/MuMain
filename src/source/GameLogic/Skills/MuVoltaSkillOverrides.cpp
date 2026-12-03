@@ -24,6 +24,8 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1},
     {AT_SKILL_FIRE_SLASH, -1, -1, -1, 64},
     {AT_SKILL_FIRE_SLASH_STR, -1, -1, -1, 64},
+    {AT_SKILL_ICE_ARROW, -1, 30, -1, -1},
+    {AT_SKILL_ICE_ARROW_STR, -1, 36, -1, -1},
 };
 } // namespace
 

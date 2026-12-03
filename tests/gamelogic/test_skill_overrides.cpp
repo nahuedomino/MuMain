@@ -7,7 +7,7 @@
 #include <vector>
 
 // MU Volta's skill changes over Skill.bmd: the costs, cooldowns and damage the server uses.
-TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep and Fire Slash match the MU Volta server [skills]")
+TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash and Ice Arrow match the MU Volta server [skills]")
 {
     std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
     SKILL_ATTRIBUTE& diseier = skills[AT_SKILL_CHAOTIC_DISEIER];
@@ -31,6 +31,12 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep and Fire Slash match the MU Volta
     fireSlash.AbilityGuage = 15;
     SKILL_ATTRIBUTE& fireSlashStr = skills[AT_SKILL_FIRE_SLASH_STR];
     fireSlashStr.Damage = 80;
+    SKILL_ATTRIBUTE& iceArrow = skills[AT_SKILL_ICE_ARROW];
+    iceArrow.Mana = 10;
+    iceArrow.AbilityGuage = 12;
+    SKILL_ATTRIBUTE& iceArrowStr = skills[AT_SKILL_ICE_ARROW_STR];
+    iceArrowStr.Mana = 15;
+    iceArrowStr.AbilityGuage = 18;
     SKILL_ATTRIBUTE& other = skills[AT_SKILL_ALICE_WEAKNESS];
     other.Damage = 120;
     other.Mana = 50;
@@ -54,6 +60,10 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep and Fire Slash match the MU Volta
     CHECK(fireSlash.Damage == 64);
     CHECK(fireSlash.AbilityGuage == 15);
     CHECK(fireSlashStr.Damage == 64);
+    CHECK(iceArrow.Mana == 10);
+    CHECK(iceArrow.AbilityGuage == 30);
+    CHECK(iceArrowStr.Mana == 15);
+    CHECK(iceArrowStr.AbilityGuage == 36);
     CHECK(other.Damage == 120);
     CHECK(other.Mana == 50);
     CHECK(other.AbilityGuage == 15);
