@@ -25,21 +25,10 @@ bool IsPartyMemberSkill(CLASS_TYPE heroBaseClass, ActionSkillType skill)
     case AT_SKILL_SOUL_BARRIER:
     case AT_SKILL_SOUL_BARRIER_STR:
     case AT_SKILL_SOUL_BARRIER_PROFICIENCY:
-    case AT_SKILL_ALICE_THORNS:
     case AT_SKILL_RECOVER:
         return true;
     default:
         return false;
     }
-}
-
-int ReflectTarget(const ReflectSelection& selection)
-{
-    if (selection.index < 0 || !selection.isLivePlayer)
-    {
-        return -1;
-    }
-
-    return selection.isHero || selection.isPartyMember ? selection.index : -1;
 }
 } // namespace GameLogic::Party

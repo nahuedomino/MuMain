@@ -3,7 +3,6 @@
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillCast.h"
-#include "GameLogic/Party/PartyMemberSkill.h"
 #include "Character/CharacterManager.h" // gCharacterManager
 #include "GameLogic/Buffs/w_Buff.h"     // UnRegisterBuff
 
@@ -1632,62 +1631,27 @@ void AttackWizard(CHARACTER* c, int Skill, float Distance)
         {
         case AT_SKILL_ALICE_THORNS:
         {
-            // A party member is not attackable, so CheckAttack() above left no target and the cast never left the
-            // client: Reflect only ever went on the Summoner. It goes on the selected party member (or the hero).
-            GameLogic::Party::ReflectSelection selection;
-            if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+            // MU Volta: Damage Reflection goes on the Summoner only, whatever is selected (the server's
+            // TargetRestriction is Self since 2026-12-03, so a cast on anyone else would be refused).
+            g_MovementSkill.m_iTarget = -1;
+            LetHeroStop();
+
+            switch (c->Helper.Type)
             {
-                CHARACTER* selected = &CharactersClient[SelectedCharacter];
-                selection.index = SelectedCharacter;
-                selection.isLivePlayer = selected->Object.Kind == KIND_PLAYER && selected->Dead == 0;
-                selection.isHero = selected == Hero;
-                selection.isPartyMember = g_pPartyManager->IsPartyMember(SelectedCharacter);
+            case MODEL_HORN_OF_UNIRIA:
+                SetAction(o, PLAYER_SKILL_SLEEP_UNI);
+                break;
+            case MODEL_HORN_OF_DINORANT:
+                SetAction(o, PLAYER_SKILL_SLEEP_DINO);
+                break;
+            case MODEL_HORN_OF_FENRIR:
+                SetAction(o, PLAYER_SKILL_SLEEP_FENRIR);
+                break;
+            default:
+                SetAction(o, PLAYER_SKILL_SLEEP);
+                break;
             }
-
-            g_MovementSkill.m_iTarget = GameLogic::Party::ReflectTarget(selection);
-            if (g_MovementSkill.m_iTarget == -1)
-            {
-                LetHeroStop();
-
-                switch (c->Helper.Type)
-                {
-                case MODEL_HORN_OF_UNIRIA:
-                    SetAction(o, PLAYER_SKILL_SLEEP_UNI);
-                    break;
-                case MODEL_HORN_OF_DINORANT:
-                    SetAction(o, PLAYER_SKILL_SLEEP_DINO);
-                    break;
-                case MODEL_HORN_OF_FENRIR:
-                    SetAction(o, PLAYER_SKILL_SLEEP_FENRIR);
-                    break;
-                default:
-                    SetAction(o, PLAYER_SKILL_SLEEP);
-                    break;
-                }
-                SendRequestMagic(Skill, HeroKey);
-            }
-
-            else
-            {
-                TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
-                TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
-
-                if (CheckTile(c, o, Distance) && c->SafeZone == false)
-                {
-                    bool bNoneWall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
-                    if (bNoneWall)
-                    {
-                        UseSkillSummon(c, o);
-                    }
-                }
-                else
-                {
-                    if (PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Distance))
-                    {
-                        c->Movement = true;
-                    }
-                }
-            }
+            SendRequestMagic(Skill, HeroKey);
         }
         break;
         case AT_SKILL_ALICE_BERSERKER:
