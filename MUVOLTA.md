@@ -24,6 +24,7 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `fix(chat)`: the chat field stops taking characters (typed or pasted) once the message would not fit the chat log's two lines after the hero's name; the log clipped the rest of the second line for every reader. Applies to normal, party, guild, gens and whisper input (the 60-character cap stays as the upper bound).
 - `feat(bosses)`: a health bar over every boss in view, seen by every nearby player and not only the attacker, in the party bars' style (80 px): the remaining health over it rounded down (850, 8.5k, 35k, 1.2M), the fill green, amber below half and red below a quarter, eased between updates. Data from the MU Volta server's C1 0E FA 03 (mu-volta-plugins "boss health bars": object id, current and maximum health; after hits at most 4 a second, and every 2 s); hidden 6 s after the last update. The selected boss's bar at the top follows the same updates. Old servers send nothing and nothing changes.
 - `fix(reflect)`: the Summoner's Damage Reflection (Reflect) goes on the Summoner only, whatever is selected (2026-12-03, replacing the party-member cast of 1.48.2: "Reflect bots" buffed a main DK or DL before Castle Siege or PK). It is no longer cast through a party card, and the MU Helper checks it on the Summoner, so a party member without it doesn't make it recast on every round. Its buff reflects at most 40 % (`Buffs/Buffs.json`, was 60 %). Server side: mu-volta-client `server-sql/reflect-self-only.sql` (TargetRestriction Self, maximum 0.4).
+- `fix(pets)`: the Dark Horse tooltip shows its damage absorption as 10 % + 0.3 % per horse level (at most 25 %), like the MU Volta server (server-sql `dark-horse-absorption.sql`); the original client showed (30 + level) / 2 %. Version 1.51.0.
 - `feat(items)`: the names of the items on the ground always show, as if Alt were held; Alt no longer toggles them (it is held for picking an item under a monster, the Alt+1..9 macros and Alt+right-click).
 - `fix(options)`: the UI Theme and Texture Pack rows are hidden in both option layouts and the client always starts with the default legacy (Season 6) theme and the original textures, whatever config.ini says (the modern theme isn't finished, the classic 0.97 one doesn't fit Season 6).
 - `feat(chat)`: a /post (OpenMU and mu-volta-plugins send it as a normal chat line from the sender `[POST]`) is drawn in lavender text on the normal chat background (legacy/classic; modern: purple left border and lavender text; until 1.48.4 a solid purple background), both lines of a long one (`chat-line--post` in the three themes' `chat_log.rcss`).
@@ -189,8 +190,14 @@ changes since 1.49.0: caster buff icons show the hero's own values without serve
 Chaotic Diseier and Dragon Roar costs, red player killers without Ctrl, Sleep on players, 1.5 s teleport recovery, the MU
 Helper's PvP counterattack against players. Game data: mu-volta-client `client-data/` adds `Buffs/BuffTexts.json`.
 
-Unreleased (2026-12-03): `fix(reflect)` Summoner only, at most 40 % (game data: `Buffs/Buffs.json`, also in
-mu-volta-client `client-data/`).
+Version 1.51.0 (2026-12-04) rebases the MU Volta patches onto upstream `v1.51.0` (optional longer zoom-out and
+Ctrl + wheel zoom with the zoom ladder as data, master buffs sent as effects of their own no longer stay on, wizard area
+skills send an explicit target key, a monster whose files arrive after its spawn stands in until they do, UI models
+tone mapped like the scene). Two conflicts: `ClassAttack.cpp` (upstream's `GetExplicitAttackTargetKey` replaces our
+`GetAimedAttackTargetKey` in the wizard area casts; same rule) and `DefaultCamera.cpp` (our wheel range and UI check on
+top of the ladder from `Data/Camera/PlayerZoom.json`). The upstream Windows build job is unchanged. Fork changes since
+1.50.1: `fix(reflect)` Summoner only, at most 40 % (game data: `Buffs/Buffs.json`, also in mu-volta-client
+`client-data/`), Ice Arrow 30/36 AG and Multi-Shot level 220 in the skill tooltips, `fix(pets)` Dark Horse absorption.
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
@@ -256,10 +263,10 @@ When syncing with a new upstream release, rebase from the upstream tag (not the 
 ```sh
 git fetch --no-recurse-submodules origin --tags
 git switch muvolta
-git branch muvolta-pre-1.50.0
-git rebase --onto v1.50.0 v1.49.0      # replay our patches on the new tag
+git branch muvolta-pre-1.51.0
+git rebase --onto v1.51.0 v1.50.0      # replay our patches on the new tag
 ```
 
 Drop a patch when upstream ships its own fix. Compare the `build-windows` job of
 `.github/workflows/ci.yml` with `muvolta-release.yml` and copy any changes. Then tag
-`muvolta-v1.50.0` and push with `--force-with-lease` for the rebased branch.
+`muvolta-v1.51.0` and push with `--force-with-lease` for the rebased branch.
