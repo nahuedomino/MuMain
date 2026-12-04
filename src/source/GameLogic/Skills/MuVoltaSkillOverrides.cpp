@@ -19,7 +19,7 @@ struct SkillOverride
 };
 
 constexpr SkillOverride Overrides[] = {
-    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, -1, -1, -1},
+    {AT_SKILL_CHAOTIC_DISEIER, -1, 25, -1, -1, 220},
     {AT_SKILL_DRAGON_ROAR, 40, 15, -1, -1, -1},
     {AT_SKILL_ALICE_SLEEP, -1, 60, 10000, -1, -1},
     {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1, -1},
@@ -28,6 +28,12 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_ICE_ARROW, -1, 30, -1, -1, -1},
     {AT_SKILL_ICE_ARROW_STR, -1, 36, -1, -1, -1},
     {AT_SKILL_MULTI_SHOT, -1, -1, -1, -1, 220},
+    // The skills of the level 220 crystals and scrolls (Skill.bmd says 100 for some), as the server requires.
+    {AT_SKILL_STRIKE_OF_DESTRUCTION, -1, -1, -1, -1, 220},
+    {AT_SKILL_EXPANSION_OF_WIZARDRY, -1, -1, -1, -1, 220},
+    {AT_SKILL_RECOVER, -1, -1, -1, -1, 220},
+    {AT_SKILL_FLAME_STRIKE, -1, -1, -1, -1, 220},
+    {AT_SKILL_GIGANTIC_STORM, -1, -1, -1, -1, 220},
 };
 } // namespace
 

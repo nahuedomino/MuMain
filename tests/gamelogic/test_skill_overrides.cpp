@@ -80,3 +80,25 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     GameLogic::Skills::ApplyMuVoltaSkillOverrides(skills.data(), 10);
     GameLogic::Skills::ApplyMuVoltaSkillOverrides(nullptr, MAX_SKILLS);
 }
+
+TEST_CASE("The skills of the level 220 crystals and scrolls need level 220 [skills]")
+{
+    std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
+    const int numbers[] = {AT_SKILL_STRIKE_OF_DESTRUCTION, AT_SKILL_EXPANSION_OF_WIZARDRY, AT_SKILL_RECOVER,
+                           AT_SKILL_MULTI_SHOT,            AT_SKILL_FLAME_STRIKE,         AT_SKILL_GIGANTIC_STORM,
+                           AT_SKILL_CHAOTIC_DISEIER};
+    for (const int number : numbers)
+    {
+        skills[number].Level = 100;
+    }
+    skills[AT_SKILL_LIGHTNING_SHOCK].Level = 93;
+
+    GameLogic::Skills::ApplyMuVoltaSkillOverrides(skills.data(), MAX_SKILLS);
+
+    for (const int number : numbers)
+    {
+        CAPTURE(number);
+        CHECK(skills[number].Level == 220);
+    }
+    CHECK(skills[AT_SKILL_LIGHTNING_SHOCK].Level == 93);
+}
