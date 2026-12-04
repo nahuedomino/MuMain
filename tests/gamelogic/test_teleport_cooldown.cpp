@@ -156,8 +156,8 @@ TEST_CASE("Held teleport input sends one request until the server responds [skil
     CHECK_FALSE(cooldown.Request(now + 1800ms));
     CHECK(cooldown.Land(now + 1800ms));
     CHECK_FALSE(cooldown.Begin(now + 1900ms));
-    CHECK_FALSE(cooldown.Request(now + 3299ms));
-    CHECK(cooldown.Request(now + 3300ms));
+    CHECK_FALSE(cooldown.Request(now + 2799ms));
+    CHECK(cooldown.Request(now + 2800ms));
 }
 
 TEST_CASE("Rejected teleport corrections never animate or start recovery [skills][teleport]")
@@ -188,7 +188,7 @@ TEST_CASE("Unanswered teleport requests expire and reset without an animation [s
     CHECK_FALSE(cooldown.Land(now));
 }
 
-TEST_CASE("Teleport recovery begins on confirmed landing and lasts exactly 1.5 seconds [skills][teleport]")
+TEST_CASE("Teleport recovery begins on confirmed landing and lasts exactly one second [skills][teleport]")
 {
     TeleportCooldown cooldown;
     const auto now = TeleportCooldown::Clock::time_point{};
@@ -198,10 +198,10 @@ TEST_CASE("Teleport recovery begins on confirmed landing and lasts exactly 1.5 s
     CHECK_FALSE(cooldown.IsReady(now + 10s));
     CHECK(cooldown.Fraction(now + 10s) == 1.f);
     cooldown.Land(now + 1800ms);
-    CHECK_FALSE(cooldown.IsReady(now + 3299ms));
-    CHECK(cooldown.IsReady(now + 3300ms));
-    CHECK(cooldown.Fraction(now + 2550ms) == doctest::Approx(.5f));
-    CHECK(cooldown.Fraction(now + 3300ms) == 0.f);
+    CHECK_FALSE(cooldown.IsReady(now + 2799ms));
+    CHECK(cooldown.IsReady(now + 2800ms));
+    CHECK(cooldown.Fraction(now + 2300ms) == doctest::Approx(.5f));
+    CHECK(cooldown.Fraction(now + 2800ms) == 0.f);
 }
 
 TEST_CASE("Teleport state resets on session changes and ignores unrelated warps [skills][teleport]")
