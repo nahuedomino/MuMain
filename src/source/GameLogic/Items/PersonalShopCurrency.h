@@ -33,6 +33,29 @@ enum class PriceKind : uint8_t
     AccountCoin,
 };
 
+/// MU Volta: the most pieces of an item and the most account coins a price can
+/// have, as the server allows them (PlayerShopCurrenciesConfiguration's
+/// MaximumItemAmount and MaximumCoinAmount). The server doesn't send them, so
+/// they have to match its configuration.
+inline constexpr int MaximumItemAmount = 1000;
+inline constexpr int MaximumCoinAmount = 1'000'000;
+
+/// The most a price of the kind can be; 0 for zen, which the length of the
+/// price field limits.
+constexpr int GetMaximumAmount(PriceKind kind)
+{
+    switch (kind)
+    {
+    case PriceKind::Item:
+        return MaximumItemAmount;
+    case PriceKind::AccountCoin:
+        return MaximumCoinAmount;
+    case PriceKind::Zen:
+    default:
+        return 0;
+    }
+}
+
 /// The price of an item in a personal shop.
 struct ItemPrice
 {

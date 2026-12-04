@@ -329,6 +329,8 @@
 .btn.gcd-btn-cancel.stock-cancel { decorator: image(msgbox-cancel-idle); color: rgba(0, 0, 0, 0); }
 .btn.gcd-btn-cancel.stock-cancel:hover { decorator: image(msgbox-cancel-hover); }
 .btn.gcd-btn-cancel.stock-cancel:active { decorator: image(msgbox-cancel-active); }
+/* MU Volta: a plain secondary button's label in the gold of the OK/Cancel lettering beside it. */
+.btn.gcd-btn-secondary { color: #e6c47a; white-space: nowrap; }
 .btn.gcd-btn-secondary.stock-max { decorator: image(msgbox-max-idle); color: rgba(0, 0, 0, 0); }
 .btn.gcd-btn-secondary.stock-max:hover { decorator: image(msgbox-max-hover); }
 .btn.gcd-btn-secondary.stock-max:active { decorator: image(msgbox-max-active); }
@@ -341,7 +343,9 @@
    centering (CUseFruitCheckMsgBox::SetButtonInfo(), CustomMessageBox.cpp), each 54dp button
    centered within its own 230dp/3 = 76.67dp third: primary ~11dp, secondary ~88dp, cancel ~165dp. */
 .gcd-btn-primary.triple { left: 11dp; }
-.gcd-btn-secondary.triple { left: 88dp; }
+/* MU Volta: the secondary button is a little wider, for a label such as the price dialog's
+   "Creation ▼"; still 18dp from the other two. */
+.gcd-btn-secondary.triple { left: 83dp; width: 64dp; }
 .gcd-btn-cancel.triple { left: 165dp; }
 /* #panel.tall's buttons keep the same 20dp bottom margin the default 160dp panel already has
    (110 + 30 + 20 = 160). */

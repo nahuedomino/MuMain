@@ -17,8 +17,9 @@ the original client.
 
 Right-click an item in the own shop (or drop one into it) to enter its price.
 When the server allows other prices, the price dialog names the currency of the
-price in its own line ("Currency: Jewel of Bless"), and its "Currency" button
-opens a menu of the allowed currencies:
+price in its own line ("Currency: Jewel of Bless"), and its currency button,
+which names the chosen currency like a drop-down ("Zen ▼", "Bless ▼"), opens a
+menu of the allowed currencies:
 
 - the common ones first: zen, the account coins, and the jewels (Bless, Soul,
   Chaos, Life, Creation, Guardian, Harmony);
@@ -27,7 +28,10 @@ opens a menu of the allowed currencies:
 
 A long menu takes two columns. Choosing a currency, or closing the menu, returns
 to the price dialog and keeps the typed amount. Zen prices below the item's value
-still ask for a confirmation; the other currencies don't.
+still ask for a confirmation; the other currencies don't. A price in items takes at most
+1000 pieces and one in account coins at most 1,000,000, as the MU Volta server
+allows (`PersonalShop::GetMaximumAmount`): the field replaces a larger amount
+by the maximum and shows it under the field ("Max. 1,000").
 
 Which items can be prices is the server's choice: OpenMU offers the five jewels
 Bless, Soul, Chaos, Creation and Life by default, and its administrators can add

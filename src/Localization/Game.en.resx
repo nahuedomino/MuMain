@@ -9723,4 +9723,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="ShopView" xml:space="preserve">
     <value>View</value>
   </data>
+  <data name="Max. %ls" xml:space="preserve">
+    <value>Max. %ls</value>
+  </data>
 </root>

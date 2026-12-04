@@ -90,6 +90,11 @@ namespace mu::ui::window
             // MU Volta, Text mode with numericOnly: shows the typed amount under the field as the
             // inventory shows zen ("10,000,000" in its colour), so the zeros don't have to be counted.
             bool showZenAmount = false;
+            // MU Volta, Text mode with numericOnly: the largest amount the field takes; a larger
+            // typed amount is replaced by it, and the line under the field shows `maximumHint`
+            // (e.g. "Max. 1,000") unless it shows the zen amount. 0 = no limit.
+            std::uint64_t maximumAmount = 0;
+            std::wstring maximumHint;
         };
         std::optional<InputField> input;
 
@@ -331,4 +336,8 @@ namespace mu::ui::window
     // MU Volta: InputField::showZenAmount's text for the typed digits, as the inventory writes zen
     // ("10,000,000"); empty for no digits or 0.
     std::wstring FormatZenAmount(const std::wstring& digits);
+
+    // MU Volta: InputField::maximumAmount's rule for the typed digits: the digits, or the maximum
+    // when they are more; maximum 0 keeps every amount.
+    std::wstring LimitAmountDigits(const std::wstring& digits, std::uint64_t maximum);
 }

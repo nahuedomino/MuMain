@@ -87,3 +87,14 @@ TEST_CASE("A zen input shows the typed amount as the inventory writes zen [ui][z
     CHECK(FormatZenAmount(L"0012500") == L"12,500");
     CHECK(FormatZenAmount(L"2000000000") == L"2,000,000,000");
 }
+
+TEST_CASE("A limited input takes no amount above its maximum [ui][zen-amount]")
+{
+    using mu::ui::window::LimitAmountDigits;
+    CHECK(LimitAmountDigits(L"", 1000) == L"");
+    CHECK(LimitAmountDigits(L"999", 1000) == L"999");
+    CHECK(LimitAmountDigits(L"1000", 1000) == L"1000");
+    CHECK(LimitAmountDigits(L"1001", 1000) == L"1000");
+    CHECK(LimitAmountDigits(L"10000000", 1000) == L"1000");
+    CHECK(LimitAmountDigits(L"10000000", 0) == L"10000000");
+}

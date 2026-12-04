@@ -107,3 +107,11 @@ TEST_CASE("the price input offers zen, the coins and the jewels before the other
     CHECK_FALSE(IsCommonPriceType(choices[7]));
     SetAllowedPriceTypes({});
 }
+
+TEST_CASE("prices in items and coins are limited as the server limits them")
+{
+    using namespace GameLogic::PersonalShop;
+    CHECK(GetMaximumAmount(PriceKind::Item) == 1000);
+    CHECK(GetMaximumAmount(PriceKind::AccountCoin) == 1'000'000);
+    CHECK(GetMaximumAmount(PriceKind::Zen) == 0);
+}

@@ -544,6 +544,14 @@ std::wstring FormatZenAmount(const std::wstring& digits)
     return text;
 }
 
+std::wstring LimitAmountDigits(const std::wstring& digits, std::uint64_t maximum)
+{
+    if (maximum == 0 || static_cast<std::uint64_t>(ParseZenDigits(digits)) <= maximum)
+        return digits;
+
+    return std::to_wstring(maximum);
+}
+
 std::wstring CGenericConfirmDialog::GetInputText() const
 {
     if (!m_Active.input)
@@ -689,9 +697,22 @@ void CGenericConfirmDialog::SyncRmlModel()
         model.inputText = inputText;
         m_RmlView.MarkDirty("input_text");
     }
-    // MU Volta: the typed zen amount under the field, as the inventory shows zen.
+    // MU Volta: a typed amount above the field's maximum is replaced by the maximum.
+    if (hasInput && !inputIsKeypad && m_Active.input->numericOnly && m_Active.input->maximumAmount > 0)
+    {
+        const std::wstring typed = GetInputText();
+        const std::wstring limited = LimitAmountDigits(typed, m_Active.input->maximumAmount);
+        if (limited != typed)
+        {
+            model.inputValue = StringUtils::WideToNarrow(limited.c_str());
+            m_RmlView.MarkDirty("input_value");
+        }
+    }
+    // MU Volta: the typed zen amount under the field, as the inventory shows zen, or the maximum.
     const bool showsZenAmount = hasInput && !inputIsKeypad && m_Active.input->showZenAmount;
-    const std::wstring zenAmount = showsZenAmount ? FormatZenAmount(GetInputText()) : std::wstring();
+    const std::wstring zenAmount = showsZenAmount ? FormatZenAmount(GetInputText())
+        : hasInput && !inputIsKeypad ? m_Active.input->maximumHint
+        : std::wstring();
     const bool hasInputAmount = !zenAmount.empty();
     if (model.hasInputAmount != hasInputAmount)
     {
@@ -704,9 +725,10 @@ void CGenericConfirmDialog::SyncRmlModel()
         model.inputAmount = inputAmount;
         m_RmlView.MarkDirty("input_amount");
         const __int64 amount = ParseZenDigits(GetInputText());
-        const std::string color = hasInputAmount
-            ? UI::RmlBridge::RgbaToCss(getGoldColor(static_cast<DWORD>(std::min<__int64>(amount, 0xFFFFFFFF))))
-            : std::string();
+        const std::string color = !hasInputAmount ? std::string()
+            : showsZenAmount ? UI::RmlBridge::RgbaToCss(getGoldColor(static_cast<DWORD>(std::min<__int64>(amount, 0xFFFFFFFF))))
+            // The maximum's hint: a set colour, as an empty one would keep the last zen colour.
+            : std::string("#c8c8c8");
         if (model.inputAmountColor != color)
         {
             model.inputAmountColor = color;

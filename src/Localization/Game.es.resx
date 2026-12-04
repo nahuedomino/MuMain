@@ -9186,4 +9186,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="ShopView" xml:space="preserve">
     <value>Ver</value>
   </data>
+  <data name="Max. %ls" xml:space="preserve">
+    <value>Máx. %ls</value>
+  </data>
 </root>

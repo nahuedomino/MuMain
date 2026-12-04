@@ -135,6 +135,20 @@ void ShowZenPriceConfirmation(const ITEM& item, const wchar_t* strPrice,
 
 void ShowItemPriceDialog(const GameLogic::PersonalShop::ItemPrice& priceType, const std::wstring& initialText);
 
+// MU Volta: the price dialog's currency button names the chosen currency, with an arrow, as a
+// drop-down does ("Zen ▼"); a jewel by the word after "Jewel of " ("Bless ▼"), so it fits.
+std::wstring CurrencyButtonLabel(const GameLogic::PersonalShop::ItemPrice& price)
+{
+    std::wstring name = GameLogic::PersonalShop::GetCurrencyName(price);
+    constexpr std::wstring_view JewelPrefix = L"Jewel of ";
+    if (name.starts_with(JewelPrefix))
+    {
+        name.erase(0, JewelPrefix.size());
+    }
+
+    return name + L" \u25BC";
+}
+
 // A menu of currencies to choose the one of the price from. Choosing one, or closing the menu,
 // shows the price dialog again with the typed amount. A long list takes two columns, so the
 // menu stays on the screen.
@@ -208,13 +222,23 @@ void ShowItemPriceDialog(const GameLogic::PersonalShop::ItemPrice& priceType, co
     cfg.input->numericOnly = true;
     cfg.input->initialText = initialText;
     cfg.input->showZenAmount = priceType.Kind == GameLogic::PersonalShop::PriceKind::Zen;
+    // MU Volta: the server refuses larger prices in items and coins, so the field takes no more.
+    if (const int maximum = GameLogic::PersonalShop::GetMaximumAmount(priceType.Kind); maximum > 0)
+    {
+        cfg.input->maximumAmount = static_cast<std::uint64_t>(maximum);
+        wchar_t maximumText[32] = {};
+        ConvertGold(static_cast<double>(maximum), maximumText);
+        wchar_t hint[MAX_TEXT_LENGTH] = {};
+        mu_swprintf(hint, I18N::Game::MaxLs, maximumText);
+        cfg.input->maximumHint = hint;
+    }
 
     if (GameLogic::PersonalShop::AreOtherPricesThanZenAllowed())
     {
         wchar_t currencyLine[MAX_TEXT_LENGTH] = {};
         mu_swprintf(currencyLine, I18N::Game::CurrencyLs, GameLogic::PersonalShop::GetCurrencyName(priceType));
         cfg.lines.push_back({currencyLine, true, RGBA(255, 210, 60, 255)});
-        cfg.secondaryLabel = I18N::Game::Currency;
+        cfg.secondaryLabel = CurrencyButtonLabel(priceType);
         cfg.onSecondary = [priceType] { ShowPriceTypeMenu(priceType, g_pGenericConfirmDialog->GetInputText()); };
     }
 
