@@ -213,6 +213,10 @@ Version 1.51.2 (2026-12-04) is a fork-only release on upstream `v1.51.0`: the pe
 1000 pieces of an item (jewels) and 1,000,000 account coins, as the server allows ("Max. 1,000" under it), and the
 currency button names the chosen currency like a drop-down ("Zen ▼"); client-only, legacy theme rcss in `client-data/`.
 
+Version 1.51.3 (2026-12-04) is a fork-only release on upstream `v1.51.0`: in Chaos Castle the Rage Fighter holds two
+Piercing Blade Gloves (+0) instead of the two Swords of Destruction the Dark Knight gets, which stuck out of its fist
+poses as long blades.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
