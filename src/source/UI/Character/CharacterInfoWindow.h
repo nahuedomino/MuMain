@@ -175,6 +175,7 @@ namespace mu::ui::window
             StatLine criticalDamageRateLine;
 
             bool masterLevelEnabled = false;
+            bool showPet = false; // MU Volta: the pet button, Dark Lords only
 
             // Set when the model is bound and again after a language switch (SyncChangedTexts).
             Rml::String exitTooltip, questTooltip, petTooltip, masterLevelTooltip;

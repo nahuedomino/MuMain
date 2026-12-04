@@ -157,3 +157,6 @@
 .attr-lines span.hinted { pointer-events: auto; }
 /* The command row's box shows what the command adds (#1017). */
 .attr-textbox.hinted { pointer-events: auto; }
+
+/* MU Volta: the pet button is hidden for classes other than the Dark Lord (CharacterInfoWindow show_pet). */
+#btn_pet.hidden { display: none; }

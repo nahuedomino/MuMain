@@ -191,3 +191,6 @@
 }
 .info-btn-quest:active { decorator: image(chainfo-classic-quest-pressed); }
 .btn-exit-label { display: none; }
+
+/* MU Volta: the pet button is hidden for classes other than the Dark Lord (CharacterInfoWindow show_pet). */
+#btn_pet.hidden { display: none; }

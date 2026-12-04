@@ -174,6 +174,7 @@ void mu::ui::window::CCharacterInfoWindow::BindRmlModel(Rml::DataModelConstructo
     c.Bind("critical_damage_rate_line", &model.criticalDamageRateLine);
 
     c.Bind("master_level_enabled", &model.masterLevelEnabled);
+    c.Bind("show_pet", &model.showPet);
 
     c.Bind("exit_tooltip", &model.exitTooltip);
     c.Bind("quest_tooltip", &model.questTooltip);
@@ -362,6 +363,8 @@ void mu::ui::window::CCharacterInfoWindow::RmlClickQuest()
 
 void mu::ui::window::CCharacterInfoWindow::RmlClickPet()
 {
+    if (gCharacterManager.GetBaseClass(Hero->Class) != CLASS_DARK_LORD)
+        return;
     g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_PET);
 }
 
@@ -449,6 +452,9 @@ void mu::ui::window::CCharacterInfoWindow::SyncRmlModel()
 
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::canLevelUp, "can_level_up", CharacterAttribute->LevelUpPoint > 0);
     SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::showCharisma, "show_charisma",
+              gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD);
+    // MU Volta: only a Dark Lord has the Dark Horse and Dark Raven of the pet window.
+    SyncField(m_RmlView.Binder(), &CharacterInfoRmlModel::showPet, "show_pet",
               gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD);
 
     BuildSubjectTexts();

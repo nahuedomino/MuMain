@@ -233,3 +233,6 @@
 .attr-lines.attr-lines-agi span { height: calc(13px * var(--root-scale)); }
 .attr-lines.attr-lines-vit span { height: calc(13px * var(--root-scale)); }
 .attr-lines.attr-lines-ene span { height: calc(13px * var(--root-scale)); }
+
+/* MU Volta: the pet button is hidden for classes other than the Dark Lord (CharacterInfoWindow show_pet). */
+#btn_pet.hidden { display: none; }
