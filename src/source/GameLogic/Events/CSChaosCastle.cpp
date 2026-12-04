@@ -156,7 +156,15 @@ void ChangeChaosCastleUnit(CHARACTER* c)
 
     int Class = gCharacterManager.GetBaseClass(c->Class);
 
-    if (Class == CLASS_KNIGHT || Class == CLASS_DARK || Class == CLASS_DARK_LORD || Class == CLASS_RAGEFIGHTER)
+    if (Class == CLASS_RAGEFIGHTER)
+    {
+        // A sword in a Rage Fighter's fist poses sticks out of the hands; it fights with gloves.
+        c->Weapon[0].Type = MODEL_PIERCING_BLADE_GLOVE;
+        c->Weapon[0].Level = 0;
+        c->Weapon[1].Type = MODEL_PIERCING_BLADE_GLOVE;
+        c->Weapon[1].Level = 0;
+    }
+    else if (Class == CLASS_KNIGHT || Class == CLASS_DARK || Class == CLASS_DARK_LORD)
     {
         c->Weapon[0].Type = MODEL_SWORD_OF_DESTRUCTION;
         c->Weapon[0].Level = 0;
