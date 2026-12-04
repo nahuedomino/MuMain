@@ -70,6 +70,10 @@
 		     data-class-linked="banner_linked" data-event-click="igs_banner"/>
 
 		<!-- The storage and gift boxes: their tabs, the list, its pages and Use. -->
+		<!-- MU Volta: the shop sells no gifts, so the gift tab drawn into Ingame_shopback.jpg is covered with the
+		     leather right of it. -->
+		<div id="igs_gift_tab_cover" class="igs-gift-cover"/>
+		<div id="igs_gift_tab_cover2" class="igs-gift-cover"/>
 		<div id="igs_storage_tabs">
 			<div class="igs-storage-tab" data-for="t, i : storage_tabs" data-class-selected="t.selected" data-class-gift="i == 1"
 			     data-event-click="igs_storage_tab(i)">

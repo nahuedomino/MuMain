@@ -13,6 +13,7 @@
 }
 
 @spritesheet igs-bg-back-sheet { src: "../../../InGameShop/Ingame_shopback.jpg"; igs-bg-back: 0px 0px 640px 429px; }
+@spritesheet igs-gift-cover-sheet { src: "../../../InGameShop/Ingame_shopback.jpg"; igs-gift-cover-a: 582px 209px 30px 15px; igs-gift-cover-b: 598px 209px 19px 15px; }
 @spritesheet igs-zone-sheet { src: "../../../InGameShop/Ingame_Tab_Up.tga"; igs-zone-up: 0px 0px 76px 23px; igs-zone-down: 0px 23px 76px 23px; }
 @spritesheet igs-category-sheet { src: "../../../InGameShop/Ingame_Bt01.tga"; igs-category-up: 0px 0px 73px 27px; igs-category-down: 0px 54px 73px 27px; }
 @spritesheet igs-deco-middle-sheet { src: "../../../InGameShop/Ingame_Deco_Center.tga"; igs-deco-middle: 0px 0px 4px 8px; }
@@ -112,6 +113,11 @@
 
 /* The storage and gift tabs: 49 x 20 from (486, 208), overlapping by 2; only the selected one has
    art (Ingame_Tab01 for the storage, Ingame_Tab02 for the gift box). */
+/* MU Volta: the gift tab drawn into the background (outline 533..581 x 209..223) under two pieces of the leather
+   right of it. */
+.igs-gift-cover { position: absolute; top: 209px; height: 15px; pointer-events: none; }
+#igs_gift_tab_cover { left: 533px; width: 30px; decorator: image(igs-gift-cover-a); }
+#igs_gift_tab_cover2 { left: 563px; width: 19px; decorator: image(igs-gift-cover-b); }
 #igs_storage_tabs { position: absolute; left: 486px; top: 208px; display: flex; pointer-events: none; }
 .igs-storage-tab { position: relative; flex: 0 0 49px; width: 49px; height: 20px; margin-right: -2px; pointer-events: auto; }
 .igs-storage-tab.selected { decorator: image(igs-tab-left); }
