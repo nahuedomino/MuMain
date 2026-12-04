@@ -207,6 +207,7 @@ void ShowItemPriceDialog(const GameLogic::PersonalShop::ItemPrice& priceType, co
     cfg.input->maxLength = 8;
     cfg.input->numericOnly = true;
     cfg.input->initialText = initialText;
+    cfg.input->showZenAmount = priceType.Kind == GameLogic::PersonalShop::PriceKind::Zen;
 
     if (GameLogic::PersonalShop::AreOtherPricesThanZenAllowed())
     {

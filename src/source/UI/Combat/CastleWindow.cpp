@@ -472,6 +472,7 @@ void CCastleWindow::UpdateTaxManagingTab(SENATUS_BUTTON button)
         cfg.input->mode = mu::ui::window::GenericDialogConfig::InputField::Mode::Text;
         cfg.input->maxLength = 8;
         cfg.input->numericOnly = true;
+        cfg.input->showZenAmount = true;
         cfg.onPrimary = []
         {
             const std::wstring strText = mu::ui::window::g_pGenericConfirmDialog->GetInputText();

@@ -327,6 +327,15 @@
 	padding: 0 3dp;
 	font-size: 0.85rem;
 }
+/* MU Volta: InputField::showZenAmount's line under the field, in the inventory's zen colours. */
+.gcd-input-amount {
+	margin-top: 2dp;
+	font-weight: bold;
+	font-size: 0.85rem;
+	text-align: center;
+}
+.gcd-input-amount.hidden { display: none; }
+
 
 /* Optional progress bar (no 0.97 counterpart in this box: legacy's rule) -- same `x_fraction *
    100 + '%'` fill technique main_frame.rml's own HP/MP/AG/SD/EXP gauges use. */

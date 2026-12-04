@@ -172,6 +172,7 @@ void CTrade::BindRmlModel(Rml::DataModelConstructor& c, TradeRmlModel& model)
             cfg.input->mode = mu::ui::window::GenericDialogConfig::InputField::Mode::Text;
             cfg.input->maxLength = 8;
             cfg.input->numericOnly = true;
+            cfg.input->showZenAmount = true;
             cfg.isValid = TradeWindowIsOpen;
             cfg.onPrimary = [this]
             {

@@ -69,6 +69,9 @@
 						     is an application rule, enforced in C++ (DigitOnlyInputFilter). -->
 						<input id="gcd_input" type="text" class="text-field gcd-input-field"
 						       data-value="input_value" data-class-hidden="input_is_keypad"/>
+						<!-- MU Volta: InputField::showZenAmount -- the typed zen as the inventory writes it. -->
+						<div class="gcd-input-amount" data-class-hidden="!has_input_amount"
+						     data-style-color="input_amount_color">{{input_amount}}</div>
 					</div>
 					<div class="gcd-progress-track" data-class-hidden="!has_progress">
 						<div class="gcd-progress-fill" data-style-width="progress_fraction * 100 + '%'"></div>

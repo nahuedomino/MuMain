@@ -72,6 +72,9 @@ void CGenericConfirmDialog::BindRmlModel(Rml::DataModelConstructor& c, GenericDi
     c.Bind("input_is_keypad", &model.inputIsKeypad);
     c.Bind("input_text", &model.inputText);
     c.Bind("input_value", &model.inputValue);
+    c.Bind("has_input_amount", &model.hasInputAmount);
+    c.Bind("input_amount", &model.inputAmount);
+    c.Bind("input_amount_color", &model.inputAmountColor);
     c.Bind("keypad_digit_0", &model.keypadDigit0);
     c.Bind("keypad_digit_1", &model.keypadDigit1);
     c.Bind("keypad_digit_2", &model.keypadDigit2);
@@ -513,6 +516,34 @@ void CGenericConfirmDialog::RenderItem3DInto(const Rml::Vector2f&, const Rml::Ve
                  /*PickUp=*/true);
 }
 
+namespace
+{
+    // The typed digits as a number, at most 15 of them (non-digits skipped).
+    __int64 ParseZenDigits(const std::wstring& digits)
+    {
+        __int64 amount = 0;
+        int count = 0;
+        for (const wchar_t ch : digits)
+        {
+            if (ch < L'0' || ch > L'9' || ++count > 15)
+                continue;
+            amount = amount * 10 + (ch - L'0');
+        }
+        return amount;
+    }
+}
+
+std::wstring FormatZenAmount(const std::wstring& digits)
+{
+    const __int64 amount = ParseZenDigits(digits);
+    if (amount <= 0)
+        return {};
+
+    wchar_t text[64] = {};
+    ConvertGold64(amount, text);
+    return text;
+}
+
 std::wstring CGenericConfirmDialog::GetInputText() const
 {
     if (!m_Active.input)
@@ -657,6 +688,30 @@ void CGenericConfirmDialog::SyncRmlModel()
     {
         model.inputText = inputText;
         m_RmlView.MarkDirty("input_text");
+    }
+    // MU Volta: the typed zen amount under the field, as the inventory shows zen.
+    const bool showsZenAmount = hasInput && !inputIsKeypad && m_Active.input->showZenAmount;
+    const std::wstring zenAmount = showsZenAmount ? FormatZenAmount(GetInputText()) : std::wstring();
+    const bool hasInputAmount = !zenAmount.empty();
+    if (model.hasInputAmount != hasInputAmount)
+    {
+        model.hasInputAmount = hasInputAmount;
+        m_RmlView.MarkDirty("has_input_amount");
+    }
+    const std::string inputAmount = StringUtils::WideToNarrow(zenAmount.c_str());
+    if (model.inputAmount != inputAmount)
+    {
+        model.inputAmount = inputAmount;
+        m_RmlView.MarkDirty("input_amount");
+        const __int64 amount = ParseZenDigits(GetInputText());
+        const std::string color = hasInputAmount
+            ? UI::RmlBridge::RgbaToCss(getGoldColor(static_cast<DWORD>(std::min<__int64>(amount, 0xFFFFFFFF))))
+            : std::string();
+        if (model.inputAmountColor != color)
+        {
+            model.inputAmountColor = color;
+            m_RmlView.MarkDirty("input_amount_color");
+        }
     }
     if (inputIsKeypad && m_KeypadMapping.size() == 10)
     {

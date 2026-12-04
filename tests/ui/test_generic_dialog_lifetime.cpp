@@ -75,3 +75,15 @@ TEST_CASE("Friend session reset dismisses only its own dialogs [ui][dialog-lifet
     mu::ui::window::g_pGenericConfirmDialog = previousDialog;
     g_iChatInputType = previousChatType;
 }
+
+TEST_CASE("A zen input shows the typed amount as the inventory writes zen [ui][zen-amount]")
+{
+    using mu::ui::window::FormatZenAmount;
+    CHECK(FormatZenAmount(L"") == L"");
+    CHECK(FormatZenAmount(L"0") == L"");
+    CHECK(FormatZenAmount(L"999") == L"999");
+    CHECK(FormatZenAmount(L"1000") == L"1,000");
+    CHECK(FormatZenAmount(L"10000000") == L"10,000,000");
+    CHECK(FormatZenAmount(L"0012500") == L"12,500");
+    CHECK(FormatZenAmount(L"2000000000") == L"2,000,000,000");
+}

@@ -260,6 +260,7 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
             cfg.input->mode = mu::ui::window::GenericDialogConfig::InputField::Mode::Text;
             cfg.input->maxLength = GameLogic::Items::kMaxVaultZenDigits;
             cfg.input->numericOnly = true;
+            cfg.input->showZenAmount = true;
             cfg.input->maxValue = MaxDepositNow;
             cfg.onPrimary = []
             {
@@ -306,6 +307,7 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
             cfg.input->mode = mu::ui::window::GenericDialogConfig::InputField::Mode::Text;
             cfg.input->maxLength = GameLogic::Items::kMaxVaultZenDigits;
             cfg.input->numericOnly = true;
+            cfg.input->showZenAmount = true;
             cfg.input->maxValue = MaxWithdrawNow;
             cfg.onPrimary = []
             {

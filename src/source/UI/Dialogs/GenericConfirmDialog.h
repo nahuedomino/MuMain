@@ -87,6 +87,9 @@ namespace mu::ui::window
             // stay unset) that fills the field with this value, read on each click. Unset = no button.
             std::function<std::uint64_t()> maxValue;
             std::wstring initialText;
+            // MU Volta, Text mode with numericOnly: shows the typed amount under the field as the
+            // inventory shows zen ("10,000,000" in its colour), so the zeros don't have to be counted.
+            bool showZenAmount = false;
         };
         std::optional<InputField> input;
 
@@ -245,6 +248,10 @@ namespace mu::ui::window
             // Show() by ApplyInputFieldConfig(), and numeric-only filtering is applied in C++ on
             // change (no RmlUi equivalent for it, and it is an application rule).
             Rml::String inputValue;
+            // InputField::showZenAmount's line: the typed amount with thousands separators and its colour.
+            bool hasInputAmount = false;
+            Rml::String inputAmount;
+            Rml::String inputAmountColor;
             // Individually-bound, not a data-for loop over an array -- click handlers need each
             // row's own index (`gcd_keypad_click(i)`), so 10 fixed slots are bound instead.
             int keypadDigit0 = 0, keypadDigit1 = 0, keypadDigit2 = 0, keypadDigit3 = 0, keypadDigit4 = 0;
@@ -320,4 +327,8 @@ namespace mu::ui::window
     // Set once, in
     // CSystem::Create() (WindowSystem.cpp); never null after that point during normal play.
     extern CGenericConfirmDialog* g_pGenericConfirmDialog;
+
+    // MU Volta: InputField::showZenAmount's text for the typed digits, as the inventory writes zen
+    // ("10,000,000"); empty for no digits or 0.
+    std::wstring FormatZenAmount(const std::wstring& digits);
 }
