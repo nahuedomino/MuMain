@@ -145,6 +145,9 @@
    when broken, red-orange when the hero cannot use the item; while the item on the cursor cannot
    go in, the S6 red wash. No art where the class wears nothing (Magic Gladiator's helm). */
 .equip-slot.no-art { decorator: none; }
+/* MU Volta: an id rule (#slot_helm { decorator: ... }) outranks the class rule above, so the slots that can
+   be no-art (the Magic Gladiator's helm, the Rage Fighter's gloves) need their own. */
+#slot_helm.no-art, #slot_gloves.no-art { decorator: none; }
 .equip-slot.durability-50 { image-color: #ccb300; }
 .equip-slot.durability-30 { image-color: #cc8000; }
 .equip-slot.durability-20 { image-color: #cc4d4d; }

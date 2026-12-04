@@ -168,10 +168,13 @@
 #slot_ring_right { decorator: image(inv-slot-ring-right); }
 
 /* A slot's state (CMyInventory::SyncSlotStates()): no-art where the class wears nothing there (a
-   Dark Lord's helm, a Rage Fighter's gloves); its item's wear or unfitness as a tint inset 1 from the
+   Magic Gladiator's helm, a Rage Fighter's gloves); its item's wear or unfitness as a tint inset 1 from the
    left and 4 from the right and bottom, as RenderEquippedItem() drew it; refused while the item on
    the cursor cannot go in. */
 .equip-slot.no-art { decorator: none; }
+/* MU Volta: an id rule (#slot_helm { decorator: ... }) outranks the class rule above, so the slots that can
+   be no-art (the Magic Gladiator's helm, the Rage Fighter's gloves) need their own. */
+#slot_helm.no-art, #slot_gloves.no-art { decorator: none; }
 /* Where the equipped item draws and the pointer hits it (CMyInventory), tinted by the slot's state. */
 .equip-slot-item { position: absolute; left: 1px; top: 0; right: 3px; bottom: 4px; }
 .equip-slot.broken .equip-slot-item, .equip-slot.unequipable .equip-slot-item { background-color: rgba(255, 0, 0, 64); }
