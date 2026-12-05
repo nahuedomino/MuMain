@@ -53,7 +53,7 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     CHECK(diseier.AbilityGuage == 25);
     CHECK(diseier.Delay == 300);
     CHECK(roar.Mana == 40);
-    CHECK(roar.AbilityGuage == 15);
+    CHECK(roar.AbilityGuage == 30);
     CHECK(roar.Delay == 0);
     CHECK(sleep.Mana == 20);
     CHECK(sleep.AbilityGuage == 60);
