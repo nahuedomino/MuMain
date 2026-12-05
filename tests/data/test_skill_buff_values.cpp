@@ -268,10 +268,10 @@ TEST_CASE("The other skill buffs have OpenMU's values and maximums [data][buffs]
     REQUIRE(ComputeSkillBuff(AT_SKILL_DEF_UP_OURFORCES, scope.hero.Hero(),
                              Stats({{BuffTermAttribute::TotalEnergy, 500}}), values));
     CHECK(CutToWhole(Total(values, "increaseBlockBonus")) == 52);
-    // Damage Reflection: 0.30 + energy/4200, at most 0.40 (MU Volta, 2026-12-03).
+    // Damage Reflection: 0.10 + energy/4000, at most 0.40 (MU Volta, 2026-12-05: the maximum from 1,200 Energy on).
     REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), Stats({{BuffTermAttribute::TotalEnergy, 210}}),
                              values));
-    CHECK(CutToWhole(Total(values, "damageReflection") * 100) == 35);
+    CHECK(CutToWhole(Total(values, "damageReflection") * 100) == 15);
     REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), Stats({{BuffTermAttribute::TotalEnergy, 3000}}),
                              values));
     CHECK(CutToWhole(Total(values, "damageReflection") * 100) == 40);
@@ -776,7 +776,7 @@ TEST_CASE("Without the server's values, a buff the hero can cast shows the hero'
     CHECK(own == std::vector<std::wstring>{L"Maximum mana +50 %", L"Maximum life -15 %", L"Minimum damage +77",
                                            L"Maximum damage +91", L"Wizardry damage +50 %", L"Curse damage +50 %"});
 
-    // 30 % + 1500/42 % = 65 %, stopped at 40 %, without a note.
+    // 10 % + 1500/40 % = 47.5 %, stopped at 40 %, without a note.
     SkillBuffValues reflection;
     REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), summoner, reflection));
     CHECK(Texts(BuildBuffValueLines(Entry(71), sent, summoner, OwnCast{&reflection})) ==

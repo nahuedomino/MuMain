@@ -2263,11 +2263,11 @@
         {
           "attribute": "damageReflection",
           "add": {
-            "values": 0.3,
+            "values": 0.1,
             "per": [
               {
                 "attribute": "totalEnergy",
-                "divisor": 4200
+                "divisor": 4000
               }
             ],
             "maximum": 0.4
