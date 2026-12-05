@@ -258,8 +258,11 @@ Deploy with the matching MU Volta server balance update; copy `chat_input.rml` i
 git tag muvolta-v1.45.0 && git push --force-with-lease fork muvolta muvolta-v1.45.0
 ```
 
-The `MU Volta Release` workflow builds the Windows runtime (about 35 minutes) and attaches it to the
-`muvolta-v1.45.0` release. Build the macOS runtime locally and upload it to the same release with
+The `MU Volta Release` workflow builds the Windows runtime and attaches it to the
+`muvolta-v1.45.0` release. Each push to `muvolta` also runs the build (and its tests) without releasing, to fill
+the caches: tags can read only the default branch's caches, not each other's. With warm caches (vcpkg packages,
+dependency sources, ccache) a tag's build takes about 10-15 minutes; a cold one, e.g. after a runner image brings
+a new cl.exe, about 50. Build the macOS runtime locally and upload it to the same release with
 `gh release upload muvolta-v1.45.0 MuMain-macos-native-arm64-release-editor-off-no-data.tar.gz --repo nahuedomino/MuMain`.
 The game data still comes from the upstream release.
 
