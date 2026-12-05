@@ -219,6 +219,11 @@ Version 1.51.3 (2026-12-04) is a fork-only release on upstream `v1.51.0`: in Cha
 Piercing Blade Gloves (+0) instead of the two Swords of Destruction the Dark Knight gets, which stuck out of its fist
 poses as long blades.
 
+Version 1.51.4 (2026-12-05) is a fork-only release on upstream `v1.51.0` with the pre-launch fixes: upstream picks for
+the Rage Fighter's Beast Uppercut crash, the party members' HP bars, the skill list cleared in full, a frame whose
+vertices didn't reach the GPU, the Jerint and Illusion Temple NPC dialog, the vault list and the drop preview; and the
+character window shows the Elf Soldier buff as the server gives it (25 + level/18, up to level 180).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
