@@ -269,8 +269,8 @@ TEST_CASE("The other skill buffs have OpenMU's values and maximums [data][buffs]
     REQUIRE(ComputeSkillBuff(AT_SKILL_DEF_UP_OURFORCES, scope.hero.Hero(),
                              Stats({{BuffTermAttribute::TotalEnergy, 500}}), values));
     CHECK(CutToWhole(Total(values, "increaseBlockBonus")) == 52);
-    // Damage Reflection: 0.30 + energy/4200, at most 0.40 (MU Volta, 2026-12-03).
-    REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), Stats({{BuffTermAttribute::TotalEnergy, 210}}),
+    // Damage Reflection: 0.10 + energy/4000, at most 0.40 (MU Volta, mu-volta-client 686e7c2).
+    REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), Stats({{BuffTermAttribute::TotalEnergy, 1000}}),
                              values));
     CHECK(CutToWhole(Total(values, "damageReflection") * 100) == 35);
     REQUIRE(ComputeSkillBuff(AT_SKILL_ALICE_THORNS, scope.hero.Hero(), Stats({{BuffTermAttribute::TotalEnergy, 3000}}),
