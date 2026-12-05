@@ -224,6 +224,11 @@ the Rage Fighter's Beast Uppercut crash, the party members' HP bars, the skill l
 vertices didn't reach the GPU, the Jerint and Illusion Temple NPC dialog, the vault list and the drop preview; and the
 character window shows the Elf Soldier buff as the server gives it (25 + level/18, up to level 180).
 
+Version 1.51.5 (2026-12-05) is a fork-only release on upstream `v1.51.0`: Dragon Roar's tooltip and AG check use
+Skill.bmd's 30 AG again, as the server charges since image mv29 (`dragon-roar-ag-30.sql`; mana stays 40), and the
+fork's `Buffs/Buffs.json` takes the live Damage Reflection values (10 % + energy/4000, at most 40 %) that the zips
+already shipped from `client-data`.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
