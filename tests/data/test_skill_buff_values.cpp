@@ -16,6 +16,7 @@
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "Data/GameData/SkillData/MasterSkillsJson.h"
 #include "GameLogic/Buffs/BuffValues.h"
+#include "GameLogic/Buffs/ElfSoldierBuff.h"
 #include "GameLogic/Buffs/SkillBuffValues.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "GameLogic/Buffs/BuffTooltipLines.h"
@@ -978,4 +979,15 @@ TEST_CASE("Joining a world forgets the times and values the server sent for the 
     ResetHeroForNewWorld();
     CHECK_FALSE(TheBuffTimeControl().GetRemainingMilliseconds(static_cast<eBuffState>(CriticalDamage)).has_value());
     CHECK(GameLogic::Buffs::HeroServerBuffValues().Find(CriticalDamage) == nullptr);
+}
+
+TEST_CASE("The Elf Soldier's buff adds what MU Volta's server gives: 25 + level / 18 up to level 180 [buffs]")
+{
+    using GameLogic::Buffs::ElfSoldierBuffBonus;
+    CHECK(ElfSoldierBuffBonus(1) == 25);
+    CHECK(ElfSoldierBuffBonus(17) == 25);
+    CHECK(ElfSoldierBuffBonus(18) == 26);
+    CHECK(ElfSoldierBuffBonus(100) == 30);
+    CHECK(ElfSoldierBuffBonus(180) == 35);
+    CHECK(ElfSoldierBuffBonus(400) == 35);
 }

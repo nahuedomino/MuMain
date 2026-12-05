@@ -19,6 +19,7 @@
 #include "GameLogic/Items/ItemCategories.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "GameLogic/Buffs/BuffValues.h"
+#include "GameLogic/Buffs/ElfSoldierBuff.h"
 #include "Core/Utilities/StringUtils.h"
 #include "UI/Scaling/UITransform.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -750,16 +751,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     }
     if (g_isCharacterBuff((&Hero->Object), eBuff_HelpNpc))
     {
-        int iTemp = 0;
-        if (CharacterAttribute->Level > 180)
-        {
-            iTemp = (180 / 3) + 45;
-        }
-        else
-        {
-            iTemp = (CharacterAttribute->Level / 3) + 45;
-        }
-
+        const int iTemp = GameLogic::Buffs::ElfSoldierBuffBonus(CharacterAttribute->Level);
         iAttackDamageMin += iTemp;
         iAttackDamageMax += iTemp;
     }
@@ -1120,14 +1112,7 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
 
     if (g_isCharacterBuff((&Hero->Object), eBuff_HelpNpc))
     {
-        if (CharacterAttribute->Level > 180)
-        {
-            t_adjdef += 180 / 5 + 50;
-        }
-        else
-        {
-            t_adjdef += (CharacterAttribute->Level / 5 + 50);
-        }
+        t_adjdef += GameLogic::Buffs::ElfSoldierBuffBonus(CharacterAttribute->Level);
     }
 
     if (g_isCharacterBuff((&Hero->Object), eBuff_Berserker))
