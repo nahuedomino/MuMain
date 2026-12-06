@@ -94,6 +94,9 @@ void RenderOutSides();
 bool MacroCooldownFraction(float& fraction);
 void RenderPartyHP();
 void RenderBossHP();
+void RenderBossDamageRanking();
+void RenderPvpModeBadge();
+void TogglePvpMode();
 
 void SendMove(CHARACTER* c, OBJECT* o);
 void SetCharacterPos(CHARACTER* c, BYTE posX, BYTE posY, vec3_t position);

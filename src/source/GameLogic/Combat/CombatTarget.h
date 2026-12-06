@@ -23,4 +23,8 @@ inline bool IsAttackableWithoutCtrl(int pkLevel)
 {
     return pkLevel >= AttackableWithoutCtrlFromPk;
 }
+
+// MU Volta: whether an attack on `c` goes ahead as with Ctrl held: Ctrl itself, or PvP mode for someone outside the
+// hero's party and guild (GameLogic/Combat/PvpMode.h).
+bool ForcesAttackOn(const CHARACTER* c);
 }

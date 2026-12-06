@@ -2436,6 +2436,21 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Cannot be traded." xml:space="preserve">
     <value>Cannot be traded.</value>
   </data>
+  <data name="PvP mode on message" xml:space="preserve">
+    <value>PvP mode ON: clicking a player attacks without Ctrl. Party and guild stay safe. Ctrl+S or /pvp to switch off.</value>
+  </data>
+  <data name="PvP mode off message" xml:space="preserve">
+    <value>PvP mode OFF: hold Ctrl to attack a player.</value>
+  </data>
+  <data name="PvP Mode" xml:space="preserve">
+    <value>PvP Mode</value>
+  </data>
+  <data name="Boss damage" xml:space="preserve">
+    <value>Boss damage</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>You</value>
+  </data>
   <data name="Equipped items cannot be sold. Take the item off first." xml:space="preserve">
     <value>Equipped items cannot be sold. Take the item off first.</value>
   </data>

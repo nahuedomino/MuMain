@@ -325,3 +325,19 @@ mu_add_test(
     LINK_LIBS
         MuClient
 )
+
+mu_add_test(
+    NAME test_boss_damage_ranking
+    SOURCES
+        test_boss_damage_ranking.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
+    NAME test_pvp_mode
+    SOURCES
+        test_pvp_mode.cpp
+    LINK_LIBS
+        MuClient
+)

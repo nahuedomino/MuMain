@@ -3,6 +3,7 @@
 #include "I18N/All.h"
 
 #include "UI/HUD/HotKey.h"
+#include "Core/Input/KeyState.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowCommon.h" // ShowSystemMenuDialog
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -157,6 +158,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
     if (AutoGetItem() == true)
     {
+        return false;
+    }
+
+    // MU Volta: Ctrl+S switches PvP mode, with the inventory open too, without leaving the mouse.
+    if (CanUpdateKeyEvent() && Core::Input::IsKeyDown(VK_CONTROL) && mu::ui::window::IsPress('S'))
+    {
+        TogglePvpMode();
         return false;
     }
 

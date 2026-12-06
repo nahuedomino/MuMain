@@ -771,7 +771,7 @@ bool CMyInventory::UpdateKeyEvent()
         }
     }
 
-    if (CanOpenMyShopInterface() == true && IsPress('S'))
+    if (CanOpenMyShopInterface() == true && IsPress('S') && !IsRepeat(VK_CONTROL)) // MU Volta: Ctrl+S is PvP mode
     {
         if (m_bMyShopOpen)
         {

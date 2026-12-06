@@ -69,6 +69,7 @@
 #include "GameLogic/Skills/SummonSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "World/MapInfra/w_MapHeaders.h"
 #include "GameLogic/Combat/DuelMgr.h"
 #include "UI/HUD/GensRanking.h"
@@ -90,6 +91,8 @@
 #include "Engine/Object/Movement/TurnLag.h"
 #include "GameLogic/Social/PartyHealthBar.h"
 #include "GameLogic/Monsters/BossHealthBar.h"
+#include "GameLogic/Monsters/BossDamageRanking.h"
+#include "GameLogic/Combat/PvpMode.h"
 
 #include <iterator>
 
@@ -694,7 +697,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
         }
         else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) ||
                  GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key) ||
-                 (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+                 GameLogic::Combat::ForcesAttackOn(c))
         {
             return true;
         }
@@ -944,7 +947,7 @@ bool CanAttackCharacter(int characterIndex)
         }
         else if (GameLogic::Combat::IsAttackableWithoutCtrl(c->PK) ||
                  GameLogic::Combat::MayCounterattackWithoutCtrl(c->Key) ||
-                 (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+                 GameLogic::Combat::ForcesAttackOn(c))
         {
             return true;
         }
@@ -1041,7 +1044,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
     if (((GameLogic::Combat::IsAttackableWithoutCtrl(sc->PK) ||
           GameLogic::Combat::MayCounterattackWithoutCtrl(sc->Key)) &&
          sc->Object.Kind == KIND_PLAYER) ||
-        (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
+        GameLogic::Combat::ForcesAttackOn(sc))
     {
         return sc->Key;
     }
@@ -2042,6 +2045,16 @@ bool CanUseChatEmote()
     return Hero->SafeZone || !riding;
 }
 
+// MU Volta: switches PvP mode (GameLogic/Combat/PvpMode.h) and says the new state in the system messages.
+void TogglePvpMode()
+{
+    const bool on = GameLogic::Combat::PvpMode::Toggle();
+    g_pSystemLogBox->AddText(on ? I18N::Game::PvPModeOnMessage
+                                : I18N::Game::PvPModeOffMessage,
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    PlayBuffer(SOUND_CLICK01);
+}
+
 bool CheckCommand(wchar_t* Text, bool bMacroText)
 {
     ConsoleCommandResult result;
@@ -2067,6 +2080,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
     if (result.status == ConsoleCommandStatus::Handled)
     {
+        return true;
+    }
+
+    if (GameLogic::Combat::PvpMode::IsCommand(Text))
+    {
+        TogglePvpMode();
         return true;
     }
 
@@ -3857,6 +3876,8 @@ void RenderInterface(bool Render)
     {
         RenderPartyHP();
         RenderBossHP();
+        RenderBossDamageRanking();
+        RenderPvpModeBadge();
         battleCastle::RenderBuildTimes();
     }
 
@@ -4141,6 +4162,95 @@ void RenderBossHP()
                                   RT3_SORT_CENTER);
         DisableAlphaBlend();
     }
+    g_pRenderText->SetBgColor(previousBackground);
+    g_pRenderText->SetTextColor(previousText);
+}
+
+namespace
+{
+void SetTextColorARGB(uint32_t color)
+{
+    g_pRenderText->SetTextColor(static_cast<BYTE>((color >> 16) & 0xFF), static_cast<BYTE>((color >> 8) & 0xFF),
+                                static_cast<BYTE>(color & 0xFF), static_cast<BYTE>((color >> 24) & 0xFF));
+}
+} // namespace
+
+// MU Volta: the "PvP Mode" badge under the map name while PvP mode is on (GameLogic/Combat/PvpMode.h).
+void RenderPvpModeBadge()
+{
+    if (!GameLogic::Combat::PvpMode::IsOn() || Hero == nullptr)
+        return;
+
+    constexpr float X = 4.f;
+    constexpr float Y = 30.f;
+    constexpr float Width = 62.f;
+    constexpr float Height = 14.f;
+
+    const DWORD previousBackground = g_pRenderText->GetBgColor();
+    const DWORD previousText = g_pRenderText->GetTextColor();
+    EnableAlphaTest();
+    RenderColorQuadARGB(X + 1.f, Y + 1.f, Width, Height, 0x60000000u); // drop shadow
+    RenderColorQuadARGB(X, Y, Width, Height, 0xFFB01818u);              // red border
+    RenderColorQuadARGB(X + 1.f, Y + 1.f, Width - 2.f, Height - 2.f, 0xE0200808u);
+    g_pRenderText->SetBgColor(0, 0, 0, 0);
+    SetTextColorARGB(0xFFFF6A5Au);
+    g_pRenderText->RenderText(static_cast<int>(X), static_cast<int>(Y) + 2, I18N::Game::PvPMode, static_cast<int>(Width), 0,
+                              RT3_SORT_CENTER);
+    DisableAlphaBlend();
+    g_pRenderText->SetBgColor(previousBackground);
+    g_pRenderText->SetTextColor(previousText);
+}
+
+// MU Volta: the top 5 damage dealers of the boss in view in the top-right corner, left of the party list (the player
+// with the most damage gets the drops; GameLogic/Monsters/BossDamageRanking.h). The own line is gold, and shows under
+// the top 5 when the own place is lower.
+void RenderBossDamageRanking()
+{
+    namespace Ranking = GameLogic::BossDamageRanking;
+    const auto* ranking = Ranking::Current().Find(GetTickCount64());
+    if (ranking == nullptr || Hero == nullptr)
+        return;
+
+    constexpr float Width = 118.f;
+    constexpr float Row = 11.f;
+    constexpr float Top = 30.f;
+    const float worldRight = UI::Placement::UncoveredWorldRightIn(
+        UI::Scaling::ScreenOverlayTransform(static_cast<int>(WindowWidth), static_cast<int>(WindowHeight)));
+    // Leave the party cards (79 wide at the world's right edge) or the item durability column free.
+    const float x = worldRight - (PartyNumber > 0 ? 86.f : 30.f) - Width;
+    const bool ownLine = Ranking::ShowsOwnLine(*ranking);
+    const std::size_t rows = 1 + ranking->top.size() + (ownLine ? 1 : 0);
+    const float height = Row * static_cast<float>(rows) + 6.f;
+
+    const DWORD previousBackground = g_pRenderText->GetBgColor();
+    const DWORD previousText = g_pRenderText->GetTextColor();
+    EnableAlphaTest();
+    RenderColorQuadARGB(x, Top, Width, height, 0xB0101010u);
+    RenderColorQuadARGB(x, Top, Width, 1.f, 0xFFB08A3Au);
+    g_pRenderText->SetBgColor(0, 0, 0, 0);
+
+    float y = Top + 3.f;
+    SetTextColorARGB(0xFFE8C66Au);
+    g_pRenderText->RenderText(static_cast<int>(x) + 4, static_cast<int>(y), I18N::Game::BossDamage,
+                              static_cast<int>(Width) - 8, 0, RT3_SORT_CENTER);
+
+    const auto line = [&](int place, const std::wstring& name, std::uint32_t damage, bool own) {
+        y += Row;
+        SetTextColorARGB(own ? 0xFFFFD24Au : (place == 1 ? 0xFFFF8A6Au : 0xFFE0E0E0u));
+        wchar_t left[32];
+        mu_swprintf(left, L"%d. %ls", place, name.c_str());
+        g_pRenderText->RenderText(static_cast<int>(x) + 4, static_cast<int>(y), left, static_cast<int>(Width) - 46, 0,
+                                  RT3_SORT_LEFT);
+        const std::wstring amount = GameLogic::BossHealthBar::FormatCompact(damage);
+        g_pRenderText->RenderText(static_cast<int>(x) + static_cast<int>(Width) - 44, static_cast<int>(y),
+                                  amount.c_str(), 40, 0, RT3_SORT_RIGHT);
+    };
+    for (std::size_t i = 0; i < ranking->top.size(); ++i)
+        line(static_cast<int>(i) + 1, ranking->top[i].name, ranking->top[i].damage, ranking->ownPlace == i + 1);
+    if (ownLine)
+        line(ranking->ownPlace, I18N::Game::You, ranking->ownDamage, true);
+
+    DisableAlphaBlend();
     g_pRenderText->SetBgColor(previousBackground);
     g_pRenderText->SetTextColor(previousText);
 }

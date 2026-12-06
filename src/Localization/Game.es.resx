@@ -2007,6 +2007,21 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Cannot be traded." xml:space="preserve">
     <value>No se puede negociar.</value>
   </data>
+  <data name="PvP mode on message" xml:space="preserve">
+    <value>Modo PvP ACTIVADO: un clic en un jugador ataca sin Ctrl. Tu party y tu guild están a salvo. Ctrl+S o /pvp para desactivarlo.</value>
+  </data>
+  <data name="PvP mode off message" xml:space="preserve">
+    <value>Modo PvP DESACTIVADO: mantén Ctrl para atacar a un jugador.</value>
+  </data>
+  <data name="PvP Mode" xml:space="preserve">
+    <value>Modo PvP</value>
+  </data>
+  <data name="Boss damage" xml:space="preserve">
+    <value>Daño al jefe</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Tú</value>
+  </data>
   <data name="Equipped items cannot be sold. Take the item off first." xml:space="preserve">
     <value>No puedes vender objetos equipados. Quítate el objeto primero.</value>
   </data>

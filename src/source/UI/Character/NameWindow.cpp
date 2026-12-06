@@ -225,6 +225,8 @@ void mu::ui::window::CNameWindow::PrepareFrame()
         {
             RenderPartyHP();
             RenderBossHP();
+            RenderBossDamageRanking();
+            RenderPvpModeBadge();
             battleCastle::RenderBuildTimes();
             M39Kanturu3rd::RenderKanturu3rdinterface();
         }

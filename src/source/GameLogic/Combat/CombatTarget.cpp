@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/HeroAggressors.h"
+#include "GameLogic/Combat/PvpMode.h"
 #include "GameLogic/Combat/SkillAim.h"
 #include "Core/Input/KeyState.h"
 #include "GameLogic/Combat/DuelMgr.h"
@@ -74,6 +75,15 @@ void SetTargetTile(const CHARACTER* c)
 }
 } // namespace
 
+bool ForcesAttackOn(const CHARACTER* c)
+{
+    if (c == nullptr || Hero == nullptr)
+        return false;
+    const bool sameGuild = Hero->GuildMarkIndex >= 0 && c->GuildMarkIndex == Hero->GuildMarkIndex;
+    const bool partyMember = PvpMode::IsOn() && g_pPartyManager->IsPartyMemberChar(const_cast<CHARACTER*>(c));
+    return PvpMode::ForcesAttack(Core::Input::IsKeyDown(VK_CONTROL), PvpMode::IsOn(), c == Hero, partyMember, sameGuild);
+}
+
 int ValidateAreaAttackTargetKey(int targetKey)
 {
     if (targetKey < 0 || targetKey == 0xffff)
@@ -84,7 +94,7 @@ int ValidateAreaAttackTargetKey(int targetKey)
     const CHARACTER* target = &CharactersClient[index];
     if (target == Hero || !target->Object.Live || !CanAttackCharacter(index))
         return 0xffff;
-    if (target->Object.Kind == KIND_PLAYER && !Core::Input::IsKeyDown(VK_CONTROL) &&
+    if (target->Object.Kind == KIND_PLAYER && !ForcesAttackOn(target) &&
         !IsAttackableWithoutCtrl(target->PK) && !MayCounterattackWithoutCtrl(target->Key) &&
         !g_DuelMgr.IsDuelEnabled() && !gMapManager.InChaosCastle() && !battleCastle::IsBattleCastleStart() &&
         !IsStrifeMap(gMapManager.WorldActive) && !gMapManager.IsCursedTemple() && !EnableGuildWar)

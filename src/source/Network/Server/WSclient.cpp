@@ -149,6 +149,8 @@ using namespace mu::ui::window;
 #include "GameLogic/Buffs/BuffCountdown.h"
 #include "GameLogic/Events/EventSchedule.h"
 #include "GameLogic/Monsters/BossHealthBar.h"
+#include "GameLogic/Monsters/BossDamageRanking.h"
+#include "GameLogic/Combat/PvpMode.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -1250,6 +1252,9 @@ BOOL ReceiveJoinMapServer(std::span<const BYTE> ReceiveBuffer)
     // move until the client restarted; the new session has none waiting.
     EquipmentItem = false;
     g_bPacketAfter_EquipmentItem = FALSE;
+    // MU Volta: PvP mode starts off at every login, so nobody attacks a player by accident after forgetting it.
+    GameLogic::Combat::PvpMode::Set(false);
+    GameLogic::BossDamageRanking::Current().Clear();
     HeroIndex = Random::Rand() % MAX_CHARACTERS_CLIENT;
     CHARACTER* c = &CharactersClient[HeroIndex];
 
@@ -14464,6 +14469,12 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             break;
         case GameLogic::BossHealthBar::SubCode:
             ReceiveBossHealth(received_span);
+            break;
+        case GameLogic::BossDamageRanking::SubCode:
+            if (auto ranking = GameLogic::BossDamageRanking::ParsePacket(received_span))
+            {
+                GameLogic::BossDamageRanking::Current().Apply(std::move(*ranking), GetTickCount64());
+            }
             break;
         }
     }
