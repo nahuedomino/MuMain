@@ -2008,7 +2008,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>No se puede negociar.</value>
   </data>
   <data name="PvP mode on message" xml:space="preserve">
-    <value>Modo PvP ACTIVADO: un clic en un jugador ataca sin Ctrl. Tu party y tu guild están a salvo. Ctrl+S o /pvp para desactivarlo.</value>
+    <value>Modo PvP ACTIVADO: un clic en un jugador ataca sin Ctrl. Tu party y tu guild están a salvo. Ctrl+S o /pvp off para desactivarlo.</value>
   </data>
   <data name="PvP mode off message" xml:space="preserve">
     <value>Modo PvP DESACTIVADO: mantén Ctrl para atacar a un jugador.</value>

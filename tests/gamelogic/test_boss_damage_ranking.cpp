@@ -66,13 +66,45 @@ TEST_CASE("boss damage ranking shows the own line only below the top entries")
     CHECK_FALSE(Ranking::ShowsOwnLine(ranking));
 }
 
+namespace
+{
+Ranking::Ranking RankingOf(std::uint16_t boss, std::uint32_t ownDamage)
+{
+    auto ranking = *Ranking::ParsePacket(Packet);
+    ranking.bossKey = boss;
+    ranking.ownDamage = ownDamage;
+    ranking.ownPlace = ownDamage > 0 ? 9 : 0;
+    return ranking;
+}
+} // namespace
+
 TEST_CASE("boss damage board hides a ranking that stopped updating")
 {
     Ranking::Board board;
-    CHECK(board.Find(1000) == nullptr);
-    board.Apply(*Ranking::ParsePacket(Packet), 1000);
-    REQUIRE(board.Find(1000 + Ranking::StaleAfterMs) != nullptr);
-    CHECK(board.Find(1001 + Ranking::StaleAfterMs) == nullptr);
+    const auto inView = [](std::uint16_t) { return 100.f; };
+    CHECK(board.Pick(1000, inView) == nullptr);
+    board.Apply(RankingOf(1, 0), 1000);
+    REQUIRE(board.Pick(1000 + Ranking::StaleAfterMs, inView) != nullptr);
+    CHECK(board.Pick(1001 + Ranking::StaleAfterMs, inView) == nullptr);
+    CHECK(board.Size() == 0);
+}
+
+TEST_CASE("boss damage board shows the boss with the hero's most damage, else the nearest, whatever came last")
+{
+    // Five Red Dragons in view: the list must not jump to whichever dragon's update came last.
+    Ranking::Board board;
+    const auto distanceOf = [](std::uint16_t key) { return key == 3 ? -1.f : 1000.f - key * 100.f; };
+    board.Apply(RankingOf(1, 0), 1000);
+    board.Apply(RankingOf(2, 0), 1000);
+    CHECK(board.Pick(1000, distanceOf)->bossKey == 2); // nearer
+    board.Apply(RankingOf(1, 0), 1500);
+    CHECK(board.Pick(1500, distanceOf)->bossKey == 2); // still, after 1's newer update
+
+    board.Apply(RankingOf(1, 500), 1600);
+    CHECK(board.Pick(1600, distanceOf)->bossKey == 1); // the hero hit it
+    board.Apply(RankingOf(3, 9000), 1600);
+    CHECK(board.Pick(1600, distanceOf)->bossKey == 1); // 3 is out of view
+
     board.Clear();
-    CHECK(board.Find(1000) == nullptr);
+    CHECK(board.Pick(1600, distanceOf) == nullptr);
 }

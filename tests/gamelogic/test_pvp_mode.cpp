@@ -28,16 +28,20 @@ TEST_CASE("ctrl still works as before, pvp mode or not")
     CHECK(Pvp::ForcesAttack(true, false, false, true, true)); // the original's own party/guild rules decide first
 }
 
-TEST_CASE("pvp mode chat command is /pvp or /pkmode in any case")
+TEST_CASE("pvp mode chat command: /pvp switches, /pvp on and /pvp off set it")
 {
-    CHECK(Pvp::IsCommand(L"/pvp"));
-    CHECK(Pvp::IsCommand(L"/PvP"));
-    CHECK(Pvp::IsCommand(L" /pkmode "));
-    CHECK(Pvp::IsCommand(L"/PKMODE"));
-    CHECK_FALSE(Pvp::IsCommand(L"/pvpx"));
-    CHECK_FALSE(Pvp::IsCommand(L"/pk"));
-    CHECK_FALSE(Pvp::IsCommand(L"pvp"));
-    CHECK_FALSE(Pvp::IsCommand(nullptr));
+    using Pvp::Command;
+    CHECK(Pvp::ParseCommand(L"/pvp") == Command::Toggle);
+    CHECK(Pvp::ParseCommand(L" /PvP ") == Command::Toggle);
+    CHECK(Pvp::ParseCommand(L"/pvp on") == Command::On);
+    CHECK(Pvp::ParseCommand(L"/PVP  ON ") == Command::On);
+    CHECK(Pvp::ParseCommand(L"/pvp off") == Command::Off);
+    CHECK_FALSE(Pvp::ParseCommand(L"/pvp maybe").has_value());
+    CHECK_FALSE(Pvp::ParseCommand(L"/pvp onx").has_value());
+    CHECK_FALSE(Pvp::ParseCommand(L"/pvpon").has_value());
+    CHECK_FALSE(Pvp::ParseCommand(L"/pkmode").has_value());
+    CHECK_FALSE(Pvp::ParseCommand(L"pvp").has_value());
+    CHECK_FALSE(Pvp::ParseCommand(nullptr).has_value());
 }
 
 TEST_CASE("pvp mode switches and can be reset")

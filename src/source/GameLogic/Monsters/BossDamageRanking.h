@@ -6,6 +6,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 // MU Volta: the top 5 damage dealers of a boss, for every player who sees it (mu-volta-plugins "boss damage
@@ -68,29 +69,56 @@ inline std::optional<Ranking> ParsePacket(std::span<const unsigned char> packet)
     return ranking;
 }
 
-/// The ranking shown: the one of the boss updated last (two bosses in view at once are rare; the newest wins).
+/// The rankings of the bosses in view, by boss object id. Several bosses can be in view at once (the 5 Red Dragons),
+/// so the shown one is picked: the boss the hero has the most damage on, else the nearest one.
 class Board
 {
 public:
     void Apply(Ranking ranking, std::uint64_t nowMs)
     {
-        m_ranking = std::move(ranking);
-        m_receivedAtMs = nowMs;
-        m_has = true;
+        const std::uint16_t key = ranking.bossKey;
+        m_rankings[key] = Stored{ std::move(ranking), nowMs };
     }
 
-    /// The ranking while it's recent; nullptr otherwise.
-    const Ranking* Find(std::uint64_t nowMs) const
+    /// The ranking to show while one is recent; nullptr otherwise. distanceOf gives the hero's distance to a boss by
+    /// its object id, negative when the boss isn't in view (such a ranking is skipped).
+    template <typename DistanceOf>
+    const Ranking* Pick(std::uint64_t nowMs, DistanceOf distanceOf)
     {
-        return m_has && nowMs - m_receivedAtMs <= StaleAfterMs && !m_ranking.top.empty() ? &m_ranking : nullptr;
+        std::erase_if(m_rankings, [nowMs](const auto& pair) { return nowMs - pair.second.receivedAtMs > StaleAfterMs; });
+
+        const Ranking* best = nullptr;
+        float bestDistance = 0.f;
+        for (const auto& [key, stored] : m_rankings)
+        {
+            const Ranking& ranking = stored.ranking;
+            const float distance = distanceOf(key);
+            if (ranking.top.empty() || distance < 0.f)
+                continue;
+
+            const bool better = best == nullptr
+                || (ranking.ownDamage != best->ownDamage ? ranking.ownDamage > best->ownDamage : distance < bestDistance);
+            if (better)
+            {
+                best = &ranking;
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
-    void Clear() { m_has = false; }
+    void Clear() { m_rankings.clear(); }
+
+    std::size_t Size() const { return m_rankings.size(); }
 
 private:
-    Ranking m_ranking;
-    std::uint64_t m_receivedAtMs = 0;
-    bool m_has = false;
+    struct Stored
+    {
+        Ranking ranking;
+        std::uint64_t receivedAtMs = 0;
+    };
+
+    std::unordered_map<std::uint16_t, Stored> m_rankings;
 };
 
 /// Whether the receiver's own line goes under the top entries: it has damage but isn't among them.

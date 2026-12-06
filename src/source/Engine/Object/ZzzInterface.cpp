@@ -2045,14 +2045,19 @@ bool CanUseChatEmote()
     return Hero->SafeZone || !riding;
 }
 
-// MU Volta: switches PvP mode (GameLogic/Combat/PvpMode.h) and says the new state in the system messages.
-void TogglePvpMode()
+// MU Volta: sets PvP mode (GameLogic/Combat/PvpMode.h) and says the new state in the system messages.
+void SetPvpMode(bool on)
 {
-    const bool on = GameLogic::Combat::PvpMode::Toggle();
+    GameLogic::Combat::PvpMode::Set(on);
     g_pSystemLogBox->AddText(on ? I18N::Game::PvPModeOnMessage
                                 : I18N::Game::PvPModeOffMessage,
                              mu::ui::window::TYPE_SYSTEM_MESSAGE);
     PlayBuffer(SOUND_CLICK01);
+}
+
+void TogglePvpMode()
+{
+    SetPvpMode(!GameLogic::Combat::PvpMode::IsOn());
 }
 
 bool CheckCommand(wchar_t* Text, bool bMacroText)
@@ -2083,9 +2088,10 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         return true;
     }
 
-    if (GameLogic::Combat::PvpMode::IsCommand(Text))
+    if (const auto pvp = GameLogic::Combat::PvpMode::ParseCommand(Text))
     {
-        TogglePvpMode();
+        using GameLogic::Combat::PvpMode::Command;
+        SetPvpMode(*pvp == Command::Toggle ? !GameLogic::Combat::PvpMode::IsOn() : *pvp == Command::On);
         return true;
     }
 
@@ -4202,13 +4208,24 @@ void RenderPvpModeBadge()
 }
 
 // MU Volta: the top 5 damage dealers of the boss in view in the top-right corner, left of the party list (the player
-// with the most damage gets the drops; GameLogic/Monsters/BossDamageRanking.h). The own line is gold, and shows under
+// with the most damage gets the drops; GameLogic/Monsters/BossDamageRanking.h). With several bosses in view: the one
+// the hero has the most damage on, else the nearest. The own line is gold, and shows under
 // the top 5 when the own place is lower.
 void RenderBossDamageRanking()
 {
     namespace Ranking = GameLogic::BossDamageRanking;
-    const auto* ranking = Ranking::Current().Find(GetTickCount64());
-    if (ranking == nullptr || Hero == nullptr)
+    if (Hero == nullptr)
+        return;
+    const auto distanceOf = [](std::uint16_t key) {
+        const int index = FindCharacterIndex(key);
+        if (index < 0 || index >= MAX_CHARACTERS_CLIENT || !CharactersClient[index].Object.Live)
+            return -1.f;
+        const float dx = CharactersClient[index].Object.Position[0] - Hero->Object.Position[0];
+        const float dy = CharactersClient[index].Object.Position[1] - Hero->Object.Position[1];
+        return std::sqrt(dx * dx + dy * dy);
+    };
+    const auto* ranking = Ranking::Current().Pick(GetTickCount64(), distanceOf);
+    if (ranking == nullptr)
         return;
 
     constexpr float Width = 118.f;

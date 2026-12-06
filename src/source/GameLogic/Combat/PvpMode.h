@@ -1,9 +1,10 @@
 #pragma once
 
 #include <cwctype>
+#include <optional>
 
 // MU Volta: PvP mode (2026-12-06). While it's on, a click or skill on another player attacks as if Ctrl were held, so
-// players don't have to keep Ctrl down during a fight. Switched with the /pvp (or /pkmode) chat command or Ctrl+S,
+// players don't have to keep Ctrl down during a fight. Switched with Ctrl+S or the /pvp chat command (/pvp on, /pvp off),
 // shown by a "PvP Mode" badge under the map name, off at every login. Party members and the hero's guild stay
 // protected (Ctrl still reaches them where the original allowed it). Client only: the server's own rules (safe
 // zones, PvP areas) are unchanged.
@@ -43,25 +44,47 @@ inline bool ForcesAttack(bool ctrlHeld, bool pvpOn, bool isHero, bool partyMembe
     return pvpOn && !partyMember && !sameGuild;
 }
 
-/// Whether the chat text is the PvP mode command: /pvp or /pkmode, any case, surrounding spaces ignored.
-inline bool IsCommand(const wchar_t* text)
+enum class Command
+{
+    Toggle,
+    On,
+    Off,
+};
+
+/// Reads the PvP mode chat command: /pvp switches, /pvp on and /pvp off set it; any case, extra spaces ignored.
+/// Nothing for any other text (also /pvp with another argument).
+inline std::optional<Command> ParseCommand(const wchar_t* text)
 {
     if (text == nullptr)
-        return false;
+        return std::nullopt;
 
-    while (*text == L' ')
-        ++text;
-    const auto matches = [text](const wchar_t* command) {
-        const wchar_t* t = text;
-        for (; *command != L'\0'; ++command, ++t)
-        {
-            if (std::towlower(static_cast<wint_t>(*t)) != static_cast<wint_t>(*command))
-                return false;
-        }
+    const auto skipSpaces = [](const wchar_t* t) {
         while (*t == L' ')
             ++t;
-        return *t == L'\0';
+        return t;
     };
-    return matches(L"/pvp") || matches(L"/pkmode");
+    // Consumes `word` (lower case) at t, case-insensitively; nullptr if it isn't there.
+    const auto take = [](const wchar_t* t, const wchar_t* word) -> const wchar_t* {
+        for (; *word != L'\0'; ++word, ++t)
+        {
+            if (std::towlower(static_cast<wint_t>(*t)) != static_cast<wint_t>(*word))
+                return nullptr;
+        }
+        return t;
+    };
+
+    const wchar_t* t = take(skipSpaces(text), L"/pvp");
+    if (t == nullptr)
+        return std::nullopt;
+    if (*skipSpaces(t) == L'\0')
+        return Command::Toggle;
+    if (*t != L' ')
+        return std::nullopt; // e.g. /pvpx
+    t = skipSpaces(t);
+    if (const wchar_t* rest = take(t, L"on"); rest != nullptr && *skipSpaces(rest) == L'\0')
+        return Command::On;
+    if (const wchar_t* rest = take(t, L"off"); rest != nullptr && *skipSpaces(rest) == L'\0')
+        return Command::Off;
+    return std::nullopt;
 }
 } // namespace GameLogic::Combat::PvpMode

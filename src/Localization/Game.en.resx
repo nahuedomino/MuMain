@@ -2437,7 +2437,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Cannot be traded.</value>
   </data>
   <data name="PvP mode on message" xml:space="preserve">
-    <value>PvP mode ON: clicking a player attacks without Ctrl. Party and guild stay safe. Ctrl+S or /pvp to switch off.</value>
+    <value>PvP mode ON: clicking a player attacks without Ctrl. Party and guild stay safe. Ctrl+S or /pvp off to switch it off.</value>
   </data>
   <data name="PvP mode off message" xml:space="preserve">
     <value>PvP mode OFF: hold Ctrl to attack a player.</value>
