@@ -231,6 +231,11 @@ Skill.bmd's 30 AG again, as the server charges since image mv29 (`dragon-roar-ag
 fork's `Buffs/Buffs.json` takes the live Damage Reflection values (10 % + energy/4000, at most 40 %) that the zips
 already shipped from `client-data`.
 
+Version 1.51.6 (2026-12-07) is a fork-only release on upstream `v1.51.0`: PvP mode (`feat(pvp)`: `/pvp [on|off]` or
+Ctrl+S, "PvP Mode" badge, party and guild safe) and the boss damage top 5 in the top-right corner (`feat(bosses)`, needs
+mu-volta-plugins "boss damage ranking"; the dropping boss's loot goes to the player with the most damage and its party),
+also the Damage Reflection buff values matching the server (`fix(reflect)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
