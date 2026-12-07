@@ -239,6 +239,11 @@ also the Damage Reflection buff values matching the server (`fix(reflect)`).
 Version 1.51.7 (2026-12-07) is a fork-only release on upstream `v1.51.0`: the PvP mode ON message comes in two short
 lines instead of one long line across the screen (`fix(pvp)`).
 
+Version 1.51.8 (2026-12-07) is a fork-only release on upstream `v1.51.0`: Soul Barrier's rings no longer stay on the
+next character or NPC that takes a slot (seen after switching game windows, `fix(effects)`); the mouse wheel zooms
+again without F10 (`fix(camera)`, upstream's `PlayerZoom.json` started locked); a hit no longer cuts the Magic
+Gladiator's Flame Strike and Gigantic Storm (`fix(effects)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
