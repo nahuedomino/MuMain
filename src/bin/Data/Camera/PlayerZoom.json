@@ -1,5 +1,6 @@
 {
   "formatVersion": 1,
+  "lockedAtStart": false,
   "levels": [
     {
       "distance": 1000.0,
