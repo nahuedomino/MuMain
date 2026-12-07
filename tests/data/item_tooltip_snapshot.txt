@@ -271,8 +271,8 @@ bladeMaster 12/71 d115067b11d7a319
 bladeMaster 12/72 9d36ee19351fdccd
 bladeMaster 12/8 7bb8d238a73f1d79
 bladeMaster 12/9 f9087f056d478a75
-bladeMaster 13/0 95c3cbe92b0ae911
-bladeMaster 13/1 31f30b3575ddf191
+bladeMaster 13/0 18cb077a9b64c091
+bladeMaster 13/1 7ea026d2190e0f69
 bladeMaster 13/10 20fa86c6fa1680c3
 bladeMaster 13/103 614827e042d7f1c1
 bladeMaster 13/104 24a8758019ba94e9
@@ -1184,8 +1184,8 @@ newDarkWizard 12/71 d115067b11d7a319
 newDarkWizard 12/72 9d36ee19351fdccd
 newDarkWizard 12/8 c7673b6f8f44ea71
 newDarkWizard 12/9 1ebd41a06e36f01d
-newDarkWizard 13/0 324b9c3daeb0355d
-newDarkWizard 13/1 7d670af660a96f21
+newDarkWizard 13/0 7886f486a2710445
+newDarkWizard 13/1 13792647aa3a1bd9
 newDarkWizard 13/10 26f1d89beafec9db
 newDarkWizard 13/103 614827e042d7f1c1
 newDarkWizard 13/104 24a8758019ba94e9
