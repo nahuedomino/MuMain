@@ -3583,6 +3583,8 @@ std::unique_ptr<Connection> OpenConnectionForLater(const wchar_t* IpAddr, unsign
 // in-game logout path). Used by the auto-reconnect flow before it replays login.
 void ResetClientToLoginScene();
 
+// Spawns what a buff shows on o (sparkles, joints, sounds) when it starts; RegisterBuff calls it.
+void InsertBuffPhysicalEffect(eBuffState buff, OBJECT* o);
 // Removes what a buff spawned for its look (sparkles, joints, sounds) when it ends; UnRegisterBuff calls it.
 void ClearBuffPhysicalEffect(eBuffState buff, OBJECT* o);
 

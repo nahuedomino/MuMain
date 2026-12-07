@@ -2861,6 +2861,11 @@ bool Render::Effects::HasDefenseAura(const OBJECT* o)
            !g_isCharacterBuff(o, eBuff_Cloaking);
 }
 
+bool Render::Effects::HasSoulBarrier(const OBJECT* o)
+{
+    return g_isCharacterBuff(o, eBuff_WizDefense);
+}
+
 void Render::Effects::SpawnDefenseAura(OBJECT* o, int characterIndex)
 {
     if (SearchJoint(MODEL_SPEARSKILL, o, 4) || SearchJoint(MODEL_SPEARSKILL, o, 9))
@@ -4493,6 +4498,13 @@ static void MoveJoint(JOINT* o, int iIndex)
                     Vector(0.9f + fLumi, 0.5f + fLumi, 0.5f + fLumi, Light);
                     CreateParticle(BITMAP_SPARK + 1, o->Position, o->Angle, Light, 19);
                 }
+            }
+
+            if (o->SubType == 0 && !Render::Effects::HasSoulBarrier(o->Target))
+            {
+                o->LifeTime = 0;
+                o->Live = false;
+                break;
             }
 
             if (o->SubType == 4 || o->SubType == 9)

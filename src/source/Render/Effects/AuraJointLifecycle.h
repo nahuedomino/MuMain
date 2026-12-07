@@ -19,4 +19,10 @@ inline constexpr float DefenseAuraScale = 20.0f;
 // MoveJoint reads that character's Helper and SafeZone to choose subtype 4 or 9.
 void SpawnDefenseAura(OBJECT* o, int characterIndex);
 
+// Whether the object has Soul Barrier: what keeps its rings (MODEL_SPEARSKILL joint subtype 0) alive. The rings follow
+// a CharactersClient slot, not a character. A character that leaves the view and a new one (another player, an NPC)
+// that takes its slot before the next MoveJoints, as when a client in the background runs at 25 fps, left the rings
+// on the newcomer for good; now MoveJoint ends them the frame after the slot's buffs no longer have Soul Barrier.
+[[nodiscard]] bool HasSoulBarrier(const OBJECT* o);
+
 } // namespace Render::Effects

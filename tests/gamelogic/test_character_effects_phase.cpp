@@ -2027,6 +2027,72 @@ void EndBuff(OBJECT* o, eBuffState buff)
 }
 } // namespace
 
+namespace
+{
+int LiveSoulBarrierRings(const OBJECT* target)
+{
+    int live = 0;
+    for (int i = 0; i < MAX_JOINTS; ++i)
+    {
+        const JOINT& joint = Joints[i];
+        live += joint.Live && joint.Type == MODEL_SPEARSKILL && joint.Target == target && joint.SubType == 0 ? 1 : 0;
+    }
+    return live;
+}
+
+// What RegisterBuff does to the look and the buffs when the server says a player has Soul Barrier.
+void StartSoulBarrier(OBJECT* o)
+{
+    InsertBuffPhysicalEffect(eBuff_WizDefense, o);
+    g_CharacterRegisterBuff(o, eBuff_WizDefense);
+}
+} // namespace
+
+TEST_CASE("Soul Barrier's rings stay while the buff is on and do not pass to the next character in the slot [effects]")
+{
+    CharacterScope scope(MODEL_PLAYER);
+    OBJECT* o = &scope.character().Object;
+    o->Kind = KIND_PLAYER;
+    ClearJoints();
+    StartSoulBarrier(o);
+    REQUIRE(LiveSoulBarrierRings(o) == 5);
+
+    SUBCASE("The rings stay while the buff is on")
+    {
+        MoveJoints();
+        MoveJoints();
+        CHECK(LiveSoulBarrierRings(o) == 5);
+    }
+
+    SUBCASE("The buff ends")
+    {
+        EndBuff(o, eBuff_WizDefense);
+        MoveJoints();
+        CHECK(LiveSoulBarrierRings(o) == 0);
+    }
+
+    SUBCASE("The player leaves the view and another character takes the slot before the rings move")
+    {
+        // DeleteCharacter, then CreateCharacter giving the free slot to a new character (CreateCharacterPointer
+        // clears its buffs), all between two MoveJoints: the rings never see the slot without a live character.
+        o->Live = false;
+        g_CharacterClearBuff(o);
+        o->Live = true;
+        MoveJoints();
+        CHECK(LiveSoulBarrierRings(o) == 0);
+    }
+
+    SUBCASE("The buff list was cleared by hand, as the buff-removal skills do")
+    {
+        g_CharacterUnRegisterBuff(o, eBuff_WizDefense);
+        MoveJoints();
+        CHECK(LiveSoulBarrierRings(o) == 0);
+    }
+
+    g_CharacterClearBuff(o);
+    ClearJoints();
+}
+
 TEST_CASE("Greater Damage alone spawns no swirling aura, Greater Defense and the Elf Soldier buff spawn it [effects]")
 {
     CharacterScope scope(MODEL_PLAYER);
