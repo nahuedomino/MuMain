@@ -16,6 +16,7 @@ struct SkillOverride
     int delayMs;      // -1: unchanged
     int damage;       // -1: unchanged
     int level;        // -1: unchanged (minimum character level)
+    int distance = -1; // -1: unchanged (range in tiles)
 };
 
 constexpr SkillOverride Overrides[] = {
@@ -32,7 +33,7 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_STRIKE_OF_DESTRUCTION, -1, -1, -1, -1, 220},
     {AT_SKILL_EXPANSION_OF_WIZARDRY, -1, -1, -1, -1, 220},
     {AT_SKILL_RECOVER, -1, -1, -1, -1, 220},
-    {AT_SKILL_FLAME_STRIKE, -1, -1, -1, -1, 220},
+    {AT_SKILL_FLAME_STRIKE, -1, -1, -1, -1, 220, 4}, // range 4 since 2026-12-07 (server: 3)
     {AT_SKILL_GIGANTIC_STORM, -1, -1, -1, -1, 220},
 };
 } // namespace
@@ -69,6 +70,10 @@ void ApplyMuVoltaSkillOverrides(SKILL_ATTRIBUTE* skills, int count)
         if (change.level >= 0)
         {
             skill.Level = static_cast<WORD>(change.level);
+        }
+        if (change.distance >= 0)
+        {
+            skill.Distance = static_cast<BYTE>(change.distance);
         }
     }
 }
