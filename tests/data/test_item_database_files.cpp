@@ -508,11 +508,13 @@ std::vector<OldWingLine> OldWingAndPetLines(int group, int number, int level)
     }
     if (group == 13 && number == 0)
     {
-        return {absorb(20), other("Max HP +50 increased")};
+        // MU Volta (2026-12-07): the Guardian Angel absorbs 15% (the server's 0.85), not 20%.
+        return {absorb(15), other("Max HP +50 increased")};
     }
     if (group == 13 && number == 1)
     {
-        return {other("Increase 30% of attacking & Wizardry Dmg")};
+        // MU Volta (2026-12-07): the Imp adds 15% (the server's 1.15), not 30%.
+        return {other("Increase 15% of attacking & Wizardry Dmg")};
     }
     return {};
 }
