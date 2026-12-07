@@ -244,6 +244,12 @@ next character or NPC that takes a slot (seen after switching game windows, `fix
 again without F10 (`fix(camera)`, upstream's `PlayerZoom.json` started locked); a hit no longer cuts the Magic
 Gladiator's Flame Strike and Gigantic Storm (`fix(effects)`).
 
+Version 1.51.9 (2026-12-07) is a fork-only release on upstream `v1.51.0`: a VIP buff icon ("VIP / EXP +10%", buff
+103, which was the unused Gladiator's Honor) with the VIP time left from the new packet C1 09 FA 05 (32-bit seconds),
+and buff countdowns that count days (`feat(buffs)`); the Dark Horse adds one tile of skill range instead of two and
+Chaotic Diseier shows 35 AG (`feat(pets)`, `feat(skills)`); Flame Strike reaches 4 tiles (`feat(skills)`); the Imp
+and Guardian Angel tooltips say 15%.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
