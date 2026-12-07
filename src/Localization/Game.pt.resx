@@ -2008,7 +2008,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Não pode ser negociado.</value>
   </data>
   <data name="PvP mode on message" xml:space="preserve">
-    <value>Modo PvP ATIVADO: clicar em um jogador ataca sem Ctrl. Sua party e sua guild estão seguras. Ctrl+S ou /pvp off para desativar.</value>
+    <value>Modo PvP ATIVADO: clicar em um jogador ataca sem Ctrl.</value>
+  </data>
+  <data name="PvP mode on hint" xml:space="preserve">
+    <value>Sua party e sua guild estão seguras. Ctrl+S ou /pvp off para desativar.</value>
   </data>
   <data name="PvP mode off message" xml:space="preserve">
     <value>Modo PvP DESATIVADO: segure Ctrl para atacar um jogador.</value>

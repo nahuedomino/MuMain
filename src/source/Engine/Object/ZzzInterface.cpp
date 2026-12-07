@@ -2049,9 +2049,12 @@ bool CanUseChatEmote()
 void SetPvpMode(bool on)
 {
     GameLogic::Combat::PvpMode::Set(on);
+    // Two short lines instead of one long one, so the message doesn't cover half the screen.
     g_pSystemLogBox->AddText(on ? I18N::Game::PvPModeOnMessage
                                 : I18N::Game::PvPModeOffMessage,
                              mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    if (on)
+        g_pSystemLogBox->AddText(I18N::Game::PvPModeOnHint, mu::ui::window::TYPE_SYSTEM_MESSAGE);
     PlayBuffer(SOUND_CLICK01);
 }
 
