@@ -801,7 +801,7 @@ static std::uint8_t g_tabBar = 0;
         if (pItem->Type == ITEM_DARK_HORSE_ITEM)
         {
             appendLine(TEXT_COLOR_BLUE, false, true, I18N::Game::AbsorbDAdditionalDamage, (100 + 3 * pPetInfo->m_wLevel) / 10); // MU Volta: 10 % + 0.3 % per level (server SQL dark-horse-absorption.sql)
-            appendLine(TEXT_COLOR_BLUE, false, false, I18N::Game::IncreaseDPossibleAttackDistance, 2);
+            appendLine(TEXT_COLOR_BLUE, false, false, I18N::Game::IncreaseDPossibleAttackDistance, 1); // MU Volta: SkillManager adds one tile
         }
 
         g_pRenderText->SetFont(TextBold[0] ? g_hFontBold : g_hFont);

@@ -225,7 +225,7 @@ float CSkillManager::GetSkillDistance(int Index, CHARACTER* c)
 
     if (c != nullptr && c->Helper.Type == MODEL_DARK_HORSE_ITEM)
     {
-        Distance += 2;
+        Distance += 1; // MU Volta: the dark horse adds one tile, not two
     }
 
     return Distance;

@@ -264,3 +264,18 @@ TEST_CASE("Teleport cast gate and skill bar use the same cooldown without blocki
     CharacterAttribute = previousCharacter;
     SkillAttribute = previousAttributes;
 }
+
+TEST_CASE("The dark horse adds one tile to a skill's range [skills][pets]")
+{
+    std::array<SKILL_ATTRIBUTE, MAX_SKILLS> attributes{};
+    const auto previousAttributes = SkillAttribute;
+    SkillAttribute = attributes.data();
+    SkillAttribute[AT_SKILL_EARTHSHAKE].Distance = 6;
+    CHARACTER rider;
+    rider.Helper.Type = -1;
+    CSkillManager manager;
+    CHECK(manager.GetSkillDistance(AT_SKILL_EARTHSHAKE, &rider) == doctest::Approx(6.0f));
+    rider.Helper.Type = MODEL_DARK_HORSE_ITEM;
+    CHECK(manager.GetSkillDistance(AT_SKILL_EARTHSHAKE, &rider) == doctest::Approx(7.0f));
+    SkillAttribute = previousAttributes;
+}
