@@ -14,18 +14,18 @@
       "description": [
         {
           "text": {
-            "en": "Absorb 20% of Damage",
-            "de": "Absorbiert 20% des Schadens",
-            "es": "Absorbe el 20% del daño",
-            "id": "Menyerap 20% Kerusakan",
-            "ja": "ダメージ 20%吸収",
-            "pl": "Pochłania 20% obrażeń",
-            "pt": "Absorve 20% do dano",
-            "ru": "Поглощение 20% урона",
-            "tl": "Isipsip ang 20% ng Pinsala",
-            "uk": "Поглинання 20% шкоди",
-            "zh-CN": "伤害吸收 20%",
-            "zh-TW": "吸收20%傷害"
+            "en": "Absorb 15% of Damage",
+            "de": "Absorbiert 15% des Schadens",
+            "es": "Absorbe el 15% del daño",
+            "id": "Menyerap 15% Kerusakan",
+            "ja": "ダメージ 15%吸収",
+            "pl": "Pochłania 15% obrażeń",
+            "pt": "Absorve 15% do dano",
+            "ru": "Поглощение 15% урона",
+            "tl": "Isipsip ang 15% ng Pinsala",
+            "uk": "Поглинання 15% шкоди",
+            "zh-CN": "伤害吸收 15%",
+            "zh-TW": "吸收15%傷害"
           }
         },
         {
@@ -81,17 +81,17 @@
       "description": [
         {
           "text": {
-            "en": "Increase 30% of attacking & Wizardry Dmg",
-            "de": "Erhöht Angriffs- und Zaubereischaden um 30%",
-            "es": "Aumenta un 30% el ataque y el daño de hechicería",
-            "id": "Meningkatkan serangan & Dmg Sihir 30%",
-            "ja": "攻撃力、力 30%増加",
-            "pl": "Zwiększa obrażenia fizyczne i magiczne o 30%",
-            "pt": "Aumenta em 30% o dano de ataque e magia",
-            "ru": "Увеличение урона от атак и волшебства на 30%.",
-            "tl": "Dagdagan ang pag-atake at Wizardry Dmg nang 30%",
-            "uk": "Збільшує шкоду від атаки та магії на 30%",
-            "zh-TW": "攻擊力和魔法傷害增加30%"
+            "en": "Increase 15% of attacking & Wizardry Dmg",
+            "de": "Erhöht Angriffs- und Zaubereischaden um 15%",
+            "es": "Aumenta un 15% el ataque y el daño de hechicería",
+            "id": "Meningkatkan serangan & Dmg Sihir 15%",
+            "ja": "攻撃力、力 15%増加",
+            "pl": "Zwiększa obrażenia fizyczne i magiczne o 15%",
+            "pt": "Aumenta em 15% o dano de ataque e magia",
+            "ru": "Увеличение урона от атак и волшебства на 15%.",
+            "tl": "Dagdagan ang pag-atake at Wizardry Dmg nang 15%",
+            "uk": "Збільшує шкоду від атаки та магії на 15%",
+            "zh-TW": "攻擊力和魔法傷害增加15%"
           }
         },
         {
