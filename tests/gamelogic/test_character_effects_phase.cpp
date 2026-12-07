@@ -2027,6 +2027,26 @@ void EndBuff(OBJECT* o, eBuffState buff)
 }
 } // namespace
 
+TEST_CASE("A hit leaves the Magic Gladiator's Flame Strike and Gigantic Storm playing, and still shocks a walk [effects]")
+{
+    CharacterScope scope(MODEL_PLAYER);
+    Models[MODEL_PLAYER].NumActions = MAX_PLAYER_ACTION;
+    CHARACTER& c = scope.character();
+    OBJECT& o = c.Object;
+
+    for (const int skill : {PLAYER_SKILL_FLAMESTRIKE, PLAYER_SKILL_GIGANTICSTORM})
+    {
+        CAPTURE(skill);
+        o.CurrentAction = skill;
+        SetPlayerShock(&c, 1);
+        CHECK(o.CurrentAction == skill);
+    }
+
+    o.CurrentAction = PLAYER_WALK_MALE;
+    SetPlayerShock(&c, 1);
+    CHECK(o.CurrentAction == PLAYER_SHOCK);
+}
+
 namespace
 {
 int LiveSoulBarrierRings(const OBJECT* target)

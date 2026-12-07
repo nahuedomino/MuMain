@@ -151,6 +151,9 @@ CHARACTER* CreateMonster(EMonsterType Type, int PositionX, int PositionY, int Ke
 CHARACTER* CreateHellGate(char* ID, int Key, EMonsterType Index, int x, int y, int CreateFlag);
 
 void SetAttackSpeed();
+// Whether a hit leaves this Magic Gladiator skill pose playing (Flame Strike, Gigantic Storm): their effects last
+// only while the caster holds the pose.
+[[nodiscard]] bool IsShockProofMagicGladiatorSkill(int action);
 void SetPlayerShock(CHARACTER* c, int Hit);
 // The standing and the walking action for the character's class, mount and weapons. Without `playSounds`, silently:
 // a standing turn's steps (FinishPendingTurn) aren't a walk of their own, so they play no walk or stand sounds.

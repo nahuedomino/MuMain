@@ -1388,6 +1388,11 @@ void SetPlayerTeleport(CHARACTER* c)
     }
 }
 
+bool IsShockProofMagicGladiatorSkill(int action)
+{
+    return action == PLAYER_SKILL_FLAMESTRIKE || action == PLAYER_SKILL_GIGANTICSTORM;
+}
+
 void SetPlayerShock(CHARACTER* c, int Hit)
 {
     if (c->Dead > 0) return;
@@ -1401,6 +1406,10 @@ void SetPlayerShock(CHARACTER* c, int Hit)
         || (o->CurrentAction == PLAYER_SKILL_ATT_UP_OURFORCES || o->CurrentAction == PLAYER_SKILL_HP_UP_OURFORCES
             || o->CurrentAction == PLAYER_SKILL_GIANTSWING
             || o->CurrentAction == PLAYER_SKILL_DRAGONLORE))
+        return;
+    // MU Volta: a hit doesn't cut the Magic Gladiator's Flame Strike or Gigantic Storm. Their effects play only
+    // while the caster holds the skill's pose, so in PvP, where every hit shocks, the other player saw them cut short.
+    if (IsShockProofMagicGladiatorSkill(o->CurrentAction))
         return;
 
     if (Hit > 0)
