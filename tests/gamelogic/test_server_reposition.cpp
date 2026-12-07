@@ -70,3 +70,45 @@ TEST_CASE("The hero keeps attacking through a slide with a target or a held skil
     CHECK(KeepsAttackingDuringSlide(true, true));
     CHECK_FALSE(KeepsAttackingDuringSlide(false, false));
 }
+
+using GameLogic::Combat::ChainDriveDashLanding;
+using GameLogic::Combat::RepositionSlideSpeed;
+
+namespace
+{
+const auto anyTile = [](int, int) { return true; };
+} // namespace
+
+TEST_CASE("Chain Drive lands in front of its target, on the fighter's side [combat][reposition]")
+{
+    CHECK(ChainDriveDashLanding(100, 100, 104, 100, anyTile) == std::make_pair(103, 100));
+    CHECK(ChainDriveDashLanding(100, 100, 103, 103, anyTile) == std::make_pair(102, 102));
+    CHECK(ChainDriveDashLanding(100, 100, 100, 96, anyTile) == std::make_pair(100, 97));
+    // The recorded case: from (208,204) to a monster at (205,207) lands on (206,206).
+    CHECK(ChainDriveDashLanding(208, 204, 205, 207, anyTile) == std::make_pair(206, 206));
+}
+
+TEST_CASE("Chain Drive doesn't dash next to its target [combat][reposition]")
+{
+    CHECK_FALSE(ChainDriveDashLanding(100, 100, 101, 101, anyTile).has_value());
+    CHECK_FALSE(ChainDriveDashLanding(100, 100, 100, 100, anyTile).has_value());
+}
+
+TEST_CASE("Chain Drive takes the next nearest tile like the server when the front one is blocked [combat][reposition]")
+{
+    const auto notFront = [](int x, int y) { return !(x == 103 && y == 100); };
+    CHECK(ChainDriveDashLanding(100, 100, 104, 100, notFront) == std::make_pair(103, 99));
+    CHECK_FALSE(ChainDriveDashLanding(100, 100, 104, 100, [](int, int) { return false; }).has_value());
+}
+
+TEST_CASE("Chain Drive stays inside the map [combat][reposition]")
+{
+    CHECK(ChainDriveDashLanding(3, 0, 0, 0, anyTile) == std::make_pair(1, 0));
+    CHECK(ChainDriveDashLanding(252, 255, 255, 255, anyTile) == std::make_pair(254, 255));
+}
+
+TEST_CASE("A Chain Drive dash slides faster than a knockback [combat][reposition]")
+{
+    CHECK(RepositionSlideSpeed(PLAYER_SKILL_GIANTSWING) > RepositionSlideSpeed(PLAYER_ATTACK_FIST));
+    CHECK(RepositionSlideSpeed(PLAYER_ATTACK_FIST) == doctest::Approx(0.2f));
+}

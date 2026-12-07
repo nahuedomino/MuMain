@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameLogic/Combat/ServerReposition.h"
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
@@ -3152,7 +3153,8 @@ void  PushingCharacter(CHARACTER* c, OBJECT* o)
     }
     if (c->JumpTime > 0)
     {
-        float Speed = 0.2f;
+        // A Chain Drive dash is a quick lunge; a knockback the classic slide (MU Volta).
+        float Speed = GameLogic::Combat::RepositionSlideSpeed(o->CurrentAction);
         if (o->Type == MODEL_CRUST)
         {
             Speed = 0.07f;

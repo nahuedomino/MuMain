@@ -20,7 +20,9 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
+#include "GameLogic/Combat/ServerReposition.h"
 #include "GameLogic/Combat/SkillExecution.h"
+#include "Engine/Object/Movement/FlightFeel.h"
 #include "Core/Input/ImeInput.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Engine/Object/ZzzOpenData.h"
@@ -756,6 +758,44 @@ void UseSkillSummon(CHARACTER* pCha, OBJECT* pObj)
     pCha->SkillSuccess = true;
 }
 
+// MU Volta: Chain Drive dashes the fighter next to its target before the hits. The server moves the player (packet
+// 0x15) after this request; the hero starts the same dash right away, so it lunges with the swing instead of punching
+// the air until the server's move arrives. The server's tile wins if it differs (ReceiveMovePosition).
+static void DashHeroNextToTarget(CHARACTER* pCha, int targetIndex)
+{
+    if (targetIndex < 0 || targetIndex >= MAX_CHARACTERS_CLIENT || CharactersClient[targetIndex].Dead > 0)
+    {
+        return;
+    }
+
+    const CHARACTER& target = CharactersClient[targetIndex];
+    const int fromX = pCha->PositionX;
+    const int fromY = pCha->PositionY;
+    const auto landing = ChainDriveDashLanding(fromX, fromY, target.PositionX, target.PositionY,
+                                               [fromX, fromY](int x, int y)
+                                               {
+                                                   const int wall = TerrainWall[TERRAIN_INDEX(x, y)];
+                                                   return (wall & (TW_NOMOVE | TW_NOGROUND | TW_SAFEZONE)) == 0 &&
+                                                          CheckWall(fromX, fromY, x, y);
+                                               });
+    if (!landing)
+    {
+        return;
+    }
+
+    pCha->PositionX = static_cast<BYTE>(landing->first);
+    pCha->PositionY = static_cast<BYTE>(landing->second);
+    pCha->TargetX = landing->first;
+    pCha->TargetY = landing->second;
+    pCha->JumpTime = 1;
+    pCha->Movement = false;
+    pCha->Path.PathNum = 0;
+    pCha->Path.CurrentPath = 0;
+    pCha->Path.CurrentPathFloat = 0;
+    Engine::Characters::ForgetFlightPivotShift(pCha);
+    pCha->Object.Angle[2] = CreateAngle2D(pCha->Object.Position, target.Object.Position);
+}
+
 void UseSkillRagefighter(CHARACTER* pCha, OBJECT* pObj)
 {
     // The skill's sounds play for the caster (Q-SM13).
@@ -871,6 +911,7 @@ void UseSkillRagefighter(CHARACTER* pCha, OBJECT* pObj)
             wTargetKey = CharactersClient[g_MovementSkill.m_iTarget].Key;
         }
         SocketClient->ToGameServer()->SendRageAttackRequest(iSkill, wTargetKey);
+        DashHeroNextToTarget(pCha, g_MovementSkill.m_iTarget);
 
         g_CMonkSystem.InitConsecutiveState(3.0f, 12.0f);
 
