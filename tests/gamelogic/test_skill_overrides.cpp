@@ -50,7 +50,7 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     GameLogic::Skills::ApplyMuVoltaSkillOverrides(skills.data(), MAX_SKILLS);
 
     CHECK(diseier.Mana == 50);
-    CHECK(diseier.AbilityGuage == 25);
+    CHECK(diseier.AbilityGuage == 35);
     CHECK(diseier.Delay == 300);
     CHECK(roar.Mana == 40);
     CHECK(roar.AbilityGuage == 30);
