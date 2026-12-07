@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -20,15 +21,17 @@ public:
 
     // The buff started or was cast again: it lasts `seconds` from `now`.
     void Start(int buff, unsigned short seconds, Clock::time_point now);
+    // MU Volta: a long buff (packet C1 09 FA 05, e.g. the VIP days): 32-bit seconds, 0 = no countdown.
+    void StartLong(int buff, std::uint32_t seconds, Clock::time_point now);
     void Stop(int buff);
     void Clear();
 
     // Whole seconds left, rounded up; nothing when the buff has no countdown.
     [[nodiscard]] std::optional<int> RemainingSeconds(int buff, Clock::time_point now) const;
 
-    // The text on the icon: "45", "9m", "2h" (seconds, minutes, hours left, rounded up).
+    // The text on the icon: "45", "9m", "2h", "3d" (seconds, minutes, hours, days left, rounded up).
     [[nodiscard]] static std::string ShortText(int seconds);
-    // The tooltip's time: "0:45", "12:05", "1:02:03".
+    // The tooltip's time: "0:45", "12:05", "1:02:03", "12d 4:30:00".
     [[nodiscard]] static std::wstring LongText(int seconds);
 
 private:

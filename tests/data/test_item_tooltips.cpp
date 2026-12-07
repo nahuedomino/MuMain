@@ -625,7 +625,8 @@ TEST_CASE("Every item buff keeps the values and duration of its item's add optio
         CHECK(GameLogic::Buffs::GetDuration(buff) == static_cast<int>(row.m_Time));
         ++itemBuffs;
     }
-    CHECK(itemBuffs == 45);
+    // 44: MU Volta's buff 103 is the VIP buff (no item), not Gladiator's Honor (13/95).
+    CHECK(itemBuffs == 44);
 }
 
 // The auras (13/104 and 13/105) add their row's value per level of the hero; the value is computed from the hero's

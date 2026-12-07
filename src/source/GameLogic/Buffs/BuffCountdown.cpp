@@ -16,6 +16,17 @@ void BuffCountdown::Start(int buff, unsigned short seconds, Clock::time_point no
     m_endsAt[buff] = now + std::chrono::seconds(seconds);
 }
 
+void BuffCountdown::StartLong(int buff, std::uint32_t seconds, Clock::time_point now)
+{
+    if (seconds == 0)
+    {
+        m_endsAt.erase(buff);
+        return;
+    }
+
+    m_endsAt[buff] = now + std::chrono::seconds(seconds);
+}
+
 void BuffCountdown::Stop(int buff)
 {
     m_endsAt.erase(buff);
@@ -51,7 +62,12 @@ std::string BuffCountdown::ShortText(int seconds)
         return std::to_string((seconds + 59) / 60) + "m";
     }
 
-    return std::to_string((seconds + 3599) / 3600) + "h";
+    if (seconds < 86400)
+    {
+        return std::to_string((seconds + 3599) / 3600) + "h";
+    }
+
+    return std::to_string((seconds + 86399) / 86400) + "d";
 }
 
 std::wstring BuffCountdown::LongText(int seconds)
@@ -62,7 +78,12 @@ std::wstring BuffCountdown::LongText(int seconds)
     }
 
     wchar_t text[32] = {};
-    if (seconds >= 3600)
+    if (seconds >= 86400)
+    {
+        std::swprintf(text, 32, L"%dd %d:%02d:%02d", seconds / 86400, (seconds / 3600) % 24, (seconds / 60) % 60,
+                      seconds % 60);
+    }
+    else if (seconds >= 3600)
     {
         std::swprintf(text, 32, L"%d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60);
     }

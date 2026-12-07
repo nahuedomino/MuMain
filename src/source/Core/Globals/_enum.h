@@ -4119,7 +4119,7 @@ enum eBuffState
     eBuff_ItemGuardCharm = 100,
     eBuff_AscensionSealMaster = 101,
     eBuff_WealthSealMaster = 102,
-    eBuff_HonorOfGladiator = 103,
+    eBuff_MuVoltaVip = 103, // MU Volta: was Honor of Gladiator (unused on our server); the VIP buff (Buffs.json)
     eBuff_Doppelganger_Ascension = 105,
     eBuff_PartyExpBonus = 112,
     eBuff_AG_Addition = 113,

@@ -3433,57 +3433,19 @@
     },
     {
       "number": 103,
-      "name": "gladiatorsHonor",
+      "name": "muVoltaVip",
       "kind": "buff",
-      "group": 51,
+      "group": 97,
       "displayName": {
-        "en": "Gladiator's Honor",
-        "de": "Ehre des Gladiators",
-        "es": "Honor de Gladiador",
-        "id": "Kehormatan Gladiator",
-        "ja": "剣闘士の名誉",
-        "pl": "Honor Gladiatora",
-        "pt": "Honra do Gladiador",
-        "ru": "Честь гладиатора",
-        "uk": "Честь гладіатора",
-        "zh-CN": "角斗士的荣誉",
-        "zh-TW": "角鬥士的榮譽"
+        "en": "VIP",
+        "es": "VIP",
+        "pt": "VIP"
       },
       "description": {
-        "en": "EXP +20%\nHigher rare item drop rate\nOnly in Vulcanus",
-        "de": "Erfahrung +20%\nHöhere Droprate seltener Gegenstände\nNur in Vulkanus",
-        "es": "Incrementa EXP en un 20%\nÍndice de ítem suelto raro\nsolo puede utilizarse en Vulcanus.",
-        "id": "EXP +20%\nTingkat drop item langka lebih tinggi\nHanya di Vulcanus",
-        "ja": "経験値 +20%\nレアアイテムのドロップ率上昇\nヴォルカノス限定",
-        "pl": "Exp +20%\nWiększa szansa na drop rzadkich przedmiotów\nTylko w Vulcanus",
-        "pt": "Aumenta a EXP em 20%\nTaxa de itens raros\npode ser usado somente em Vulcanus.",
-        "ru": "Опыт +20%\nВыше шанс выпадения редких предметов\nТолько в Вулкане",
-        "tl": "EXP +20%\nMas mataas na drop rate ng rare item\nSa Vulcanus lamang",
-        "uk": "Досвід +20%\nВищий шанс випадіння рідкісних предметів\nЛише у Вулкані",
-        "zh-CN": "经验值 +20%\n稀有物品掉落率提高\n仅限武尔坎努斯",
-        "zh-TW": "經驗值 +20%\n稀有物品掉落率提高\n僅限武爾坎努斯"
-      },
-      "item": {
-        "group": 13,
-        "number": 95
-      },
-      "duration": {
-        "values": 3600
-      },
-      "powerUps": [
-        {
-          "attribute": "vulcanusExperienceRate",
-          "add": {
-            "values": 20
-          }
-        },
-        {
-          "attribute": "vulcanusItemDropRate",
-          "add": {
-            "values": 1
-          }
-        }
-      ]
+        "en": "EXP +10%",
+        "es": "EXP +10%",
+        "pt": "EXP +10%"
+      }
     },
     {
       "number": 104,

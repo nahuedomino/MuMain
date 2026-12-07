@@ -10441,6 +10441,20 @@ void ReceiveMagicEffectDuration(const BYTE* ReceiveBuffer, int Size)
     GameLogic::Buffs::HeroBuffCountdown().Start(ReceiveBuffer[4], seconds, std::chrono::steady_clock::now());
 }
 
+// MU Volta: C1 09 FA 05, effect number, remaining seconds (32 bit, little endian; 0 = no countdown). For buffs longer
+// than FA 01 can count (18 h), e.g. the VIP days.
+void ReceiveMagicEffectLongDuration(std::span<const BYTE> packet)
+{
+    if (packet.size() < 9)
+    {
+        return;
+    }
+
+    const auto seconds = static_cast<std::uint32_t>(packet[5]) | (static_cast<std::uint32_t>(packet[6]) << 8) |
+                         (static_cast<std::uint32_t>(packet[7]) << 16) | (static_cast<std::uint32_t>(packet[8]) << 24);
+    GameLogic::Buffs::HeroBuffCountdown().StartLong(packet[4], seconds, std::chrono::steady_clock::now());
+}
+
 // MU Volta: C1 0E FA 03, the health of a boss for every player who sees it (GameLogic/Monsters/BossHealthBar.h).
 void ReceiveBossHealth(std::span<const BYTE> packet)
 {
@@ -14469,6 +14483,9 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             break;
         case GameLogic::BossHealthBar::SubCode:
             ReceiveBossHealth(received_span);
+            break;
+        case 0x05:
+            ReceiveMagicEffectLongDuration(received_span);
             break;
         case GameLogic::BossDamageRanking::SubCode:
             if (auto ranking = GameLogic::BossDamageRanking::ParsePacket(received_span))
