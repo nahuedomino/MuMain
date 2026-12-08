@@ -3,6 +3,7 @@
 #include "UI/Dialogs/MessageBox.h"	// self
 #include "UI/Core/WindowManager.h"
 #include "UI/RmlBridge/RmlPointer.h"
+#include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/Scaling/UITransform.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 
@@ -150,7 +151,7 @@ void mu::ui::window::CMessageBoxMng::Release()
 
 bool mu::ui::window::CMessageBoxMng::UpdateMouseEvent()
 {
-    std::sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
+    std::stable_sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
     auto vi = m_vecMsgBoxes.begin();
     if (vi == m_vecMsgBoxes.end())
         return true;
@@ -167,7 +168,7 @@ bool mu::ui::window::CMessageBoxMng::UpdateMouseEvent()
 
 bool mu::ui::window::CMessageBoxMng::UpdateKeyEvent()
 {
-    std::sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
+    std::stable_sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
     auto vi = m_vecMsgBoxes.begin();
     if (vi == m_vecMsgBoxes.end())
         return true;
@@ -188,14 +189,31 @@ bool mu::ui::window::CMessageBoxMng::UpdateKeyEvent()
 bool mu::ui::window::CMessageBoxMng::Update()
 {
     //. Update
-    std::sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
+    std::stable_sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
     auto vi = m_vecMsgBoxes.begin();
     if (vi == m_vecMsgBoxes.end())
     {
         return true;
     }
     CMessageBoxBase* pCurMsgBox = (*vi);
+
+    // Only the top box is shown; the others wait their turn (the original drew only the top one).
+    // Their documents stay loaded but hidden, so a box opened right after another (the Archangel's
+    // line and the Blood Castle result) doesn't cover it and take its clicks. A box whose turn has
+    // come is shown again below, after its Update() (most boxes' Update() shows it themselves).
+    for (auto wi = std::next(vi); wi != m_vecMsgBoxes.end(); ++wi)
+    {
+        if (Rml::Element* panel = (*wi)->GetPanel())
+        {
+            UI::RmlBridge::SyncDocumentVisibility(panel->GetOwnerDocument(), false);
+        }
+    }
+
     bool bResult = pCurMsgBox->Update();
+    if (Rml::Element* panel = pCurMsgBox->GetPanel())
+    {
+        UI::RmlBridge::SyncDocumentVisibilityInFront(panel->GetOwnerDocument(), true);
+    }
 
     //. Event Processing
     while (!m_queueEvents.empty())
@@ -231,7 +249,7 @@ bool mu::ui::window::CMessageBoxMng::Update()
 
 bool mu::ui::window::CMessageBoxMng::Render()
 {
-    std::sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
+    std::stable_sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
     auto vi = m_vecMsgBoxes.begin();
     if (vi == m_vecMsgBoxes.end())
     {
@@ -280,7 +298,7 @@ void mu::ui::window::CMessageBoxMng::PopMessageBox()
 {
     if (m_vecMsgBoxes.empty() == false)
     {
-        std::sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
+        std::stable_sort(m_vecMsgBoxes.begin(), m_vecMsgBoxes.end(), ComparePriority);
         auto vi = m_vecMsgBoxes.begin();
         m_pMsgBoxFactory->DeleteMessageBox((*vi));
         m_vecMsgBoxes.erase(vi);
