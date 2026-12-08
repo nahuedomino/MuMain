@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameLogic/Combat/SkillAim.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
 #include "App/Control/ControlTaps.h"
@@ -5998,6 +5999,14 @@ void ReceiveSkillCount(const BYTE* ReceiveBuffer)
     switch (Data->m_byType)
     {
     case AT_SKILL_NOVA_BEGIN:
+        // MU Volta: a fully charged nova is released like letting go of the button, at the character under the
+        // cursor, so it can hit an aimed player (see SkillAim::ReleasesNovaAtFullCharge).
+        if (GameLogic::Combat::SkillAim::ReleasesNovaAtFullCharge(
+                Data->m_byType, Data->m_byCount, tc == Hero,
+                MouseRButtonPress != 0 && CharacterAttribute->Skill[Hero->CurrentSkill] == AT_SKILL_NOVA))
+        {
+            MouseRButtonPop = true;
+        }
         break;
 
     case AT_SKILL_NOVA:

@@ -105,4 +105,13 @@ struct AutoAttackState
     }
     return state.selectionAttackable || !IsAimedByDirection(state.skill);
 }
+// The server charges a nova in 12 stages (OpenMU NovaSkillStartPlugin) and fires it at the last one. A nova fired
+// without a target hits no player outside a duel (MU Volta area PvP rule), so the client releases it at the
+// character under the cursor when the last stage arrives while the player still holds the button.
+inline constexpr int NovaFullChargeStage = 12;
+
+[[nodiscard]] constexpr bool ReleasesNovaAtFullCharge(int stageSkill, int stage, bool isHero, bool charging)
+{
+    return isHero && charging && stageSkill == AT_SKILL_NOVA_BEGIN && stage >= NovaFullChargeStage;
+}
 } // namespace GameLogic::Combat::SkillAim

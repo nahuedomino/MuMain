@@ -18,7 +18,9 @@ using GameLogic::Combat::AimAtGround;
 using GameLogic::Combat::CheckTarget;
 using GameLogic::Combat::SkillAim::AutoAttackState;
 using GameLogic::Combat::SkillAim::IsAimedByDirection;
+using GameLogic::Combat::SkillAim::NovaFullChargeStage;
 using GameLogic::Combat::SkillAim::PullIntoRange;
+using GameLogic::Combat::SkillAim::ReleasesNovaAtFullCharge;
 using GameLogic::Combat::SkillAim::RepeatsAutoAttack;
 
 namespace
@@ -245,4 +247,14 @@ TEST_CASE("Auto-attack keeps repeating other skills on a character that can't be
 
     state.skill = AT_SKILL_POWER_SLASH;
     CHECK_FALSE(RepeatsAutoAttack(state));
+}
+
+TEST_CASE("a fully charged nova is released at the cursor only for the charging hero")
+{
+    CHECK(NovaFullChargeStage == 12);
+    CHECK(ReleasesNovaAtFullCharge(AT_SKILL_NOVA_BEGIN, 12, true, true));
+    CHECK_FALSE(ReleasesNovaAtFullCharge(AT_SKILL_NOVA_BEGIN, 11, true, true));
+    CHECK_FALSE(ReleasesNovaAtFullCharge(AT_SKILL_NOVA_BEGIN, 12, false, true));
+    CHECK_FALSE(ReleasesNovaAtFullCharge(AT_SKILL_NOVA_BEGIN, 12, true, false));
+    CHECK_FALSE(ReleasesNovaAtFullCharge(AT_SKILL_NOVA, 12, true, true));
 }
