@@ -259,6 +259,10 @@ Version 1.51.11 (2026-12-08) is a fork-only release on upstream `v1.51.0`: Chain
 move (the hero no longer dashes by itself at the cast: when its tile and the server's differed it slid twice and the
 dash looked too fast and too far, `fix(skills)`).
 
+Version 1.51.12 (2026-12-08) is a fork-only release on upstream `v1.51.0`: Chain Drive turns the fighter to its
+target before the swing (with his back to it he swung and lunged backwards, `fix(skills)`); Penetration shows 3 AG,
+its strengthener 5, Multi-Shot 5 (`feat(skills)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
