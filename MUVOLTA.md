@@ -255,6 +255,10 @@ together with its swing (the hero starts the server's dash right away instead of
 arrives; a move during the swing slides at 0.45 instead of 0.2 per step, `fix(skills)`); Dark Side shows 35 mana and
 its strengthener 42 (`feat(skills)`).
 
+Version 1.51.11 (2026-12-08) is a fork-only release on upstream `v1.51.0`: Chain Drive dashes once, on the server's
+move (the hero no longer dashes by itself at the cast: when its tile and the server's differed it slid twice and the
+dash looked too fast and too far, `fix(skills)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
