@@ -22,6 +22,8 @@ struct SkillOverride
 constexpr SkillOverride Overrides[] = {
     {AT_SKILL_CHAOTIC_DISEIER, -1, 35, -1, -1, 220},
     {AT_SKILL_DRAGON_ROAR, 40, -1, -1, -1, -1},
+    {AT_SKILL_DARKSIDE, 35, -1, -1, -1, -1},     // mana 70 -> 35 (2026-12-07, dark-side-mana-35.sql)
+    {AT_SKILL_DARKSIDE_STR, 42, -1, -1, -1, -1}, // mana 84 -> 42
     {AT_SKILL_ALICE_SLEEP, -1, 60, 10000, -1, -1},
     {AT_SKILL_ALICE_SLEEP_STR, -1, 60, 10000, -1, -1},
     {AT_SKILL_FIRE_SLASH, -1, -1, -1, 64, -1},

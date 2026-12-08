@@ -18,6 +18,11 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     roar.Mana = 50;
     roar.AbilityGuage = 30;
     roar.Delay = 0;
+    SKILL_ATTRIBUTE& darkSide = skills[AT_SKILL_DARKSIDE];
+    darkSide.Mana = 70;
+    darkSide.AbilityGuage = 0;
+    SKILL_ATTRIBUTE& darkSideStr = skills[AT_SKILL_DARKSIDE_STR];
+    darkSideStr.Mana = 84;
     SKILL_ATTRIBUTE& sleep = skills[AT_SKILL_ALICE_SLEEP];
     sleep.Mana = 20;
     sleep.AbilityGuage = 3;
@@ -55,6 +60,9 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     CHECK(roar.Mana == 40);
     CHECK(roar.AbilityGuage == 30);
     CHECK(roar.Delay == 0);
+    CHECK(darkSide.Mana == 35);
+    CHECK(darkSide.AbilityGuage == 0);
+    CHECK(darkSideStr.Mana == 42);
     CHECK(sleep.Mana == 20);
     CHECK(sleep.AbilityGuage == 60);
     CHECK(sleep.Delay == 10000);
