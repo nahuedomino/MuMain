@@ -30,7 +30,9 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_FIRE_SLASH_STR, -1, -1, -1, 64, -1},
     {AT_SKILL_ICE_ARROW, -1, 30, -1, -1, -1},
     {AT_SKILL_ICE_ARROW_STR, -1, 36, -1, -1, -1},
-    {AT_SKILL_MULTI_SHOT, -1, -1, -1, -1, 220},
+    {AT_SKILL_PENETRATION, -1, 3, -1, -1, -1},     // AG 9 -> 3 (2026-12-08, elf-penetration-multishot-ag.sql)
+    {AT_SKILL_PENETRATION_STR, -1, 5, -1, -1, -1}, // AG 11 -> 5
+    {AT_SKILL_MULTI_SHOT, -1, 5, -1, -1, 220},     // AG 7 -> 5
     // The skills of the level 220 crystals and scrolls (Skill.bmd says 100 for some), as the server requires.
     {AT_SKILL_STRIKE_OF_DESTRUCTION, -1, -1, -1, -1, 220},
     {AT_SKILL_EXPANSION_OF_WIZARDRY, -1, -1, -1, -1, 220},

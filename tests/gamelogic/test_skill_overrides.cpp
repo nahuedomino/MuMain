@@ -7,7 +7,8 @@
 #include <vector>
 
 // MU Volta's skill changes over Skill.bmd: the costs, cooldowns and damage the server uses.
-TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-Shot match the MU Volta server [skills]")
+TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow, Penetration and Multi-Shot match the MU Volta "
+          "server [skills]")
 {
     std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
     SKILL_ATTRIBUTE& diseier = skills[AT_SKILL_CHAOTIC_DISEIER];
@@ -42,6 +43,12 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     SKILL_ATTRIBUTE& iceArrowStr = skills[AT_SKILL_ICE_ARROW_STR];
     iceArrowStr.Mana = 15;
     iceArrowStr.AbilityGuage = 18;
+    SKILL_ATTRIBUTE& penetration = skills[AT_SKILL_PENETRATION];
+    penetration.Mana = 7;
+    penetration.AbilityGuage = 9;
+    SKILL_ATTRIBUTE& penetrationStr = skills[AT_SKILL_PENETRATION_STR];
+    penetrationStr.Mana = 10;
+    penetrationStr.AbilityGuage = 11;
     SKILL_ATTRIBUTE& multiShot = skills[AT_SKILL_MULTI_SHOT];
     multiShot.Level = 100;
     multiShot.AbilityGuage = 7;
@@ -77,7 +84,11 @@ TEST_CASE("Chaotic Diseier, Dragon Roar, Sleep, Fire Slash, Ice Arrow and Multi-
     CHECK(iceArrowStr.Mana == 15);
     CHECK(iceArrowStr.AbilityGuage == 36);
     CHECK(multiShot.Level == 220);
-    CHECK(multiShot.AbilityGuage == 7);
+    CHECK(multiShot.AbilityGuage == 5);
+    CHECK(penetration.Mana == 7);
+    CHECK(penetration.AbilityGuage == 3);
+    CHECK(penetrationStr.Mana == 10);
+    CHECK(penetrationStr.AbilityGuage == 5);
     CHECK(other.Level == 80);
     CHECK(other.Damage == 120);
     CHECK(other.Mana == 50);
