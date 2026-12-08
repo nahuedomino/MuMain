@@ -352,6 +352,7 @@
 	position: static;
 	width: 26dp;
 	height: 18dp;
+	line-height: 18dp; /* .btn's own 30dp put the digit under the cell's middle */
 	margin: 1dp;
 	font-size: 9dp;
 }

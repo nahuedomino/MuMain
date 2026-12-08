@@ -171,6 +171,29 @@ TEST_CASE("chat fill respects theme insets independently of modal backdrop style
     }
 }
 
+TEST_CASE("the vault pin keypad centres its digits in the keys [ui][styling]")
+{
+    // The keys are 18dp tall but kept .btn's 30dp line-height, which put each digit under the key's middle.
+    UI::Tests::RmlLayoutFixture fixture;
+    fixture.Configure({1024, 768}, 100);
+    for (const std::string theme : {"legacy", "modern"})
+    {
+        CAPTURE(theme);
+        auto* document = fixture.Load(theme, "generic_confirm_dialog");
+        REQUIRE(document);
+        Rml::ElementList keys;
+        document->GetElementsByClassName(keys, "gcd-keypad-btn");
+        REQUIRE(keys.size() == 10);
+        for (auto* key : keys)
+        {
+            const float height = key->GetBox().GetSize(Rml::BoxArea::Content).y;
+            CHECK(height > 0.f);
+            CHECK(key->GetComputedValues().line_height().value == doctest::Approx(height));
+        }
+        document->Close();
+    }
+}
+
 TEST_CASE("the legacy HUD's menu art reaches the cash shop button [ui][styling]")
 {
     // The button row starts 1dp into #buttons; art that ended where #buttons starts left the world
