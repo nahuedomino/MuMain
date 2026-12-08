@@ -45,6 +45,7 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `feat(skills)`: Sleep can target players wherever an attack would (Ctrl, a red player killer, a duel); before, only in duels and the PvP events. The server keeps it at most 5 s in PvP and gives 5 s of immunity after it (OpenMU image mv17 + `sleep-pvp.sql`). Blind keeps the original rule. Version 1.50.0.
 - `feat(helper)`: the MU Helper's "PvP Counterattack" fights back at players; before, it only switched to a monster that attacked the hero and never targeted a player. `GameLogic/Combat/HeroAggressors` notes a player's attack or hostile skill aimed at the hero (not buffs, heals or Teleport Ally) and counts it when the hero takes damage within 1.5 s; such a player stays an attacker for 1 minute (OpenMU's self-defense). With the option on, the helper attacks the nearest one in hunting range (any range with long distance counterattack) before monsters, never a party member, and needs no Ctrl for him. Version 1.50.0.
 - `fix(character)`: the character window adds the Elf Soldier buff as the MU Volta server gives it, 25 + level/18 to damage and to defense with the level counted up to 180 (`GameLogic/Buffs/ElfSoldierBuff.h`, server-sql `elf-soldier-buff-1204.sql`); the original client showed 45 + level/3 damage and 50 + level/5 defense (Mutizens/MuMain#1115).
+- `feat(skills)`: a fully charged Nova is released at the character under the cursor, as if the right button was let go when the server's last (12th) stage arrives (`GameLogic/Combat/SkillAim::ReleasesNovaAtFullCharge`, `ReceiveSkillCount`). The server fires a full Nova without a target, and the MU Volta area PvP rule only lets area hits reach an aimed player, so outside a duel a full Nova never hit players. Needs OpenMU image mv40 (waits 1 s at full charge for the release). Version 1.51.13.
 - `fix(ui)`: the vault pin keypad (legacy and modern themes) centres the digits in its 18dp keys; they kept `.btn`'s 30dp line-height and sat low. Upstream has the same bug.
 - Upstream fixes picked onto `v1.51.0` with `cherry-pick -x` before the launch (2026-12-05 risk review); drop them at the next rebase if the new upstream tag has them: Beast Uppercut crash (`6d435d6c2`, `ede964a48`), whole skill list cleared (`d849966af`), vault list (`649c69bb6`), drop preview (`30e6bc40a`), party members' HP bars (`02230b8f4`), Jerint / Illusion Temple NPC dialog (`cf7bc6868`), unstaged vertices draw nothing (`4d6aa990f`).
 
@@ -263,6 +264,10 @@ dash looked too fast and too far, `fix(skills)`).
 Version 1.51.12 (2026-12-08) is a fork-only release on upstream `v1.51.0`: Chain Drive turns the fighter to its
 target before the swing (with his back to it he swung and lunged backwards, `fix(skills)`); Penetration shows 3 AG,
 its strengthener 5, Multi-Shot 5 (`feat(skills)`).
+
+Version 1.51.13 (2026-12-08) is a fork-only release on upstream `v1.51.0`: a fully charged Nova is released at the
+character under the cursor, so it can hit an aimed player (`feat(skills)`, with OpenMU mv40); the vault pin keypad
+centres its digits (`fix(ui)`).
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
