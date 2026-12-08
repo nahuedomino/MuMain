@@ -869,6 +869,10 @@ void UseSkillRagefighter(CHARACTER* pCha, OBJECT* pObj)
         if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT)
         {
             wTargetKey = CharactersClient[g_MovementSkill.m_iTarget].Key;
+            // MU Volta: the fighter turns to the target before the swing, like Killing Blow and like observers see
+            // it (ReceiveMagic); with its back to the target it swung and lunged backwards.
+            VectorCopy(CharactersClient[g_MovementSkill.m_iTarget].Object.Position, pCha->TargetPosition);
+            pObj->Angle[2] = CreateAngle2D(pObj->Position, pCha->TargetPosition);
         }
         // The server dashes the fighter next to the target; its move (0x15) slides the hero there as a quick lunge
         // (RepositionSlideSpeed). The hero doesn't dash by itself: its own pick could differ from the server's and
