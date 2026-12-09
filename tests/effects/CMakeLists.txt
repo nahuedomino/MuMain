@@ -57,3 +57,13 @@ mu_add_test(
         MuClient
         mu_test_effect_data
 )
+
+mu_add_test(
+    NAME test_swell_of_magic_power_aura
+    SOURCES
+        test_swell_of_magic_power_aura.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+        mu_test_effect_data
+)

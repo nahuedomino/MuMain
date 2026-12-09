@@ -7434,6 +7434,14 @@ void MoveEffect(OBJECT* o, int iIndex)
     }break;
     case MODEL_SWELL_OF_MAGICPOWER_BUFF_EFF:
     {
+        // MU Volta: other clients delete a character that teleports (it leaves their view, then comes back, maybe in
+        // another slot); the aura then stayed at the deleted character's old position for its whole life.
+        if (o->Owner == nullptr || !o->Owner->Live)
+        {
+            o->Live = false;
+            break;
+        }
+
         if (o->SubType == 0)
         {
             VectorCopy(o->Owner->Position, o->Position);
@@ -8820,7 +8828,7 @@ static void UpdateDrawnEffectSprites(OBJECT* o)
     break;
     case MODEL_SWELL_OF_MAGICPOWER_BUFF_EFF:
     {
-        if (o->SubType == 0)
+        if (o->SubType == 0 && o->Owner != nullptr && o->Owner->Live)
         {
             BMD* pModel = &Models[o->Owner->Type];
             vec3_t vPos, vDLight;
