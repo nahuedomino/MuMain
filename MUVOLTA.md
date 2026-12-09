@@ -270,6 +270,9 @@ Version 1.51.13 (2026-12-08) is a fork-only release on upstream `v1.51.0`: a ful
 character under the cursor, so it can hit an aimed player (`feat(skills)`, with OpenMU mv40); the vault pin keypad
 centres its digits (`fix(ui)`).
 
+Version 1.51.14 (2026-12-09) is a fork-only release on upstream `v1.51.0`: Expansion of Wizardry's aura no longer
+stays where another wizard teleported from (`fix(effects)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
