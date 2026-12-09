@@ -74,6 +74,17 @@ enum class SkillResult : std::uint8_t
 // (Nova, Hellfire, Inferno). Matches AttackWizard() in ZzzInterface.cpp.
 [[nodiscard]] bool IsSelfPositionSkill(ActionSkillType skill);
 
+// The Summoner's books (Explosion, Requiem, Pollution) are cast at a tile. GameLogic::Combat::CanExecuteSkill
+// checks that tile's range, and before CastSkill has aimed it is the ground under the cursor: in range while the
+// window has focus (the aim is pulled into range), but a stale tile once the player switched to another window,
+// so the helper never cast them in the background. Automation checks them after aiming instead: ExecuteSkill
+// runs the same check once CastSkill has aimed at the target.
+[[nodiscard]] constexpr bool IsCheckedAfterAiming(ActionSkillType skill)
+{
+    return skill == AT_SKILL_SUMMON_EXPLOSION || skill == AT_SKILL_SUMMON_REQUIEM ||
+           skill == AT_SKILL_SUMMON_POLLUTION;
+}
+
 // Casts the skill, walking into its range first when a target is required.
 // A self-positioned skill is always aimed at the caster's own tile, but a
 // `targetKey` given with one is still checked: the cast is refused when

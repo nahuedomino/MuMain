@@ -22,6 +22,10 @@
 #include <utility>
 #include <vector>
 
+extern int SelectedCharacter;
+extern int TargetX;
+extern int TargetY;
+
 namespace
 {
 constexpr ActionSkillType Primary = static_cast<ActionSkillType>(41);
@@ -417,6 +421,39 @@ TEST_CASE("A monster standing out of hunting range is attacked again once back i
     fixture.Tick();
     REQUIRE_FALSE(submittedCasts.empty());
     CHECK(submittedCasts.back().second == 123);
+}
+
+TEST_CASE("The Summoner's Explosion is cast at the monster whatever the cursor last aimed at [helper_actions]")
+{
+    HelperActionFixture fixture;
+    MUHelper::g_MuHelper.Stop();
+    MUHelper::ConfigData config;
+    config.aiSkill = {AT_SKILL_SUMMON_EXPLOSION, 0, 0};
+    config.iHuntingRange = config.iObtainingRange = 8;
+    MUHelper::g_MuHelper.Load(config);
+    MUHelper::g_MuHelper.Start();
+    MUHelper::g_MuHelper.AddTarget(123, false);
+    fixture.hero.Class = CLASS_SUMMONER;
+    fixture.machine.Character.Skill[0] = AT_SKILL_SUMMON_EXPLOSION;
+    fixture.attributes[AT_SKILL_SUMMON_EXPLOSION].Distance = 6;
+    // In another window the cursor aims at nothing: no selection, and a tile far from the hero and the monster.
+    SelectedCharacter = -1;
+    TargetX = HeroTile - 40;
+    TargetY = HeroRow - 40;
+
+    fixture.Tick();
+
+    REQUIRE_FALSE(submittedCasts.empty());
+    CHECK(submittedCasts.back() == std::pair{AT_SKILL_SUMMON_EXPLOSION, 123});
+}
+
+TEST_CASE("The Summoner's books are checked after aiming, other skills before [helper_actions]")
+{
+    CHECK(GameLogic::Automation::IsCheckedAfterAiming(AT_SKILL_SUMMON_EXPLOSION));
+    CHECK(GameLogic::Automation::IsCheckedAfterAiming(AT_SKILL_SUMMON_REQUIEM));
+    CHECK(GameLogic::Automation::IsCheckedAfterAiming(AT_SKILL_SUMMON_POLLUTION));
+    CHECK_FALSE(GameLogic::Automation::IsCheckedAfterAiming(AT_SKILL_ALICE_DRAINLIFE));
+    CHECK_FALSE(GameLogic::Automation::IsCheckedAfterAiming(Primary));
 }
 
 TEST_CASE("An unreachable monster waits out a cooldown while a reachable one is attacked [helper_actions]")

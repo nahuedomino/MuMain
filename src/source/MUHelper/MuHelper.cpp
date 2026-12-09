@@ -975,11 +975,16 @@ namespace MUHelper
         if (m_iCurrentSkill > AT_SKILL_UNDEFINED)
         {
             const float fSkillDistance = gSkillManager.GetSkillDistance(m_iCurrentSkill, Hero);
-            if (GameLogic::Combat::CanExecuteSkill(Hero, m_iCurrentSkill, fSkillDistance))
+            // MU Volta: the Summoner's books are checked once aimed at the target, not at the cursor's tile.
+            const bool checkedAfterAiming = GameLogic::Automation::IsCheckedAfterAiming(m_iCurrentSkill);
+            if (checkedAfterAiming || GameLogic::Combat::CanExecuteSkill(Hero, m_iCurrentSkill, fSkillDistance))
             {
                 const auto result = CastSkill(m_iCurrentSkill, true, m_iCurrentTarget);
-                m_attackSkills.Complete(result);
-                return result == GameLogic::Automation::SkillResult::Cast ? 1 : 0;
+                if (!checkedAfterAiming || result != GameLogic::Automation::SkillResult::Refused)
+                {
+                    m_attackSkills.Complete(result);
+                    return result == GameLogic::Automation::SkillResult::Cast ? 1 : 0;
+                }
             }
             m_attackSkills.Complete(GameLogic::Automation::SkillResult::Refused);
         }
