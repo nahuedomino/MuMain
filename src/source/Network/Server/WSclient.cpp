@@ -3376,7 +3376,6 @@ void ReceiveDamage(const BYTE* ReceiveBuffer)
         CharacterAttribute->Life = 0;
 
     int ShieldDamage = ((int)(Data->ShieldDamageH) << 8) + Data->ShieldDamageL;
-    g_ErrorReport.Write(L"PVPDBG hero hit (damage packet 0x07): damage %d, shield %d\r\n", Damage, ShieldDamage);
     if (CharacterAttribute->Shield >= ShieldDamage)
         CharacterAttribute->Shield = ShieldDamage;
     else
@@ -3740,11 +3739,6 @@ void ReceiveAttackDamageExtended(const BYTE* ReceiveBuffer)
     App::Control::Events::RecordAttackDamage(AttackPlayer, Key, Damage, ShieldDamage, DamageType);
 
     // MU Volta: a hit on the hero confirms the players who just aimed at it (the MU Helper's PvP counterattack).
-    if (c == Hero)
-    {
-        g_ErrorReport.Write(L"PVPDBG hero hit (extended packet): success %d, damage %d, shield %d\r\n", (int)Success,
-                            (int)Damage, (int)ShieldDamage);
-    }
     if (c == Hero && Success && (Damage > 0 || ShieldDamage > 0))
     {
         GameLogic::Combat::GetHeroAggressors().NoteHeroDamaged(GameLogic::Combat::HeroAggressors::Clock::now());
@@ -3824,7 +3818,6 @@ void ReceiveAction(const BYTE* ReceiveBuffer, int Size)
         }
         else if (c != Hero && c->Object.Kind == KIND_PLAYER && iTargetKey == HeroKey)
         {
-            g_ErrorReport.Write(L"PVPDBG attack action: player %d aims at the hero (action %d)\r\n", Key, (int)Data->Action);
             GameLogic::Combat::GetHeroAggressors().NoteAim(Key, GameLogic::Combat::HeroAggressors::Clock::now());
         }
 
@@ -4463,11 +4456,6 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     Audio::PlaceCharacter(casterPlace, *sc);
 
     // MU Volta: another player's hostile skill on the hero, for the MU Helper's PvP counterattack.
-    if (Index != MAX_CHARACTERS_CLIENT && sc != Hero && sc->Object.Kind == KIND_PLAYER && tc == Hero)
-    {
-        g_ErrorReport.Write(L"PVPDBG skill %d from player %d on the hero (friendly %d)\r\n", (int)MagicNumber, SourceKey,
-                            (int)GameLogic::Combat::IsFriendlySkill(MagicNumber));
-    }
     if (Index != MAX_CHARACTERS_CLIENT && sc != Hero && sc->Object.Kind == KIND_PLAYER && tc == Hero &&
         !GameLogic::Combat::IsFriendlySkill(MagicNumber))
     {
