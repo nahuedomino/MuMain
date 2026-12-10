@@ -447,7 +447,10 @@ bool CInventoryActionController::TryEquipItem(CInventoryCtrl* targetControl, ITE
         return true;
     }
 
-    if (!CInventoryCtrl::CreatePickedItem(nullptr, pItem))
+    // The held item remembers the grid it came from, so that a refusal (e.g. a shield next to a two-handed weapon) puts
+    // it back there. Without a source it stayed held and hidden: the item was gone, and the next click sent a move from
+    // an unknown storage which the server never answered, which blocked the character until a character switch.
+    if (!CInventoryCtrl::CreatePickedItem(targetControl, pItem))
     {
         return false;
     }
