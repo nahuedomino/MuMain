@@ -1101,9 +1101,10 @@ TEST_CASE("the window mode loads and saves through [Window] Mode and retires Win
     config.Load();
     CHECK(config.GetWindowMode() == WindowMode::Windowed);
 
-    // An older client's config.ini keeps its choice, and saving moves it to Mode.
+    // An older client's config.ini keeps its choice, and saving moves it to Mode (MU Volta: the monitor's mode
+    // loads as Borderless).
     for (const auto& [legacy, expected] :
-         {std::pair{"0", WindowMode::Fullscreen}, std::pair{"1", WindowMode::Windowed}})
+         {std::pair{"0", WindowMode::Borderless}, std::pair{"1", WindowMode::Windowed}})
     {
         CAPTURE(legacy);
         file.Write(std::string("[Window]\nWidth=1280\nHeight=720\nWindowed=") + legacy + "\n");
@@ -1124,7 +1125,7 @@ TEST_CASE("the window mode loads and saves through [Window] Mode and retires Win
     CHECK(config.GetWindowMode() == WindowMode::Borderless);
 
     // Every mode survives a save and a restart, and leaves the resolution alone.
-    for (const WindowMode mode : {WindowMode::Windowed, WindowMode::Borderless, WindowMode::Fullscreen})
+    for (const WindowMode mode : {WindowMode::Windowed, WindowMode::Borderless})
     {
         CAPTURE(GameConfigValidation::FormatWindowMode(mode));
         config.SetWindowSize(1600, 900);
@@ -1145,13 +1146,14 @@ TEST_CASE("a new player's config.ini starts windowed through [Window] Mode [conf
     CHECK(ini.find("\nWindowed=") == std::string::npos);
 }
 
-TEST_CASE("the display mode row offers windowed, borderless and fullscreen [ui][options][window]")
+TEST_CASE("the display mode row offers windowed and borderless [ui][options][window]")
 {
     const auto& choices = UI::Options::WindowModeChoices();
-    REQUIRE(choices.size() == 3);
+    REQUIRE(choices.size() == 2);
     CHECK(choices[0] == WindowMode::Windowed);
     CHECK(choices[1] == WindowMode::Borderless);
-    CHECK(choices[2] == WindowMode::Fullscreen);
+    // A config.ini from before shows its Fullscreen as Borderless.
+    CHECK(UI::Options::FindWindowModeIndex(WindowMode::Fullscreen) == 1);
     for (size_t i = 0; i < choices.size(); ++i)
     {
         CHECK(UI::Options::FindWindowModeIndex(choices[i]) == static_cast<int>(i));
@@ -1189,4 +1191,23 @@ TEST_CASE("a document hint starts a new line at each line break [ui][hints][wind
     CHECK(HintLines("First\nSecond\nThird") == std::vector<Rml::String>{"First", "Second", "Third"});
     CHECK(HintLines("Trailing\n") == std::vector<Rml::String>{"Trailing", ""});
     CHECK(HintLines("") == std::vector<Rml::String>{""});
+}
+
+TEST_CASE("MU Volta never switches the monitor's mode: Fullscreen runs as Borderless [config][window]")
+{
+    const UserConfigFile file;
+    GameConfig& config = GameConfig::GetInstance();
+
+    CHECK(GameConfigValidation::WithoutDisplayModeSwitch(WindowMode::Fullscreen) == WindowMode::Borderless);
+    CHECK(GameConfigValidation::WithoutDisplayModeSwitch(WindowMode::Borderless) == WindowMode::Borderless);
+    CHECK(GameConfigValidation::WithoutDisplayModeSwitch(WindowMode::Windowed) == WindowMode::Windowed);
+
+    file.Write("[Window]\nWidth=1280\nHeight=720\nMode=Fullscreen\n");
+    config.Load();
+    CHECK(config.GetWindowMode() == WindowMode::Borderless);
+    config.Save();
+    CHECK(ReadWindowKey(CfgKeys::CfgKeyWindowMode) == GameConfigValidation::FormatWindowMode(WindowMode::Borderless));
+
+    config.SetWindowMode(WindowMode::Fullscreen);
+    CHECK(config.GetWindowMode() == WindowMode::Borderless);
 }

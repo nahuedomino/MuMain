@@ -48,6 +48,7 @@ The `muvolta` branch is an upstream MuMain release tag plus the MU Volta patches
 - `feat(skills)`: a fully charged Nova is released at the character under the cursor, as if the right button was let go when the server's last (12th) stage arrives (`GameLogic/Combat/SkillAim::ReleasesNovaAtFullCharge`, `ReceiveSkillCount`). The server fires a full Nova without a target, and the MU Volta area PvP rule only lets area hits reach an aimed player, so outside a duel a full Nova never hit players. Needs OpenMU image mv40 (waits 1 s at full charge for the release). Version 1.51.13.
 - `fix(helper)`: the MU Helper casts the Summoner's books (Explosion, Requiem, Pollution) while the client is in the background. Its check before the cast aimed them at the ground under the cursor (`CanExecuteSkill`): in range while the window had focus, a stale tile after switching to another window, so the book was never cast. They are now checked after aiming at the monster (`GameLogic/Automation::IsCheckedAfterAiming`, `CMuHelper::Attack`). Reported 2026-12-09. Version 1.51.15.
 - `fix(effects)`: Expansion of Wizardry's aura ends when its owner character is deleted. Other clients delete a teleporting character (the server takes it out of view for 1.5 s) and the pink aura stayed at the old position for its whole life; the caster's own view was fine. Upstream has the same bug.
+- `fix(window)`: no exclusive fullscreen. The Options "Fullscreen" mode switched the monitor to the chosen resolution, so every alt+tab blacked the screen for about 3 s both ways (SDL minimizes an exclusive window on focus loss and puts the desktop's mode back), and with several clients open a tester's screen once stayed black until a reboot (reported 2026-12-10, with video). The mode row offers Windowed and Borderless only; a config.ini with `Mode=Fullscreen` (or the old `Windowed=0`) loads as Borderless (`GameConfigValidation::WithoutDisplayModeSwitch`), and `SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS` is off so a borderless client stays on screen behind the window alt+tab brings up. The log notes when the window goes out of sight and how long it stayed ("Window in sight again after N s"), to match reports of a slow return. Version 1.51.16.
 - `fix(ui)`: the vault pin keypad (legacy and modern themes) centres the digits in its 18dp keys; they kept `.btn`'s 30dp line-height and sat low. Upstream has the same bug.
 - Upstream fixes picked onto `v1.51.0` with `cherry-pick -x` before the launch (2026-12-05 risk review); drop them at the next rebase if the new upstream tag has them: Beast Uppercut crash (`6d435d6c2`, `ede964a48`), whole skill list cleared (`d849966af`), vault list (`649c69bb6`), drop preview (`30e6bc40a`), party members' HP bars (`02230b8f4`), Jerint / Illusion Temple NPC dialog (`cf7bc6868`), unstaged vertices draw nothing (`4d6aa990f`).
 
@@ -276,6 +277,9 @@ stays where another wizard teleported from (`fix(effects)`).
 
 Version 1.51.15 (2026-12-09) is a fork-only release on upstream `v1.51.0`: the MU Helper casts the Summoner's
 Explosion, Requiem and Pollution with the client in the background (`fix(helper)`).
+
+Version 1.51.16 (2026-12-10) is a fork-only release on upstream `v1.51.0`: no exclusive fullscreen, so alt+tab no
+longer blacks the screen (`fix(window)`).
 
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing

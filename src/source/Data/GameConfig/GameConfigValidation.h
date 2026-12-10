@@ -56,6 +56,13 @@ const wchar_t* FormatWindowMode(WindowMode mode);
 // The [Window] Mode of a config.ini: `modeText` when it is valid; otherwise the Windowed key older
 // clients wrote, when the file has it (`legacyWindowed`: 1 is a window, 0 fullscreen); otherwise the default.
 WindowMode ResolveWindowMode(std::wstring_view modeText, std::optional<bool> legacyWindowed);
+// MU Volta: Fullscreen runs as Borderless. Switching the monitor's mode blacked the screen for about 3 s on every
+// alt+tab, both ways (SDL minimizes an exclusive window on focus loss and puts the desktop's mode back), and a
+// switch with several clients open once left a tester's screen black until a reboot. Borderless never changes it.
+constexpr WindowMode WithoutDisplayModeSwitch(WindowMode mode)
+{
+    return mode == WindowMode::Fullscreen ? WindowMode::Borderless : mode;
+}
 
 // Trims whitespace, lowercases, and expands the "d3d12" alias to "direct3d12". Does NOT reject
 // unrecognized values -- an unknown string is passed through as-is and left for

@@ -314,7 +314,7 @@ void GameConfig::SetWindowSize(int width, int height)
 
 void GameConfig::SetWindowMode(WindowMode mode)
 {
-    m_windowMode = mode;
+    m_windowMode = GameConfigValidation::WithoutDisplayModeSwitch(mode);
 }
 
 WindowMode GameConfig::ReadWindowMode()
@@ -327,7 +327,8 @@ WindowMode GameConfig::ReadWindowMode()
     {
         legacyWindowed = ReadBool(CfgSectionWindow, CfgKeyWindowed, true);
     }
-    return GameConfigValidation::ResolveWindowMode(ReadString(CfgSectionWindow, CfgKeyWindowMode, L""), legacyWindowed);
+    return GameConfigValidation::WithoutDisplayModeSwitch(
+        GameConfigValidation::ResolveWindowMode(ReadString(CfgSectionWindow, CfgKeyWindowMode, L""), legacyWindowed));
 }
 
 void GameConfig::SetSoundVolume(int level)

@@ -1301,6 +1301,24 @@ static void PaceFramesOutOfSight()
 {
     const bool outOfSight =
         g_sdlWindow != nullptr && (SDL_GetWindowFlags(g_sdlWindow) & (SDL_WINDOW_OCCLUDED | SDL_WINDOW_MINIMIZED)) != 0;
+    // When and for how long the window was out of sight, so a report of a slow return can be matched in the log.
+    static bool wasOutOfSight = false;
+    static Uint64 outOfSightSinceMs = 0;
+    if (outOfSight != wasOutOfSight)
+    {
+        wasOutOfSight = outOfSight;
+        const Uint64 nowMs = SDL_GetTicks();
+        if (outOfSight)
+        {
+            outOfSightSinceMs = nowMs;
+            mu::log::Get("render")->info("Window out of sight");
+        }
+        else
+        {
+            mu::log::Get("render")->info("Window in sight again after {:.1f} s",
+                                         static_cast<double>(nowMs - outOfSightSinceMs) / 1000.0);
+        }
+    }
     if (outOfSight && !g_HasOutOfSightFpsOverride && !g_HasInactiveFpsOverride)
     {
         g_TargetFpsBeforeOutOfSight = GetTargetFps();
@@ -1495,6 +1513,7 @@ void MuApplyWindowResolution(unsigned int width, unsigned int height, WindowMode
         return;
     const int w = static_cast<int>(width);
     const int h = static_cast<int>(height);
+    mode = GameConfigValidation::WithoutDisplayModeSwitch(mode);
 
     // Whether this call actually moves the window anywhere. COptionWindow::ApplyPendingUIScale()
     // calls here with the size the window already has, purely to drive the resize that makes a new
@@ -2244,7 +2263,7 @@ bool StartClient(char* szCmdLine)
     // Apply window settings from INI
     WindowWidth = GameConfig::GetInstance().GetWindowWidth();
     WindowHeight = GameConfig::GetInstance().GetWindowHeight();
-    const WindowMode windowMode = GameConfig::GetInstance().GetWindowMode();
+    const WindowMode windowMode = GameConfigValidation::WithoutDisplayModeSwitch(GameConfig::GetInstance().GetWindowMode());
     SetWindowModeGlobals(windowMode);
 
     // Apply audio settings from INI — volume 0 = off, >0 = on
@@ -2293,6 +2312,9 @@ bool StartClient(char* szCmdLine)
     // editor stays inside the game window on Wayland.
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
 #endif
+
+    // A borderless window stays on screen behind the window alt+tab brings up, instead of minimizing.
+    SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
 
     // SDL owns the window; SDL_gpu owns the rendering device.
     bool videoReady = SDL_InitSubSystem(SDL_INIT_VIDEO);

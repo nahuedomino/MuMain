@@ -128,15 +128,15 @@ const std::vector<int>& UI::Options::UIScalePercentChoices()
 
 const std::vector<WindowMode>& UI::Options::WindowModeChoices()
 {
-    static const std::vector<WindowMode> choices = {WindowMode::Windowed, WindowMode::Borderless,
-                                                    WindowMode::Fullscreen};
+    // MU Volta: no Fullscreen, which switched the monitor's mode (GameConfigValidation::WithoutDisplayModeSwitch).
+    static const std::vector<WindowMode> choices = {WindowMode::Windowed, WindowMode::Borderless};
     return choices;
 }
 
 int UI::Options::FindWindowModeIndex(WindowMode mode)
 {
     const auto& choices = WindowModeChoices();
-    const auto match = std::find(choices.begin(), choices.end(), mode);
+    const auto match = std::find(choices.begin(), choices.end(), GameConfigValidation::WithoutDisplayModeSwitch(mode));
     return match == choices.end() ? 0 : static_cast<int>(std::distance(choices.begin(), match));
 }
 
@@ -1853,8 +1853,7 @@ void mu::ui::window::COptionWindow::ApplyWindowMode()
 void mu::ui::window::COptionWindow::SyncWindowModeRow(OptionRmlModel& model)
 {
     // In UI::Options::WindowModeChoices() order.
-    static const wchar_t* const* const modeNames[] = {&I18N::Game::Windowed, &I18N::Game::BorderlessFullscreen,
-                                                      &I18N::Game::Fullscreen};
+    static const wchar_t* const* const modeNames[] = {&I18N::Game::Windowed, &I18N::Game::BorderlessFullscreen};
     std::vector<Rml::String> labels;
     for (const wchar_t* const* name : modeNames)
         labels.push_back(StringUtils::WideToNarrow(*name));
