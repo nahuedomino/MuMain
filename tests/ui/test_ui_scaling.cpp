@@ -1211,3 +1211,15 @@ TEST_CASE("MU Volta never switches the monitor's mode: Fullscreen runs as Border
     config.SetWindowMode(WindowMode::Fullscreen);
     CHECK(config.GetWindowMode() == WindowMode::Borderless);
 }
+
+TEST_CASE("MU Volta: the arrows and pet frames move below the PvP Mode badge [ui][hud][pvp]")
+{
+    const std::filesystem::path rmlDir = std::filesystem::path(MU_BIN_DIR) / "Data/Interface/RmlUi";
+    CHECK(ReadText(rmlDir / "item_endurance.rml").find("data-class-pvp-mode=\"pvp_mode\"") != std::string::npos);
+    // The badge (RenderPvpModeBadge) covers reference y 30 to 45 under the map name; the column starts below it.
+    for (const char* theme : {"themes/legacy/item_endurance.rcss", "themes/modern/item_endurance.rcss"})
+    {
+        CAPTURE(theme);
+        CHECK(ReadText(rmlDir / theme).find("#pets.pvp-mode #pet_column { top: 47px; }") != std::string::npos);
+    }
+}

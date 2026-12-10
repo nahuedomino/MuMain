@@ -50,6 +50,10 @@ struct ItemEnduranceRmlModel
     // Whether the hero is in a party, so a theme can keep the column clear of the party list.
     bool inParty = false;
 
+    // MU Volta: whether the PvP Mode badge is shown (RenderPvpModeBadge, under the map name), so the theme moves
+    // the column below it instead of drawing the arrows and the pet frames under the badge.
+    bool pvpMode = false;
+
     std::vector<PetFrameEntry> pets;
     std::vector<DurabilityIconEntry> icons;
 

@@ -24,6 +24,8 @@
 #include <string>
 #include <utility>
 
+#include "GameLogic/Combat/PvpMode.h"
+
 #ifdef PJH_FIX_SPRIT
 #include "GameLogic/Pets/GIPetManager.h"
 #endif //PJH_FIX_SPRIT
@@ -344,6 +346,7 @@ void mu::ui::window::CItemEnduranceInfo::BindRmlModel(Rml::DataModelConstructor&
     c.Bind("bold_line_height_px", &model.boldLineHeightPx);
     c.Bind("arrows", &model.arrows);
     c.Bind("in_party", &model.inParty);
+    c.Bind("pvp_mode", &model.pvpMode);
 
     auto pet = c.RegisterStruct<PetFrameEntry>();
     pet.RegisterMember("bar_width", &PetFrameEntry::barWidth);
@@ -404,6 +407,8 @@ void mu::ui::window::CItemEnduranceInfo::SyncLeftColumn()
     }
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::arrows, "arrows", std::move(arrows));
     SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::inParty, "in_party", PartyNumber > 0);
+    SyncItemEnduranceField(m_RmlView.Binder(), &ItemEnduranceRmlModel::pvpMode, "pvp_mode",
+                           GameLogic::Combat::PvpMode::IsOn());
 
     std::vector<PetFrameEntry> pets;
     const auto addFrame = [&](const wchar_t* name, int life, int maxLife)
