@@ -70,6 +70,14 @@ namespace
         return static_cast<int>(GetMasterSkillValue(firstSkill, secondSkill));
     }
 
+    // What the elf's Greater Damage (increaseAttackPower) or Greater Defense (increaseDefense) on the hero adds, as the
+    // server sent it (its value comes from the caster's energy, which the client doesn't know); 0 without one. OpenMU
+    // adds Greater Damage to every hit after the defense, and Greater Defense to the defense.
+    int HeroGreaterBonus(Data::Buffs::BuffAttributeName attribute)
+    {
+        return GameLogic::Buffs::CutToWhole(GameLogic::Buffs::GetHeroSentTotal(attribute).value_or(0.0));
+    }
+
     float ClampDefenseSuccessRateMultiplier(float multiplier)
     {
         if (multiplier < 1.0f)
@@ -963,6 +971,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         }
     }
 
+    const int greaterDamage = HeroGreaterBonus("greaterDamageBonus");
+    iAttackDamageMin += greaterDamage;
+    iAttackDamageMax += greaterDamage;
+
     if (iAttackRating > 0)
     {
         if (iAttackDamageMin + iMinIndex >= iAttackDamageMax + iMaxIndex)
@@ -997,6 +1009,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         attackDamageSource = "buffed";
     }
     if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_Petal))
+    {
+        attackDamageSource = "buffed";
+    }
+    if (greaterDamage > 0)
     {
         attackDamageSource = "buffed";
     }
@@ -1156,6 +1172,8 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     if (Hero->Helper.Type == MODEL_PET_UNICORN)
         iChangeRingAddDefense += 50;
 
+    const int greaterDefense = HeroGreaterBonus("greaterDefenseBonus");
+
     wchar_t strBlocking[256];
 
     const float defenseSuccessRateMultiplier = ClampDefenseSuccessRateMultiplier(add_defense_success_rate_pvm);
@@ -1186,18 +1204,18 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         {
             if (nAdd_FulBlocking)
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense,
+                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense,
                     defenseSuccessRate, (defenseSuccessRate) / 10 + nAdd_FulBlocking);
             }
             else
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense,
+                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense,
                     defenseSuccessRate, (defenseSuccessRate) / 10);
             }
         }
         else
         {
-            mu_swprintf(strBlocking, I18N::Game::DefenseDD, t_adjdef + maxdefense + iChangeRingAddDefense, (t_adjdef + iChangeRingAddDefense) / 10);
+            mu_swprintf(strBlocking, I18N::Game::DefenseDD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense, (t_adjdef + iChangeRingAddDefense) / 10);
         }
     }
     else
@@ -1206,16 +1224,16 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
         {
             if (nAdd_FulBlocking)
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense, defenseSuccessRate, nAdd_FulBlocking);
+                mu_swprintf(strBlocking, I18N::Game::DefenseRateDDD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense, defenseSuccessRate, nAdd_FulBlocking);
             }
             else
             {
-                mu_swprintf(strBlocking, I18N::Game::DefenseRateDD, t_adjdef + maxdefense + iChangeRingAddDefense, defenseSuccessRate);
+                mu_swprintf(strBlocking, I18N::Game::DefenseRateDD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense, defenseSuccessRate);
             }
         }
         else
         {
-            mu_swprintf(strBlocking, I18N::Game::DefenseD, t_adjdef + maxdefense + iChangeRingAddDefense);
+            mu_swprintf(strBlocking, I18N::Game::DefenseD, t_adjdef + maxdefense + iChangeRingAddDefense + greaterDefense);
         }
     }
 
@@ -1233,6 +1251,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
     if (g_isCharacterBuff((&Hero->Object), eBuff_Def_up_Ourforces))
     {
         defenseSource = "boosted";
+    }
+    if (greaterDefense > 0)
+    {
+        defenseSource = "buffed";
     }
     model.agiLines.push_back({ StringUtils::WideToNarrow(strBlocking), defenseSource });
 
@@ -1501,6 +1523,9 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             iMagicDamageMax += nTemp / 4 * fTemp;
         }
 
+        iMagicDamageMin += greaterDamage;
+        iMagicDamageMax += greaterDamage;
+
         if (GameLogic::Items::IsStaffOrBookType(pWeaponRight->Type) ||
             GameLogic::Items::IsMagicSwordType(pWeaponRight->Type))
         {
@@ -1527,6 +1552,10 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
             magicDamageSource = "buffed";
         }
         if (g_isCharacterBuff((&Hero->Object), eBuff_CherryBlossom_Petal))
+        {
+            magicDamageSource = "buffed";
+        }
+        if (greaterDamage > 0)
         {
             magicDamageSource = "buffed";
         }
@@ -1613,17 +1642,18 @@ void mu::ui::window::CCharacterInfoWindow::BuildAttributeLines()
                 pWeaponLeft->AncientDiscriminator);
 
             fCursePercent -= fCursePercent * fPercent;
+            // The book's share is of the spell's damage; Greater Damage comes on top of the hit.
             mu_swprintf(strEnergy, I18N::Game::CurseSpellDDD,
-                iCurseDamageMin, iCurseDamageMax,
+                iCurseDamageMin + greaterDamage, iCurseDamageMax + greaterDamage,
                 (int)((iCurseDamageMax)*fCursePercent));
         }
         else
         {
             mu_swprintf(strEnergy, I18N::Game::CurseSpellDD1694,
-                iCurseDamageMin, iCurseDamageMax);
+                iCurseDamageMin + greaterDamage, iCurseDamageMax + greaterDamage);
         }
 
-        model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), "base" });
+        model.eneLines.push_back({ StringUtils::WideToNarrow(strEnergy), greaterDamage > 0 ? "buffed" : "base" });
     }
 
     if (iBaseClass == CLASS_KNIGHT)
