@@ -265,6 +265,9 @@ namespace mu::ui::window
         bool FindEmptySlot(IN int cx, IN int cy, OUT int& iColumnX, OUT int& iColumnY);
         int GetEmptySlotCount();
 
+        // MU Volta: forgets the hovered cell and the hover state, for a grid that is shown again. A grid keeps them while
+        // hidden, so the release of the click that opened its window picked up the item last hovered there.
+        void ForgetPointer();
         bool UpdateMouseEvent();
         bool Update();
 

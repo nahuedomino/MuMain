@@ -122,6 +122,19 @@ void CInventoryExtension::Release()
     m_RmlView.Release();
 }
 
+void CInventoryExtension::Show(bool bShow)
+{
+    if (bShow && !IsVisible())
+    {
+        for (CInventoryCtrl* extension : m_extensions)
+        {
+            if (extension != nullptr)
+                extension->ForgetPointer();
+        }
+    }
+    CObject::Show(bShow);
+}
+
 bool CInventoryExtension::UpdateMouseEvent()
 {
     for (int i = 0; i < CharacterAttribute->InventoryExtensions; i++)

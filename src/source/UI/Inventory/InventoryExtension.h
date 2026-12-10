@@ -64,6 +64,8 @@ namespace mu::ui::window
         bool Create(CManager* pNewUIMng);
         void Release();
 
+        // MU Volta: opening forgets each page's hovered cell (CInventoryCtrl::ForgetPointer).
+        void Show(bool bShow) override;
         bool UpdateMouseEvent() override;
         bool UpdateKeyEvent() override;
         bool Update() override;

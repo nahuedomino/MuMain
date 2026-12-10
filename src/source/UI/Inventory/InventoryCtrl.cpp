@@ -960,6 +960,13 @@ int mu::ui::window::CInventoryCtrl::GetEmptySlotCount()
     return iResult;
 }
 
+void mu::ui::window::CInventoryCtrl::ForgetPointer()
+{
+    m_EventState = EVENT_NONE;
+    m_iPointedSquareIndex = -1;
+    DeleteItemToolTip();
+}
+
 bool mu::ui::window::CInventoryCtrl::UpdateMouseEvent()
 {
     if (m_EventState == EVENT_NONE && mu::ui::window::IsNone(VK_LBUTTON) && m_iPointedSquareIndex != -1)
