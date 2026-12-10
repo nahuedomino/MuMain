@@ -284,7 +284,7 @@ Explosion, Requiem and Pollution with the client in the background (`fix(helper)
 Version 1.51.16 (2026-12-10) is a fork-only release on upstream `v1.51.0`: no exclusive fullscreen, so alt+tab no
 longer blacks the screen (`fix(window)`).
 
-Version 1.51.17 (not tagged yet) is a fork-only release on upstream `v1.51.0`: a refused right-click equip (a shield
+Version 1.51.17 (2026-12-11) is a fork-only release on upstream `v1.51.0`: a refused right-click equip (a shield
 next to a two-handed weapon) no longer loses the item and blocks the character (`fix(inventory)`); the character
 window adds the Elf's Greater Damage and Greater Defense (`feat(character)`); the arrow count and pet health
 frames move below the PvP Mode badge (`fix(hud)`).
