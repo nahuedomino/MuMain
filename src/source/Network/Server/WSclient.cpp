@@ -3739,7 +3739,9 @@ void ReceiveAttackDamageExtended(const BYTE* ReceiveBuffer)
     App::Control::Events::RecordAttackDamage(AttackPlayer, Key, Damage, ShieldDamage, DamageType);
 
     // MU Volta: a hit on the hero confirms the players who just aimed at it (the MU Helper's PvP counterattack).
-    if (c == Hero && Success && (Damage > 0 || ShieldDamage > 0))
+    // OpenMU never sets the packet's top ("success") bit, so it can't be required: a hit with damage or shield damage
+    // confirms.
+    if (c == Hero && (Damage > 0 || ShieldDamage > 0))
     {
         GameLogic::Combat::GetHeroAggressors().NoteHeroDamaged(GameLogic::Combat::HeroAggressors::Clock::now());
     }
