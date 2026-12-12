@@ -31,6 +31,13 @@ TEST_CASE("A device gets the first shipped shader format it accepts [render][sha
     CHECK(d3d12->format == SDL_GPU_SHADERFORMAT_DXIL);
     CHECK(std::string_view(d3d12->extension) == "dxil");
 
+    // A D3D12 driver without shader model 6 (Intel Haswell, Broadwell) accepts only DXBC.
+    const Render::ShaderFormat* d3d12Sm5 = Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_DXBC);
+    REQUIRE(d3d12Sm5 != nullptr);
+    CHECK(d3d12Sm5->format == SDL_GPU_SHADERFORMAT_DXBC);
+    CHECK(std::string_view(d3d12Sm5->extension) == "dxbc");
+    CHECK(std::string_view(d3d12Sm5->entrypoint) == "main");
+
     const Render::ShaderFormat* metal =
         Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_METALLIB);
     REQUIRE(metal != nullptr);
@@ -40,10 +47,9 @@ TEST_CASE("A device gets the first shipped shader format it accepts [render][sha
 
 TEST_CASE("A device that accepts no shipped format gets none [render][shader_formats]")
 {
-    CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_DXBC) == nullptr);
     CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_METALLIB) == nullptr);
     CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_INVALID) == nullptr);
-    CHECK(Render::ShaderFormatNames() == "spv, dxil, msl");
+    CHECK(Render::ShaderFormatNames() == "spv, dxil, dxbc, msl");
 }
 
 TEST_CASE("Each shipped format appears once [render][shader_formats]")
@@ -67,6 +73,7 @@ TEST_CASE("Device properties ask for every shipped format and keep the target's 
         CHECK(SDL_GetBooleanProperty(props, entry.createProperty, false));
     }
     CHECK(SDL_GetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false));
+    CHECK(SDL_GetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_D3D12_ALLOW_FEWER_RESOURCE_SLOTS_BOOLEAN, false));
     CHECK(SDL_GetBooleanProperty(props, kTargetProperty, false));
     CHECK(std::string_view(SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, "")) ==
           "target-driver");

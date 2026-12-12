@@ -314,6 +314,12 @@ foreach(shader_spec IN LISTS shader_specs)
     list(GET shader_fields 3 sampler_count)
     list(GET shader_fields 4 storage_count)
     list(GET shader_fields 5 uniform_count)
+    # D3D12 without Resource Binding Tier 2 (GpuDevice.cpp) allows 8 storage resources across a pipeline's stages:
+    # at most 4 per stage keeps every vertex and fragment pair within it.
+    if(storage_count GREATER 4)
+        mu_add_shader_validation_error(
+            "${shader_name}: ${storage_count} storage buffers; D3D12 Resource Binding Tier 1 allows at most 4 per stage")
+    endif()
 
     if(blob_mode)
         set(spv_path "${MU_SHADER_BLOB_DIR}/${shader_name}.spv")

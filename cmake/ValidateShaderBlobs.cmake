@@ -36,7 +36,7 @@ set(MU_SHADER_STAGE_NAMES
     ui_model_resolve.frag
     ui_model_coverage.frag
 )
-set(MU_SHADER_BLOB_FORMATS spv msl dxil)
+set(MU_SHADER_BLOB_FORMATS spv msl dxil dxbc)
 set(MU_SHADER_BLOB_NAMES)
 block(SCOPE_FOR VARIABLES)
     foreach(shader_stage IN LISTS MU_SHADER_STAGE_NAMES)
@@ -75,10 +75,11 @@ block(SCOPE_FOR VARIABLES)
             if(NOT blob_header STREQUAL "03022307")
                 list(APPEND shader_blob_errors "${blob_name}: invalid SPIR-V header ${blob_header}")
             endif()
-        elseif(blob_name MATCHES "\\.dxil$")
+        elseif(blob_name MATCHES "\\.(dxil|dxbc)$")
+            # DXIL and DXBC share the "DXBC" container header.
             file(READ "${blob_path}" blob_header LIMIT 4 HEX)
             if(NOT blob_header STREQUAL "44584243")
-                list(APPEND shader_blob_errors "${blob_name}: invalid DXIL header ${blob_header}")
+                list(APPEND shader_blob_errors "${blob_name}: invalid ${CMAKE_MATCH_1} header ${blob_header}")
             endif()
         else()
             file(READ "${blob_path}" blob_contents)
@@ -93,6 +94,7 @@ block(SCOPE_FOR VARIABLES)
         "${MU_SHADER_BLOB_DIR}/*.spv"
         "${MU_SHADER_BLOB_DIR}/*.msl"
         "${MU_SHADER_BLOB_DIR}/*.dxil"
+        "${MU_SHADER_BLOB_DIR}/*.dxbc"
     )
     foreach(blob_path IN LISTS actual_shader_blobs)
         get_filename_component(blob_name "${blob_path}" NAME)
