@@ -515,13 +515,14 @@ jobs:
 
           Write-Host "Validated native x64 runtime directory: $runtimeDirectory"
 
-      # Only tag runs hand their build on; muvolta pushes build to test and to fill the caches.
+      # Tag runs hand their build on to the release; a run started by hand (e.g. on a test branch) keeps it as a
+      # workflow artifact only. muvolta pushes build to test and to fill the caches.
       - name: Archive runtime
-        if: startsWith(github.ref, 'refs/tags/muvolta-v')
+        if: startsWith(github.ref, 'refs/tags/muvolta-v') || github.event_name == 'workflow_dispatch'
         run: tar -czf MuMain-windows-native-x64-release-editor-off-no-data.tar.gz -C out/build/windows-ci-x64-release/src/Release .
 
       - name: Upload runtime artifact
-        if: startsWith(github.ref, 'refs/tags/muvolta-v')
+        if: startsWith(github.ref, 'refs/tags/muvolta-v') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
           name: mu-client-windows-native-x64-release-editor-off-no-data-main
