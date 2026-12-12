@@ -145,6 +145,11 @@ add_test(
         -P "${MU_TESTS}/test_sdl_d3d12_dxbc_blit.cmake"
 )
 add_test(
+    NAME rmlui_sdl_gpu_dxbc_patch
+    COMMAND "${CMAKE_COMMAND}" "-DMU_REPO_ROOT=${MU_REPO_ROOT}" "-DMU_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/rmlui-dxbc"
+        -P "${MU_TESTS}/test_rmlui_sdl_gpu_dxbc.cmake"
+)
+add_test(
     NAME sdl_ttf_archives_contract
     COMMAND "${CMAKE_COMMAND}" "-DMU_ROOT_CMAKE=${MU_REPO_ROOT}/CMakeLists.txt"
         -P "${MU_TESTS}/test_sdl_ttf_archives.cmake"
