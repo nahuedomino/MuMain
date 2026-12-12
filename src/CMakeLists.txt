@@ -121,6 +121,40 @@ if(MU_SDL_SOURCE_DIR)
   add_subdirectory("${MU_SDL_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/sdl-override" EXCLUDE_FROM_ALL)
 else()
   add_subdirectory(ThirdParty/SDL EXCLUDE_FROM_ALL)
+  # SDL 3.4.8's D3D12 blit shaders are DXIL only, so SDL_BlitGPUTexture and mipmap generation crash on a D3D12 device
+  # without shader model 6 (GTX 550 Ti, Intel HD 4200), the devices the DXBC shaders are for. The patch backports
+  # SDL's fix (libsdl-org/SDL 52cea907e, after 3.4): SDL compiles a patched copy of SDL_gpu_d3d12.c and D3D12_Blit.h
+  # from the build folder instead of the submodule's. The copy keeps finding SDL's relative includes through the
+  # original folder. Drop this when the submodule moves to an SDL release with that commit.
+  set(mu_sdl_d3d12_dir "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/SDL/src/gpu/d3d12")
+  set(mu_sdl_d3d12_patch "${CMAKE_SOURCE_DIR}/cmake/patches/sdl-3.4.8-d3d12-dxbc-blit.patch")
+  set(mu_sdl_d3d12_copy "${CMAKE_BINARY_DIR}/sdl-d3d12-dxbc-blit")
+  foreach(mu_sdl_target IN ITEMS SDL3-static SDL3-shared)
+    if(NOT TARGET ${mu_sdl_target})
+      continue()
+    endif()
+    get_target_property(mu_sdl_sources ${mu_sdl_target} SOURCES)
+    list(FILTER mu_sdl_sources INCLUDE REGEX "/src/gpu/d3d12/SDL_gpu_d3d12\\.c$")
+    if(NOT mu_sdl_sources)
+      continue()
+    endif()
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}" "-DSDL_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/SDL"
+              "-DOUTPUT_DIR=${mu_sdl_d3d12_copy}" "-DPATCH_FILE=${mu_sdl_d3d12_patch}"
+              -P "${CMAKE_SOURCE_DIR}/cmake/PatchSdlD3d12Blit.cmake"
+      RESULT_VARIABLE mu_sdl_patch_result)
+    if(NOT mu_sdl_patch_result EQUAL 0)
+      message(FATAL_ERROR "Patching SDL's D3D12 blit shaders failed")
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      "${mu_sdl_d3d12_patch}" "${mu_sdl_d3d12_dir}/SDL_gpu_d3d12.c" "${mu_sdl_d3d12_dir}/D3D12_Blit.h")
+    get_target_property(mu_sdl_all_sources ${mu_sdl_target} SOURCES)
+    list(REMOVE_ITEM mu_sdl_all_sources ${mu_sdl_sources})
+    list(APPEND mu_sdl_all_sources "${mu_sdl_d3d12_copy}/src/gpu/d3d12/SDL_gpu_d3d12.c")
+    set_property(TARGET ${mu_sdl_target} PROPERTY SOURCES ${mu_sdl_all_sources})
+    set_source_files_properties("${mu_sdl_d3d12_copy}/src/gpu/d3d12/SDL_gpu_d3d12.c"
+      TARGET_DIRECTORY ${mu_sdl_target} PROPERTIES INCLUDE_DIRECTORIES "${mu_sdl_d3d12_dir}")
+  endforeach()
 endif()
 unset(CMAKE_POLICY_DEFAULT_CMP0219)
 set(_saved_BUILD_SHARED_LIBS "${BUILD_SHARED_LIBS}")

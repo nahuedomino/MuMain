@@ -140,6 +140,11 @@ add_test(
         -P "${MU_TESTS}/test_sdl_image_archive.cmake"
 )
 add_test(
+    NAME sdl_d3d12_dxbc_blit_patch
+    COMMAND "${CMAKE_COMMAND}" "-DMU_REPO_ROOT=${MU_REPO_ROOT}" "-DMU_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/sdl-d3d12-blit"
+        -P "${MU_TESTS}/test_sdl_d3d12_dxbc_blit.cmake"
+)
+add_test(
     NAME sdl_ttf_archives_contract
     COMMAND "${CMAKE_COMMAND}" "-DMU_ROOT_CMAKE=${MU_REPO_ROOT}/CMakeLists.txt"
         -P "${MU_TESTS}/test_sdl_ttf_archives.cmake"
