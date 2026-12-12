@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# cmake/PatchSdlD3d12Blit.cmake gives SDL's D3D12 backend blit shaders every D3D12 device runs (DXBC, shader model
+# cmake/PatchSourceCopy.cmake with cmake/patches/sdl-3.4.8-d3d12-dxbc-blit.patch gives SDL's D3D12 backend blit shaders every D3D12 device runs (DXBC, shader model
 # 5.1), where SDL 3.4.8 has DXIL only and its blits crash without shader model 6 (src/CMakeLists.txt). Checks that the
 # patch applies to the submodule's SDL, that the copy's six blit shaders are SM 5.1 and the backend creates them as
 # DXBC, that a second run writes nothing, and that the submodule stays unmodified.
@@ -20,12 +20,13 @@ file(REMOVE_RECURSE "${copy}")
 
 function(run_patch)
     execute_process(
-        COMMAND "${CMAKE_COMMAND}" "-DSDL_SOURCE_DIR=${sdl}" "-DOUTPUT_DIR=${copy}"
+        COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${sdl}" "-DOUTPUT_DIR=${copy}"
+                "-DFILES=src/gpu/d3d12/SDL_gpu_d3d12.c|src/gpu/d3d12/D3D12_Blit.h"
                 "-DPATCH_FILE=${MU_REPO_ROOT}/cmake/patches/sdl-3.4.8-d3d12-dxbc-blit.patch"
-                -P "${MU_REPO_ROOT}/cmake/PatchSdlD3d12Blit.cmake"
+                -P "${MU_REPO_ROOT}/cmake/PatchSourceCopy.cmake"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE output)
     if(NOT result EQUAL 0)
-        message(FATAL_ERROR "PatchSdlD3d12Blit.cmake failed:\n${output}")
+        message(FATAL_ERROR "PatchSourceCopy.cmake failed:\n${output}")
     endif()
 endfunction()
 

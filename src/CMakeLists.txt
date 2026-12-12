@@ -139,9 +139,10 @@ else()
       continue()
     endif()
     execute_process(
-      COMMAND "${CMAKE_COMMAND}" "-DSDL_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/SDL"
+      COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/SDL"
+              "-DFILES=src/gpu/d3d12/SDL_gpu_d3d12.c|src/gpu/d3d12/D3D12_Blit.h"
               "-DOUTPUT_DIR=${mu_sdl_d3d12_copy}" "-DPATCH_FILE=${mu_sdl_d3d12_patch}"
-              -P "${CMAKE_SOURCE_DIR}/cmake/PatchSdlD3d12Blit.cmake"
+              -P "${CMAKE_SOURCE_DIR}/cmake/PatchSourceCopy.cmake"
       RESULT_VARIABLE mu_sdl_patch_result)
     if(NOT mu_sdl_patch_result EQUAL 0)
       message(FATAL_ERROR "Patching SDL's D3D12 blit shaders failed")
@@ -351,6 +352,7 @@ list(FILTER MU_CLIENT_SOURCES EXCLUDE REGEX "[/\\]Render[/\\](Core|RHI|Shaders)[
 # GL2/GL3/Vulkan renderer backends and a SystemInterface_SDL class this project doesn't
 # need -- see RmlUiSystemInterface). Not picked up by the GLOB_RECURSE above since it globs
 # "source/*.cpp", not ThirdParty/.
+
 list(APPEND MU_CLIENT_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/RmlUi/Backends/RmlUi_Platform_SDL.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/RmlUi/Backends/RmlUi_Renderer_SDL_GPU.cpp"

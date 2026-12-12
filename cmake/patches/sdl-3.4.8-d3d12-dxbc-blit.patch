@@ -3,7 +3,7 @@ D3D12 device without shader model 6 (NVIDIA Fermi, Intel Haswell and Broadwell) 
 first blit crashes in D3D12_INTERNAL_BindGraphicsResources. Backport of libsdl-org/SDL 52cea907e ("gpu: Use DXBC for
 D3D12 blit shaders on Windows", #16095), which is not in a 3.4.x release: D3D12_Blit.h compiled with fxc (SM 5.1)
 instead of dxc (SM 6.0), the same HLSL. Only the two files SDL compiles; the .bat script changes are left out.
-src/CMakeLists.txt applies it to a copy of the files in the build folder (cmake/PatchSdlD3d12Blit.cmake).
+src/CMakeLists.txt applies it to a copy of the files in the build folder (cmake/PatchSourceCopy.cmake).
 
 diff --git a/src/gpu/d3d12/D3D12_Blit.h b/src/gpu/d3d12/D3D12_Blit.h
 index d8cfbaf6c..cf3867398 100644
