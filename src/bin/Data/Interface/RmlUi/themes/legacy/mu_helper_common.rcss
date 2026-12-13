@@ -119,25 +119,30 @@
 /* Every labelled native button here set MoveTextPos(0, -1). */
 .mh-btn-label { margin-top: -1px; }
 
-/* --- Numeric field -----------------------------------------------------------------------------
-   MacroUI_InputNumber is 28 wide but native drew it into a 20-wide box -- a crop, like the gauge.
-   The field on top is black text on that plate (native's CUITextInputBox colours), with no chrome of
-   its own; the config window's item-name field sits on the wider MacroUI_InputString plate the same
-   way. */
-@spritesheet mh-number-plate-sheet { src: "../../../MacroUI/MacroUI_InputNumber.tga"; mh-number-plate: 0px 0px 20px 15px; }
-.mh-number-plate { position: absolute; width: 20px; height: 15px; decorator: image(mh-number-plate); pointer-events: none; }
+/* --- Numeric and item-name fields ---------------------------------------------------------------
+   Native drew black text on the bright MacroUI_InputNumber / MacroUI_InputString plates. MU Volta
+   draws them as the options window's dark input wells (surface-control, border-control, text-input),
+   so they match the rest of the dark panel; the plates keep native's rectangles (20x15 and 94x15)
+   and the field on top keeps its own, with no chrome of its own. */
+.mh-number-plate, .mh-string-plate {
+	position: absolute;
+	height: 15px;
+	box-sizing: border-box;
+	background-color: token(surface-control);
+	border: 1px token(border-control);
+	pointer-events: none;
+}
+.mh-number-plate { width: 20px; }
+.mh-string-plate { width: 94px; }
 
 .mh-field {
 	position: absolute;
-	color: #000000;
+	color: token(text-input);
 	background-color: transparent;
 	border-width: 0;
 	border-radius: 0;
 	padding: 0;
 }
-
-@spritesheet mh-string-plate-sheet { src: "../../../MacroUI/MacroUI_InputString.tga"; mh-string-plate: 0px 0px 93px 15px; }
-.mh-string-plate { position: absolute; width: 94px; height: 15px; decorator: image(mh-string-plate); pointer-events: none; }
 
 /* --- Plain group box (config window) -----------------------------------------------------------
    RenderBack(): a translucent fill inset 3/2 and 4/5, the four 14x14 corners, then the four 1px edge
@@ -215,9 +220,9 @@
 .mh-orange { color: rgb(255, 180, 0); }
 
 /* --- Extra-item list ---------------------------------------------------------------------------
-   Native's rows: 13 units tall, text 8 in and 3 down, in a pale text colour. The selected
-   row is a solid bar in whatever colour GL was left at -- native set none, so white -- with black
-   text on it. */
+   Native's rows: 13 units tall, text 8 in and 3 down, in a pale text colour. Native's selected row
+   was a solid white bar (whatever colour GL was left at) with black text; MU Volta marks it with a
+   translucent gold bar and gold text, which reads on the dark list. */
 .mh-extra-row {
 	display: block;
 	box-sizing: border-box;
@@ -227,4 +232,4 @@
 	cursor: pointer;
 	pointer-events: auto;
 }
-.mh-extra-row.selected { background-color: rgb(255, 255, 255); color: #000000; }
+.mh-extra-row.selected { background-color: rgba(255, 204, 26, 60); color: token(text-selected); }

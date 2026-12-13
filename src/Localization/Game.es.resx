@@ -260,7 +260,7 @@
     <value>Habilidad de corte de poder (Mana:%d)</value>
   </data>
   <data name="Combo" xml:space="preserve">
-    <value>combinado</value>
+    <value>Combo</value>
   </data>
   <data name="Zen" xml:space="preserve">
     <value>zen</value>
@@ -524,7 +524,7 @@
     <value>Dejar</value>
   </data>
   <data name="Party" xml:space="preserve">
-    <value>Fiesta</value>
+    <value>Party</value>
   </data>
   <data name="Type /party with the mouse cursor on" xml:space="preserve">
     <value>Escribe /party con el cursor del ratón</value>
@@ -8245,88 +8245,88 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Obtención</value>
   </data>
   <data name="Setting" xml:space="preserve">
-    <value>Configuración</value>
+    <value>Config.</value>
   </data>
   <data name="Save Setting" xml:space="preserve">
-    <value>Guardar configuración</value>
+    <value>Guardar</value>
   </data>
   <data name="Initialization" xml:space="preserve">
-    <value>Inicialización</value>
+    <value>Reiniciar</value>
   </data>
   <data name="Add" xml:space="preserve">
-    <value>Agregar</value>
+    <value>Añadir</value>
   </data>
   <data name="Potion" xml:space="preserve">
     <value>Poción</value>
   </data>
   <data name="Long-Distance Counter Attack" xml:space="preserve">
-    <value>Contraataque de larga distancia</value>
+    <value>Contraataque a distancia</value>
   </data>
   <data name="Original Position" xml:space="preserve">
-    <value>Posición original</value>
+    <value>Punto inicial</value>
   </data>
   <data name="Delay" xml:space="preserve">
-    <value>Demora</value>
+    <value>Pausa</value>
   </data>
   <data name="Con" xml:space="preserve">
-    <value>Estafa</value>
+    <value>Con</value>
   </data>
   <data name="Buff Duration" xml:space="preserve">
-    <value>Duración de la mejora</value>
+    <value>Mantener buffs</value>
   </data>
   <data name="Use Dark Spirits" xml:space="preserve">
-    <value>Usa espíritus oscuros</value>
+    <value>Usar cuervo</value>
   </data>
   <data name="Auto Heal" xml:space="preserve">
-    <value>Curación automática</value>
+    <value>Curar</value>
   </data>
   <data name="Drain Life" xml:space="preserve">
-    <value>Drenar la vida</value>
+    <value>Drenar</value>
   </data>
   <data name="Repair Item" xml:space="preserve">
-    <value>Artículo de reparación</value>
+    <value>Reparar ítems</value>
   </data>
   <data name="Pick All Near Items" xml:space="preserve">
-    <value>Seleccionar todos los elementos cercanos</value>
+    <value>Recoger todo</value>
   </data>
   <data name="Pick Selected Items" xml:space="preserve">
-    <value>Elija artículos seleccionados</value>
+    <value>Recoger seleccionados</value>
   </data>
   <data name="Jewel/Gem" xml:space="preserve">
-    <value>Joya/Gema</value>
+    <value>Joyas</value>
   </data>
   <data name="Set Item" xml:space="preserve">
-    <value>Establecer elemento</value>
+    <value>Ítems de set</value>
   </data>
   <data name="Excellent Item" xml:space="preserve">
-    <value>Excelente artículo</value>
+    <value>Excelentes</value>
   </data>
   <data name="Add Extra Item" xml:space="preserve">
-    <value>Agregar artículo adicional</value>
+    <value>Ítems extra</value>
   </data>
   <data name="Range" xml:space="preserve">
     <value>Rango</value>
   </data>
   <data name="Distance" xml:space="preserve">
-    <value>Distancia</value>
+    <value>Dist.</value>
   </data>
   <data name="Min" xml:space="preserve">
     <value>mín.</value>
   </data>
   <data name="Basic Skill" xml:space="preserve">
-    <value>Habilidad básica</value>
+    <value>Básica</value>
   </data>
   <data name="Activation Skill 1" xml:space="preserve">
-    <value>Habilidad de activación 1</value>
+    <value>Hab. 1</value>
   </data>
   <data name="Activation Skill 2" xml:space="preserve">
-    <value>Habilidad de activación 2</value>
+    <value>Hab. 2</value>
   </data>
   <data name="Cease Attack" xml:space="preserve">
-    <value>Cese el ataque</value>
+    <value>No atacar</value>
   </data>
   <data name="Auto Attack" xml:space="preserve">
-    <value>Ataque automático</value>
+    <value>Atacar</value>
   </data>
   <data name="Attack Together" xml:space="preserve">
     <value>Atacar juntos</value>
@@ -8335,43 +8335,43 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Ayudante oficial de MU</value>
   </data>
   <data name="Used Extension function" xml:space="preserve">
-    <value>Función de extensión usada</value>
+    <value>Función de extensión</value>
   </data>
   <data name="No Extension Function Being Used" xml:space="preserve">
-    <value>No se utiliza ninguna función de extensión</value>
+    <value>Sin extensiones en uso</value>
   </data>
   <data name="Preference of Party Heal" xml:space="preserve">
-    <value>Preferencia de curación del partido</value>
+    <value>Priorizar curar al grupo</value>
   </data>
   <data name="Buff Duration for All Party Members" xml:space="preserve">
-    <value>Duración de la mejora para todos los miembros del grupo</value>
+    <value>Buffear a todo el grupo</value>
   </data>
   <data name="Save setup" xml:space="preserve">
     <value>Guardar configuración</value>
   </data>
   <data name="Pre-con" xml:space="preserve">
-    <value>pre-con</value>
+    <value>Pre-con</value>
   </data>
   <data name="Sub-con" xml:space="preserve">
     <value>Sub-con</value>
   </data>
   <data name="Auto Potion" xml:space="preserve">
-    <value>Poción automática</value>
+    <value>Poción auto</value>
   </data>
   <data name="HP Status" xml:space="preserve">
     <value>Estado de HP</value>
   </data>
   <data name="Heal Support" xml:space="preserve">
-    <value>Soporte de curación</value>
+    <value>Curación</value>
   </data>
   <data name="Buff Support" xml:space="preserve">
-    <value>Soporte de mejora</value>
+    <value>Buffs</value>
   </data>
   <data name="HP Status of Party Members" xml:space="preserve">
-    <value>Estado de HP de los miembros del grupo</value>
+    <value>HP del grupo</value>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Espacio temporal de la mejora de lanzamiento</value>
+    <value>Repetir cada</value>
   </data>
   <data name="Activation Skill" xml:space="preserve">
     <value>Habilidad de activación</value>
@@ -8380,22 +8380,22 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Recuperación automática</value>
   </data>
   <data name="Monster Within Hunting range" xml:space="preserve">
-    <value>Monstruo dentro del rango de caza</value>
+    <value>Monstruos en el rango</value>
   </data>
   <data name="Monster Attacking Me" xml:space="preserve">
-    <value>Monstruo atacándome</value>
+    <value>Monstruos atacándome</value>
   </data>
   <data name="More Than 2 Mobs" xml:space="preserve">
-    <value>Más de 2 turbas</value>
+    <value>Más de 2</value>
   </data>
   <data name="More Than 3 Mobs" xml:space="preserve">
-    <value>Más de 3 turbas</value>
+    <value>Más de 3</value>
   </data>
   <data name="More than 4 mobs" xml:space="preserve">
-    <value>Más de 4 mobs</value>
+    <value>Más de 4</value>
   </data>
   <data name="More than 5 mobs" xml:space="preserve">
-    <value>Más de 5 turbas</value>
+    <value>Más de 5</value>
   </data>
   <data name="Official MU Helper Setting" xml:space="preserve">
     <value>Configuración oficial de ayuda de MU</value>
@@ -8485,13 +8485,13 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>El asistente oficial de MU está cerrado debido al exceso de hora(s) %d</value>
   </data>
   <data name="Other Settings" xml:space="preserve">
-    <value>Otras configuraciones</value>
+    <value>Otros</value>
   </data>
   <data name="Auto accept - Friend" xml:space="preserve">
-    <value>Aceptación automática - Amigo</value>
+    <value>Aceptar amigos</value>
   </data>
   <data name="Auto accept - Guild Member" xml:space="preserve">
-    <value>Aceptación automática - Miembro del gremio</value>
+    <value>Aceptar al guild</value>
   </data>
   <data name="PVP Counterattack" xml:space="preserve">
     <value>Contraataque JcJ</value>
@@ -9206,5 +9206,8 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="Max. %ls" xml:space="preserve">
     <value>Máx. %ls</value>
+  </data>
+  <data name="BasicAttackFallback" xml:space="preserve">
+    <value>Ataque básico de respaldo</value>
   </data>
 </root>

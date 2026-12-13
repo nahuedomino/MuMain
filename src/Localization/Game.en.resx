@@ -8677,10 +8677,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Setting</value>
   </data>
   <data name="Save Setting" xml:space="preserve">
-    <value>Save Setting</value>
+    <value>Save</value>
   </data>
   <data name="Initialization" xml:space="preserve">
-    <value>Initialization</value>
+    <value>Reset</value>
   </data>
   <data name="Add" xml:space="preserve">
     <value>Add</value>
@@ -8689,10 +8689,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Potion</value>
   </data>
   <data name="Long-Distance Counter Attack" xml:space="preserve">
-    <value>Long-Distance Counter Attack</value>
+    <value>Long-Range Counter</value>
   </data>
   <data name="Original Position" xml:space="preserve">
-    <value>Original Position</value>
+    <value>Start Spot</value>
   </data>
   <data name="Delay" xml:space="preserve">
     <value>Delay</value>
@@ -8707,10 +8707,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Use Dark Spirits</value>
   </data>
   <data name="Auto Heal" xml:space="preserve">
-    <value>Auto Heal</value>
+    <value>Heal</value>
   </data>
   <data name="Drain Life" xml:space="preserve">
-    <value>Drain Life</value>
+    <value>Drain</value>
   </data>
   <data name="Repair Item" xml:space="preserve">
     <value>Repair Item</value>
@@ -8722,7 +8722,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Pick Selected Items</value>
   </data>
   <data name="Jewel/Gem" xml:space="preserve">
-    <value>Jewel/Gem</value>
+    <value>Jewels</value>
   </data>
   <data name="Set Item" xml:space="preserve">
     <value>Set Item</value>
@@ -8737,25 +8737,25 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Range</value>
   </data>
   <data name="Distance" xml:space="preserve">
-    <value>Distance</value>
+    <value>Dist.</value>
   </data>
   <data name="Min" xml:space="preserve">
     <value>Min</value>
   </data>
   <data name="Basic Skill" xml:space="preserve">
-    <value>Basic Skill</value>
+    <value>Basic</value>
   </data>
   <data name="Activation Skill 1" xml:space="preserve">
-    <value>Activation Skill 1</value>
+    <value>Skill 1</value>
   </data>
   <data name="Activation Skill 2" xml:space="preserve">
-    <value>Activation Skill 2</value>
+    <value>Skill 2</value>
   </data>
   <data name="Cease Attack" xml:space="preserve">
-    <value>Cease Attack</value>
+    <value>No Attack</value>
   </data>
   <data name="Auto Attack" xml:space="preserve">
-    <value>Auto Attack</value>
+    <value>Auto</value>
   </data>
   <data name="Attack Together" xml:space="preserve">
     <value>Attack Together</value>
@@ -8767,13 +8767,13 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Used Extension function</value>
   </data>
   <data name="No Extension Function Being Used" xml:space="preserve">
-    <value>No Extension Function Being Used</value>
+    <value>No extension in use</value>
   </data>
   <data name="Preference of Party Heal" xml:space="preserve">
     <value>Preference of Party Heal</value>
   </data>
   <data name="Buff Duration for All Party Members" xml:space="preserve">
-    <value>Buff Duration for All Party Members</value>
+    <value>Buff All Party Members</value>
   </data>
   <data name="Save setup" xml:space="preserve">
     <value>Save setup</value>
@@ -8800,7 +8800,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>HP Status of Party Members</value>
   </data>
   <data name="Time Space of Casting Buff" xml:space="preserve">
-    <value>Time Space of Casting Buff</value>
+    <value>Recast every</value>
   </data>
   <data name="Activation Skill" xml:space="preserve">
     <value>Activation Skill</value>
@@ -8809,22 +8809,22 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Auto Recovery</value>
   </data>
   <data name="Monster Within Hunting range" xml:space="preserve">
-    <value>Monster Within Hunting range</value>
+    <value>Monsters in Range</value>
   </data>
   <data name="Monster Attacking Me" xml:space="preserve">
     <value>Monster Attacking Me</value>
   </data>
   <data name="More Than 2 Mobs" xml:space="preserve">
-    <value>More Than 2 Mobs</value>
+    <value>Over 2</value>
   </data>
   <data name="More Than 3 Mobs" xml:space="preserve">
-    <value>More Than 3 Mobs</value>
+    <value>Over 3</value>
   </data>
   <data name="More than 4 mobs" xml:space="preserve">
-    <value>More than 4 mobs</value>
+    <value>Over 4</value>
   </data>
   <data name="More than 5 mobs" xml:space="preserve">
-    <value>More than 5 mobs</value>
+    <value>Over 5</value>
   </data>
   <data name="Official MU Helper Setting" xml:space="preserve">
     <value>Official MU Helper Setting</value>
@@ -8914,13 +8914,13 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Official MU Helper is closed due to the excess of %d hour(s)</value>
   </data>
   <data name="Other Settings" xml:space="preserve">
-    <value>Other Settings</value>
+    <value>Others</value>
   </data>
   <data name="Auto accept - Friend" xml:space="preserve">
     <value>Auto accept - Friend</value>
   </data>
   <data name="Auto accept - Guild Member" xml:space="preserve">
-    <value>Auto accept - Guild Member</value>
+    <value>Auto accept - Guild</value>
   </data>
   <data name="PVP Counterattack" xml:space="preserve">
     <value>PVP Counterattack</value>

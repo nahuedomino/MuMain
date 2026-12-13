@@ -14,7 +14,9 @@
 #box_h_buffs    { left: 12px; top: 288px; width: 165px; height: 69px; }
 
 #h_range_label  { left: 18px; top: 78px; }
-#h_range_rule   { left: 18px; top: 83px; }
+/* Native underlined "Range" with a row of '_'; in this font the row ran wider than the label and
+   past the stepper, so MU Volta leaves it out (both tabs). */
+#h_range_rule, #o_range_rule { display: none; }
 #h_range_digit  { left: 29px; top: 92px; }
 #btn_hunt_add   { left: 56px; top: 78px; }
 #btn_hunt_minus { left: 56px; top: 97px; }
@@ -78,7 +80,6 @@
 #box_o_list   { left: 16px; top: 235px; width: 158px; height: 75px; }
 
 #o_range_label  { left: 18px; top: 78px; }
-#o_range_rule   { left: 18px; top: 83px; }
 #o_range_digit  { left: 29px; top: 92px; }
 #btn_pick_add   { left: 56px; top: 78px; }
 #btn_pick_minus { left: 56px; top: 97px; }

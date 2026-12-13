@@ -79,18 +79,20 @@ body {
 .text-row { position: absolute; width: 600px; text-align: center; white-space: nowrap; pointer-events: none; }
 #arrows_row { display: block; height: 11px; white-space: nowrap; pointer-events: none; }
 
-/* The name centred on the frame, 5 below its top. */
+/* The name centred on the frame, 5 below its top. MU Volta: a name wider than the frame ("Guardian
+   Angel", "Ángel custodio") starts at the frame's left edge instead of centring past it, where the
+   screen's edge cut it off: the box is at least the frame's width (57 units; the text layer is
+   counter-scaled, hence the --root-scale) and grows to the right. */
 .pet-name-box { position: absolute; left: 0; top: 5px; width: 57px; height: 0; }
 .pet-name {
 	position: absolute;
-	left: 50%;
+	left: 0;
 	top: 0;
-	width: 2000px;
-	margin-left: -1000px;
+	min-width: calc(57px * var(--root-scale));
 	text-align: center;
 	white-space: nowrap;
 	color: #ffffff;
-	transform-origin: center top;
+	transform-origin: left top;
 }
 #arrows {
 	display: inline-block;
