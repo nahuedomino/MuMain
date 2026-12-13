@@ -1500,9 +1500,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         {
             if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
             {
+                // A bow click attacks at once (see the left-click handler), so a target beyond
+                // the bow's reach - e.g. seen with the camera zoomed out - lands here. The walk
+                // into range must reach the server like a melee approach: walking only on the
+                // client left the server with the old tile, so the arrows came from a position
+                // the server didn't know and the hero snapped back on the next correction.
                 if (PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Range))
                 {
-                    c->Movement = true;
+                    SendMove(c, o);
                 }
             }
             break;
