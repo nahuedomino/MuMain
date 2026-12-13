@@ -168,7 +168,10 @@ ItemTooltipValues ComputeItemTooltipValues(const ITEM& item, TooltipValueScope s
     values.magicDefense = item.MagicDefense;
     values.blockRate = item.SuccessfulBlocking;
     values.attackSpeed = attribute->WeaponSpeed;
-    values.walkSpeed = attribute->WalkSpeed;
+    // MU Volta: no "Moving speed" line. The boots' walk speed (Item.bmd) isn't a stat players have: a character walks,
+    // or runs from +5 boots (or wings, a mount...), so "Moving speed: 8" on Scale Boots +1 read as a bonus that
+    // doesn't exist. The line shows only for a non-zero value; the movement itself keeps reading the item's own field.
+    values.walkSpeed = 0;
     values.magicPower = item.MagicPower;
     values.durability = item.Durability;
     for (size_t resistance = 0; resistance < values.resistances.size(); ++resistance)

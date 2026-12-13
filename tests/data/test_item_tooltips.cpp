@@ -469,6 +469,27 @@ TEST_CASE("The tooltip's values of an item follow the item and the hero [data][i
     CHECK_FALSE(loweredValues.dexterity.reduced);
 }
 
+// MU Volta: boots show no "Moving speed" line (Scale Boots +1 showed "Moving speed: 8"); characters only walk or run.
+TEST_CASE("Boots show no moving speed [data][items][tooltip]")
+{
+    ClientDataScope client(ClientDirectory);
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    TooltipDataScope data;
+    HeroScope hero;
+    MakeBladeMaster(hero.Hero());
+
+    ItemCreationParams params = Engine::Items::TooltipSnapshot::FullItemParameters(11, 6);
+    params.Level = 1;
+    ITEM boots;
+    FillItemFromParameters(boots, params);
+    REQUIRE(boots.Type == ITEM_SCALE_BOOTS);
+    REQUIRE(ItemAttribute[boots.Type].WalkSpeed > 0);
+    const ItemTooltipValues values = Engine::Items::TooltipValues::ComputeItemTooltipValues(boots);
+    CHECK(values.walkSpeed == 0);
+    CHECK(Engine::Items::TooltipValues::GetItemTooltipValue(values, "walkSpeed") == 0);
+}
+
 // Without a hero (an editor preview, before entering the world), the requirements are still shown and nothing is
 // missing, instead of reading through a null hero.
 TEST_CASE("The tooltip's values need no hero [data][items][tooltip]")
