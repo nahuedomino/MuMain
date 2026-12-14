@@ -79,6 +79,38 @@ if(MU_ENABLE_SHADER_COMPILATION)
         endif()
     endif()
 
+    # fxc compiles the DXBC (shader model 5.1) fallback for D3D12 drivers without shader model 6. It ships only with
+    # the Windows SDK, so other hosts copy the checked-in .dxbc blobs instead.
+    if(CMAKE_HOST_WIN32)
+        if(DEFINED FXC_EXE AND (NOT EXISTS "${FXC_EXE}" OR IS_DIRECTORY "${FXC_EXE}"))
+            unset(FXC_EXE CACHE)
+            unset(FXC_EXE)
+        endif()
+        # The SDK of the active developer environment first, then the newest installed one.
+        set(fxc_hints)
+        if(DEFINED ENV{WindowsSdkDir} AND DEFINED ENV{WindowsSDKVersion})
+            file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}" fxc_sdk_dir)
+            string(REGEX REPLACE "[/\\\\]+$" "" fxc_sdk_version "$ENV{WindowsSDKVersion}")
+            list(APPEND fxc_hints "${fxc_sdk_dir}/bin/${fxc_sdk_version}/x64")
+        endif()
+        set(program_files_x86 "ProgramFiles(x86)")
+        file(TO_CMAKE_PATH "$ENV{${program_files_x86}}" program_files_x86_dir)
+        file(GLOB fxc_sdk_candidates "${program_files_x86_dir}/Windows Kits/10/bin/*/x64/fxc.exe")
+        list(SORT fxc_sdk_candidates COMPARE NATURAL ORDER DESCENDING)
+        foreach(fxc_candidate IN LISTS fxc_sdk_candidates)
+            get_filename_component(fxc_candidate_dir "${fxc_candidate}" DIRECTORY)
+            list(APPEND fxc_hints "${fxc_candidate_dir}")
+        endforeach()
+        find_program(FXC_EXE NAMES fxc.exe fxc HINTS ${fxc_hints} DOC "Microsoft FX shader compiler (DXBC)")
+        if(NOT FXC_EXE)
+            message(FATAL_ERROR
+                "MU_ENABLE_SHADER_COMPILATION=ON on a Windows host requires fxc.exe from the Windows SDK "
+                "(or -DFXC_EXE=...).")
+        endif()
+    else()
+        set(FXC_EXE "")
+    endif()
+
     if(NOT GLSLANG_EXE
             OR NOT EXISTS "${GLSLANG_EXE}"
             OR IS_DIRECTORY "${GLSLANG_EXE}"
@@ -96,7 +128,7 @@ if(MU_ENABLE_SHADER_COMPILATION)
     file(CONFIGURE
         OUTPUT "${MU_SHADER_COMPILATION_STAMP}"
         CONTENT
-            "mode=ON\nGLSLANG_EXE=${GLSLANG_EXE}\nSPIRV_CROSS_EXE=${SPIRV_CROSS_EXE}\nDXC_EXE=${DXC_EXE}\n"
+            "mode=ON\nGLSLANG_EXE=${GLSLANG_EXE}\nSPIRV_CROSS_EXE=${SPIRV_CROSS_EXE}\nDXC_EXE=${DXC_EXE}\nFXC_EXE=${FXC_EXE}\n"
         NEWLINE_STYLE UNIX)
 
     # Shared code the shaders #include; a change rebuilds every shader.
@@ -112,8 +144,10 @@ if(MU_ENABLE_SHADER_COMPILATION)
     function(mu_add_shader shader_name stage)
         if(stage STREQUAL "vert")
             set(dxil_profile vs_6_0)
+            set(dxbc_profile vs_5_1)
         elseif(stage STREQUAL "frag")
             set(dxil_profile ps_6_0)
+            set(dxbc_profile ps_5_1)
         else()
             message(FATAL_ERROR "Unsupported shader stage: ${stage}")
         endif()
@@ -122,6 +156,7 @@ if(MU_ENABLE_SHADER_COMPILATION)
         set(spv  "${MU_SHADER_OUTPUT_DIR}/${shader_name}.${stage}.spv")
         set(msl  "${MU_SHADER_OUTPUT_DIR}/${shader_name}.${stage}.msl")
         set(dxil "${MU_SHADER_OUTPUT_DIR}/${shader_name}.${stage}.dxil")
+        set(dxbc "${MU_SHADER_OUTPUT_DIR}/${shader_name}.${stage}.dxbc")
         # SDL binds uniform buffer, texture and sampler slot N to MSL index N: keep the declared
         # bindings (spirv-cross otherwise numbers them in order of use). Not with storage buffers,
         # which share the MSL buffer indices and follow the uniform buffers.
@@ -160,7 +195,21 @@ if(MU_ENABLE_SHADER_COMPILATION)
             COMMENT "HLSL to DXIL: ${shader_name}.${stage}.hlsl"
             VERBATIM
         )
-        set(MU_SHADER_BLOBS "${MU_SHADER_BLOBS}" "${spv}" "${msl}" "${dxil}" PARENT_SCOPE)
+        if(FXC_EXE)
+            # Shader model 5.1 for the register spaces SDL binds by. No -WX: fxc warns (X4000) about variables
+            # assigned only on some paths for every function with an early return.
+            add_custom_command(
+                OUTPUT "${dxbc}"
+                COMMAND "${FXC_EXE}" /nologo /T "${dxbc_profile}" /E main /O3
+                    /D MU_D3D12_RAW_STORAGE_BUFFER=1 /Fo "${dxbc}" "${src}"
+                DEPENDS "${src}" ${MU_SHADER_INCLUDES} "${MU_SHADER_COMPILATION_STAMP}" "${FXC_EXE}"
+                COMMENT "HLSL to DXBC: ${shader_name}.${stage}.hlsl"
+                VERBATIM
+            )
+        else()
+            configure_file("${MU_SHADER_COMPILED_DIR}/${shader_name}.${stage}.dxbc" "${dxbc}" COPYONLY)
+        endif()
+        set(MU_SHADER_BLOBS "${MU_SHADER_BLOBS}" "${spv}" "${msl}" "${dxil}" "${dxbc}" PARENT_SCOPE)
     endfunction()
 
     file(GLOB MU_SHADER_INCLUDES CONFIGURE_DEPENDS "${MU_SHADER_SOURCE_DIR}/*.hlsli")

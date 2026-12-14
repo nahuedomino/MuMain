@@ -10,6 +10,7 @@
 *.sln text
 *.spv binary
 *.dxil binary
+*.dxbc binary
 src/shaders/compiled/*.msl text eol=lf whitespace=-blank-at-eof
 # Item data is written by the item editor with LF; keep checkouts identical
 # so saving unchanged data does not change the files.

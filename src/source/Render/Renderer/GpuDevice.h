@@ -7,8 +7,9 @@
 namespace Render
 {
 
-// Fills the properties SDL_CreateGPUDeviceWithProperties gets: every shipped shader format, the debug mode, the
-// target's own properties, and then config.ini's [Render] Backend as the driver name unless it is empty or "default".
+// Fills the properties SDL_CreateGPUDeviceWithProperties gets: every shipped shader format, the debug mode, D3D12
+// without Resource Binding Tier 2, the target's own properties, and then config.ini's [Render] Backend as the driver
+// name unless it is empty or "default".
 void FillGpuDeviceProperties(SDL_PropertiesID props, std::string_view configBackend, bool debugMode);
 
 // The target's own device properties, from the adapter its CMake picks (MU_TARGET_ADAPTERS).

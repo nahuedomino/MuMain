@@ -698,7 +698,7 @@ jobs:
 
           # The shader list lives in cmake/ValidateShaderBlobs.cmake, which the
           # build already runs on its own shader output. Running it on the
-          # runtime copy checks that every listed .spv, .msl and .dxil blob is
+          # runtime copy checks that every listed .spv, .msl, .dxil and .dxbc blob is
           # there and valid and that no unlisted one is.
           $shaderDirectory = (Resolve-Path -LiteralPath "$runtimeDirectory/shaders").Path.Replace('\', '/')
           cmake "-DMU_SHADER_BLOB_DIR=$shaderDirectory" -P cmake/ValidateShaderBlobs.cmake
@@ -707,7 +707,7 @@ jobs:
           }
           $otherShaderEntries = @(
             Get-ChildItem -LiteralPath $shaderDirectory -Force -Recurse |
-              Where-Object { $_.PSIsContainer -or $_.Extension -notin @(".spv", ".msl", ".dxil") } |
+              Where-Object { $_.PSIsContainer -or $_.Extension -notin @(".spv", ".msl", ".dxil", ".dxbc") } |
               ForEach-Object { $_.FullName }
           )
           if ($otherShaderEntries.Count -ne 0) {
