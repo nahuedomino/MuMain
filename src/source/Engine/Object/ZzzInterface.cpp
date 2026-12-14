@@ -1505,9 +1505,26 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                 // into range must reach the server like a melee approach: walking only on the
                 // client left the server with the old tile, so the arrows came from a position
                 // the server didn't know and the hero snapped back on the next correction.
+                // Auto-attack and a held button re-enter here every MouseUpdateTimeMax frames, and
+                // SendMove sets that to 0 for the short paths of an approach to the bow's ring, so
+                // the same walk went out every frame. Each one restarts the server's walk before its
+                // first step: the server stood still while the client walked on, and once they were
+                // more than 5 tiles apart the server rejected the walk and pulled the hero back.
+                // Send an approach only when it leads somewhere new.
+                const bool walking = c->Movement && c->Path.PathNum > 0;
+                const BYTE walkEndX = walking ? c->Path.PathX[c->Path.PathNum - 1] : 0;
+                const BYTE walkEndY = walking ? c->Path.PathY[c->Path.PathNum - 1] : 0;
                 if (PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Range))
                 {
-                    SendMove(c, o);
+                    if (walking && c->Path.PathX[c->Path.PathNum - 1] == walkEndX
+                        && c->Path.PathY[c->Path.PathNum - 1] == walkEndY)
+                    {
+                        c->Movement = true;
+                    }
+                    else
+                    {
+                        SendMove(c, o);
+                    }
                 }
             }
             break;
