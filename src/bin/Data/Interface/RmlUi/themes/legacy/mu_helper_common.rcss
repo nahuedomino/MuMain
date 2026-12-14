@@ -42,13 +42,13 @@
 .mh-pane { position: absolute; width: 165px; pointer-events: none; }
 .mh-pane .p { position: absolute; pointer-events: none; }
 
-.mh-pane .p-fill-tab  { left: 3px; top: 2px;  width: 58px;  height: 18px; background-color: rgba(0, 0, 0, 102); }
+.mh-pane .p-fill-tab  { left: 3px; top: 2px;  width: 81px;  height: 18px; background-color: rgba(0, 0, 0, 102); }
 .mh-pane .p-fill-body { left: 3px; top: 20px; width: 158px; height: 38px; background-color: rgba(0, 0, 0, 102); }
 
 .mh-pane .p-tab-tl    { left: 0;     top: 0;    width: 14px;  height: 14px; decorator: image(docked-corner-tl); }
-.mh-pane .p-tab-tr    { left: 51px;  top: 0;    width: 14px;  height: 14px; decorator: image(docked-corner-tr); }
-.mh-pane .p-tab-top   { left: 6px;   top: 0;    width: 53px;  height: 14px; decorator: image(mh-edge-top); }
-.mh-pane .p-tab-right { left: 51px;  top: 6px;  width: 14px;  height: 14px; decorator: image(mh-edge-right); }
+.mh-pane .p-tab-tr    { left: 74px;  top: 0;    width: 14px;  height: 14px; decorator: image(docked-corner-tr); }
+.mh-pane .p-tab-top   { left: 6px;   top: 0;    width: 76px;  height: 14px; decorator: image(mh-edge-top); }
+.mh-pane .p-tab-right { left: 74px;  top: 6px;  width: 14px;  height: 14px; decorator: image(mh-edge-right); }
 
 .mh-pane .p-box-tr     { left: 151px; top: 18px; width: 14px;  height: 14px; decorator: image(docked-corner-tr); }
 .mh-pane .p-box-bl     { left: 0;     top: 49px; width: 14px;  height: 14px; decorator: image(docked-corner-bl); }

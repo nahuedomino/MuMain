@@ -118,15 +118,6 @@
 					</div>
 				</div>
 				</div>
-				<!-- The extension-function note native drew under the second and third tabs. -->
-				<div class="mhc-page" data-class-hidden="active_tab == 0">
-				<div id="box_extension" class="mh-box mhc-group mhc-extension"><div class="b b-fill"></div>
-					<div class="mhc-content">
-						<span id="extension_used" class="mh-text">{{labels.extension_used}}</span>
-						<span id="extension_none" class="mh-text mh-orange">{{labels.extension_none}}</span>
-					</div>
-				</div>
-				</div>
 			</div>
 			<div id="mhc_footer">
 				<div class="mhc-btn mhc-btn-igs"><div id="btn_init" class="mh-btn-igs modern-btn-px" data-event-click="muhelper_button('init')"></div><span id="btn_init_label" class="mh-text mh-center mh-btn-label">{{labels.init}}</span></div>

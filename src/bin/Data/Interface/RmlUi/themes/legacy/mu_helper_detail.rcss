@@ -61,11 +61,11 @@
 
 /* Every label keeps one line in its room (.marquee, as in mu_helper_config.rcss): the checkbox and
    radio labels to the pane's inner edge (or the next radio column), the interval label to its number
-   field, the pane headers to about their tab (66 units: native's English "Heal Support" already ran a
-   little past its 58). */
+   field, the pane headers to their tab (74 units: native's 58-unit tab was narrower than English
+   "Heal Support" and "Auto Potion", so MU Volta's tab is 88 wide). */
 #party_duration .checkbox-label, #party_duration_elf .checkbox-label, #party_heal .checkbox-label,
 #precon_range .checkbox-label, #precon_attacking .checkbox-label { width: calc(137px * var(--root-scale)); }
 #subcon_two .checkbox-label, #subcon_three .checkbox-label { width: calc(60px * var(--root-scale)); }
 #subcon_four .checkbox-label, #subcon_five .checkbox-label { width: calc(59px * var(--root-scale)); }
 #time_space, #time_space_elf { width: calc(89px * var(--root-scale)); }
-.mh-pane .mh-text { width: calc(66px * var(--root-scale)); }
+.mh-pane .mh-text { width: calc(74px * var(--root-scale)); }

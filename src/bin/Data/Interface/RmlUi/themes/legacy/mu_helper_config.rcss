@@ -107,11 +107,6 @@
 #cb_auto_guild  { left: 18px; top: 97px; }
 #cb_auto_defend { left: 18px; top: 125px; }
 
-/* --- Extension note (second and third tabs) ----------------------------------------------------- */
-#box_extension  { left: 12px; top: 340px; width: 165px; height: 46px; }
-#extension_used { left: 20px; top: 347px; }
-#extension_none { left: 20px; top: 365px; }
-
 /* --- Footer ------------------------------------------------------------------------------------ */
 #btn_save, #btn_save_label { left: 120px; top: 388px; }
 #btn_init, #btn_init_label { left: 65px;  top: 388px; }
@@ -131,7 +126,7 @@
 #btn_party_setting_label { width: calc(38px * var(--root-scale)); height: calc(24px * var(--root-scale)); line-height: calc(24px * var(--root-scale)); }
 #item_name { width: calc(88px * var(--root-scale)); height: calc(12px * var(--root-scale)); }
 #btn_add_item_label { width: calc(38px * var(--root-scale)); height: calc(24px * var(--root-scale)); line-height: calc(24px * var(--root-scale)); }
-#extra_list { width: calc(160px * var(--root-scale)); height: calc(70px * var(--root-scale)); }
+#extra_list { width: calc(148px * var(--root-scale)); height: calc(70px * var(--root-scale)); }
 .mh-extra-row { height: calc(13px * var(--root-scale)); padding: calc(3px * var(--root-scale)) 0 0 calc(8px * var(--root-scale)); }
 #btn_delete_item_label { width: calc(38px * var(--root-scale)); height: calc(24px * var(--root-scale)); line-height: calc(24px * var(--root-scale)); }
 #btn_save_label { width: calc(52px * var(--root-scale)); height: calc(26px * var(--root-scale)); line-height: calc(26px * var(--root-scale)); }
@@ -159,4 +154,3 @@
 #cb_pick_jewel .checkbox-label, #cb_pick_zen .checkbox-label { width: calc(47px * var(--root-scale)); }
 #cb_pick_ancient .checkbox-label, #cb_pick_excellent .checkbox-label { width: calc(70px * var(--root-scale)); }
 #cb_pick_extra .checkbox-label { width: calc(94px * var(--root-scale)); }
-#extension_used, #extension_none { width: calc(151px * var(--root-scale)); }

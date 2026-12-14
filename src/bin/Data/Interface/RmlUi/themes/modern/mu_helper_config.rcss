@@ -57,7 +57,6 @@
 #box_o_mode { min-height: 30px; }
 #box_o_items { min-height: 195px; }
 #box_x_defend { min-height: 222px; }
-#box_extension { min-height: 46px; }
 
 /* --- Text: in flow, wrapping inside whatever width its row leaves ------------------------------ */
 #mhc_body .mh-text {
