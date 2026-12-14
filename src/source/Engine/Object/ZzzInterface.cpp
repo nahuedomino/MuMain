@@ -1505,26 +1505,26 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
                 // into range must reach the server like a melee approach: walking only on the
                 // client left the server with the old tile, so the arrows came from a position
                 // the server didn't know and the hero snapped back on the next correction.
-                // Auto-attack and a held button re-enter here every MouseUpdateTimeMax frames, and
-                // SendMove sets that to 0 for the short paths of an approach to the bow's ring, so
-                // the same walk went out every frame. Each one restarts the server's walk before its
-                // first step: the server stood still while the client walked on, and once they were
-                // more than 5 tiles apart the server rejected the walk and pulled the hero back.
-                // Send an approach only when it leads somewhere new.
-                const bool walking = c->Movement && c->Path.PathNum > 0;
-                const BYTE walkEndX = walking ? c->Path.PathX[c->Path.PathNum - 1] : 0;
-                const BYTE walkEndY = walking ? c->Path.PathY[c->Path.PathNum - 1] : 0;
-                if (PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Range))
+                // Auto-attack and a held button re-enter here every MouseUpdateTimeMax frames (0 for
+                // short paths). Each new walk restarts the server's walk before its first step, so
+                // re-sending keeps the server still while the client walks on; past 5 tiles apart
+                // the server rejects the walk and pulls the hero back. A target more than
+                // MAX_PATH_FIND steps away (clicked with the camera zoomed out) gets a truncated
+                // path whose end shifts with every tile walked, so comparing path ends isn't enough:
+                // keep the walk while it heads for the same target and that target stayed put, and
+                // send a new one only when the walk ended, the target changed or it moved away.
+                static int approachKey = -1;
+                static int approachX = 0;
+                static int approachY = 0;
+                const bool sameApproach = c->Movement && c->Path.PathNum > 0
+                    && approachKey == CharactersClient[ActionTarget].Key
+                    && std::abs(approachX - TargetX) <= 2 && std::abs(approachY - TargetY) <= 2;
+                if (!sameApproach && PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path, Range))
                 {
-                    if (walking && c->Path.PathX[c->Path.PathNum - 1] == walkEndX
-                        && c->Path.PathY[c->Path.PathNum - 1] == walkEndY)
-                    {
-                        c->Movement = true;
-                    }
-                    else
-                    {
-                        SendMove(c, o);
-                    }
+                    approachKey = CharactersClient[ActionTarget].Key;
+                    approachX = TargetX;
+                    approachY = TargetY;
+                    SendMove(c, o);
                 }
             }
             break;
