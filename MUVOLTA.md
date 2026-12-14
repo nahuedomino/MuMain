@@ -315,6 +315,10 @@ every frame (`fix(combat)`).
 Version 1.51.22 (2026-12-14) is a fork-only release on upstream `v1.51.0`: the Elf's bow approach keeps its walk
 while the target stays put, so the server no longer pulls her back (`fix(combat)`, 1.51.21's check wasn't enough).
 
+Version 1.51.23 (2026-12-14) is a fork-only release on upstream `v1.51.0`: the shop shows the Zen prices of the
+Blood Castle 1-4 and Devil Square 1-3 tickets Lumen the Barmaid sells (75k-750k and 100k-600k; NPCs pay a third,
+rounded down to 100 like the server), matching mu-volta-client `server-sql/blood-castle-rework-1214.sql` (`fix(gameplay)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
