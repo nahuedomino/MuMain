@@ -378,7 +378,14 @@ int64_t ItemValue(const ITEM* ip, int goldType)
     if (ip->Type == -1) return 0;
 
     if (const auto price = GameLogic::Items::GetEventItemBuyingPrice(ip->Type, ip->Level))
-        return goldType ? *price / 3 : *price;
+    {
+        if (!goldType)
+            return *price;
+
+        // NPCs pay a third, rounded down like the server's ItemPriceCalculator.RoundPrice (to 100 from 1,000 Zen).
+        const int64_t selling = *price / 3;
+        return selling >= 1000 ? selling / 100 * 100 : selling >= 100 ? selling / 10 * 10 : selling;
+    }
 
     ITEM_ATTRIBUTE* p = &ItemAttribute[ip->Type];
 

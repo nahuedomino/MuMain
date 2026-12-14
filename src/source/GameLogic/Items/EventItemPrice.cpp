@@ -7,6 +7,20 @@ namespace GameLogic::Items
 {
 std::optional<std::int64_t> GetEventItemBuyingPrice(int itemType, int level)
 {
+    // The tickets Lumen the Barmaid sells (server SQL "blood-castle-rework-1214"): Blood Castle 1-4 and Devil
+    // Square 1-3 cost a considerable amount of Zen. Other levels keep the early-game event price below.
+    if (itemType == ITEM_INVISIBILITY_CLOAK && level >= 1 && level <= 4)
+    {
+        constexpr std::int64_t BloodCastleTickets[] = {75000, 250000, 500000, 750000};
+        return BloodCastleTickets[level - 1];
+    }
+
+    if (itemType == ITEM_DEVILS_INVITATION && level >= 1 && level <= 3)
+    {
+        constexpr std::int64_t DevilSquareTickets[] = {100000, 350000, 600000};
+        return DevilSquareTickets[level - 1];
+    }
+
     switch (itemType)
     {
     case ITEM_DEVILS_EYE:
