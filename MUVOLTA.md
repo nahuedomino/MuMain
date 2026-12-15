@@ -319,6 +319,10 @@ Version 1.51.23 (2026-12-14) is a fork-only release on upstream `v1.51.0`: the s
 Blood Castle 1-4 and Devil Square 1-3 tickets Lumen the Barmaid sells (75k-750k and 100k-600k; NPCs pay a third,
 rounded down to 100 like the server), matching mu-volta-client `server-sql/blood-castle-rework-1214.sql` (`fix(gameplay)`).
 
+Version 1.51.24 (2026-12-15) is a fork-only release on upstream `v1.51.0`: the Events window (H) is shorter: the
+countdowns, then each event's next two starts in local time, event names without "invasion", and a last line pointing
+to the full schedule at muvolta.com/events (`feat(ui)`).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
