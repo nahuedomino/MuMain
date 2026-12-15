@@ -108,6 +108,25 @@ TEST_CASE("The event window counts down the running event first, then the next o
     CHECK(lines[3].heading);
     CHECK(lines[4].text == "Kanturu: " + FormatLocalTime(now - std::chrono::seconds(600)) + ", " +
                                FormatLocalTime(now + std::chrono::seconds(3600)));
+    // The last line points to the website's full schedule.
+    CHECK(lines.back().text.find("muvolta.com/events") != std::string::npos);
+
+    CurrentSchedule() = {};
+}
+
+TEST_CASE("The event window lists two starts per event and drops the word invasion [events][schedule]")
+{
+    const auto now = std::chrono::floor<std::chrono::minutes>(Clock::now());
+    EventSchedule schedule;
+    schedule.events.push_back({"Gorgon invasion", std::chrono::minutes(5),
+                               {now + std::chrono::hours(1), now + std::chrono::hours(5), now + std::chrono::hours(9)}});
+    CurrentSchedule() = schedule;
+
+    const auto lines = mu::ui::window::CEventScheduleWindow::BuildLines(true, now);
+    REQUIRE(lines.size() >= 4);
+    CHECK(lines[0].text.find("Gorgon: ") == 0);
+    CHECK(lines[3].text == "Gorgon: " + FormatLocalTime(now + std::chrono::hours(1)) + ", " +
+                               FormatLocalTime(now + std::chrono::hours(5)));
 
     CurrentSchedule() = {};
 }

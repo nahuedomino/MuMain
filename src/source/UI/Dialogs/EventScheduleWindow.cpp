@@ -15,6 +15,8 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 
+#include <string_view>
+
 using namespace mu::ui::window;
 
 namespace
@@ -22,8 +24,18 @@ namespace
 // While the window is open, the schedule is asked for again now and then (the countdown runs locally).
 constexpr auto RefreshInterval = std::chrono::seconds(60);
 
-// Today's starts per event in the local time list.
-constexpr std::size_t MaximumListedStarts = 8;
+// Starts per event in the local time list (the running one counts); the website has the full schedule.
+constexpr std::size_t MaximumListedStarts = 2;
+
+// "Gorgon invasion" reads as "Gorgon": the window is about events, and the shorter lines fit the window.
+std::string DisplayName(const std::string& name)
+{
+    constexpr std::string_view suffix = " invasion";
+    if (name.size() > suffix.size() && name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0)
+        return name.substr(0, name.size() - suffix.size());
+
+    return name;
+}
 
 std::string Text(const wchar_t* text)
 {
@@ -194,12 +206,12 @@ std::vector<CEventScheduleWindow::Line> CEventScheduleWindow::BuildLines(bool re
         if (item.run.running)
         {
             const auto left = std::chrono::duration_cast<std::chrono::seconds>(item.run.start + item.event->duration - now);
-            lines.push_back({Format(I18N::Game::SRunningEndsInS, item.event->name, FormatCountdown(left))});
+            lines.push_back({Format(I18N::Game::SRunningEndsInS, DisplayName(item.event->name), FormatCountdown(left))});
         }
         else
         {
             const auto left = std::chrono::duration_cast<std::chrono::seconds>(item.run.start - now);
-            lines.push_back({Format(I18N::Game::SStartsInS, item.event->name, FormatCountdown(left))});
+            lines.push_back({Format(I18N::Game::SStartsInS, DisplayName(item.event->name), FormatCountdown(left))});
         }
     }
 
@@ -216,9 +228,11 @@ std::vector<CEventScheduleWindow::Line> CEventScheduleWindow::BuildLines(bool re
             times += (listed++ == 0 ? "" : ", ") + FormatLocalTime(start);
         }
 
-        lines.push_back({item.event->name + ": " + times});
+        lines.push_back({DisplayName(item.event->name) + ": " + times});
     }
 
+    lines.push_back({"", false, true});
+    lines.push_back({Text(I18N::Game::FullScheduleMuvoltaComEvents)});
     return lines;
 }
 

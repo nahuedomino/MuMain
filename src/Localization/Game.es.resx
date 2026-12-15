@@ -9195,6 +9195,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="%s: running, ends in %s" xml:space="preserve">
     <value>%s: en curso, termina en %s</value>
   </data>
+  <data name="Full schedule: muvolta.com/events" xml:space="preserve">
+    <value>Horario completo: muvolta.com/events</value>
+  </data>
   <data name="Today (your local time)" xml:space="preserve">
     <value>Horarios (tu hora local)</value>
   </data>
