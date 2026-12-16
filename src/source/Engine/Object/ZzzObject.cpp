@@ -5044,6 +5044,12 @@ void MoveObjects()
                         {
                             MoveObject(o);
                             MoveObjectOnEffect(o, objectCount, visibleObject);
+                        }
+                        // The events' one-frame actions (Blood Castle's drawbridge comes down at g_iActionTime 0) also
+                        // reach an object outside the camera, as in a hidden block: skipped once, the drawbridge stood
+                        // raised for the rest of the event.
+                        if (o->Live)
+                        {
                             ActionObject(o);
                         }
                         if (o->Next == NULL) break;
