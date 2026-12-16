@@ -29,7 +29,6 @@
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Render/Text/CUIRenderText.h"
-#include "Render/Text/TextWrap.h"
 
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -770,18 +769,14 @@ std::vector<mu::ui::window::GuildUnionRow> mu::ui::window::CGuildInfoWindow::Bui
 
 void mu::ui::window::CGuildInfoWindow::AddGuildNotice(wchar_t* szText)
 {
+    // One row per announcement, wrapped by RmlUi inside the box (guild_info.rcss). The native
+    // box's CutText3 split measured the legacy font, which the RmlUi text is wider than, so its
+    // lines ran past the box's right edge.
+    if (szText == nullptr || szText[0] == L'\0')
+        return;
     m_ListsDirty = true;
-    wchar_t szTemp[GuildConstants::UILayout::TEXT_MAX_LINES][MAX_TEXT_LENGTH + 1] = { {0}, {0}, {0}, {0}, {0} };
-    CutText3(szText, szTemp[0], GuildConstants::UILayout::TEXT_SPLIT_WIDTH, GuildConstants::UILayout::TEXT_MAX_LINES, MAX_TEXT_LENGTH + 1);
-
-    for (int i = 0; i < GuildConstants::UILayout::TEXT_MAX_LINES; ++i)
-    {
-        if (szTemp[i][0])
-        {
-            m_NoticeLines.emplace_back(szTemp[i]);
-            m_Tot_Notice++;
-        }
-    }
+    m_NoticeLines.emplace_back(szText);
+    m_Tot_Notice++;
 }
 
 void mu::ui::window::CGuildInfoWindow::AddGuildMember(GUILD_LIST_t* pInfo)

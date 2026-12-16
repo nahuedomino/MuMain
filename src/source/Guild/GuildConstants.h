@@ -90,10 +90,6 @@ namespace GuildConstants
         // Guild Mark Display
         constexpr int MARK_DISPLAY_SIZE = 42;
         constexpr int MARK_RENDER_SIZE = 39;
-
-        // Text Layout
-        constexpr int TEXT_SPLIT_WIDTH = 110;
-        constexpr int TEXT_MAX_LINES = 5;
     }
 
     // Guild Make Window Constants
