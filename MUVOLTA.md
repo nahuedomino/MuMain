@@ -323,6 +323,11 @@ Version 1.51.24 (2026-12-15) is a fork-only release on upstream `v1.51.0`: the E
 countdowns, then each event's next two starts in local time, event names without "invasion", and a last line pointing
 to the full schedule at muvolta.com/events (`feat(ui)`).
 
+Version 1.51.25 (2026-12-16) is a fork-only release on upstream `v1.51.0`: the guild mark editor shows the colours the
+finished mark gets (`fix(guild)` 31b84c550), the guild announcement wraps inside its box in all three themes (`fix(guild)`
+0bc3b774e), and the Cursed Santa (476) is drawn at scale 2.5 for the Christmas event (bc055d98b). Its client data (in
+mu-volta-client) also drops the "+20 damage" lines of the Christmas ring (13/41) tooltip, matching the server.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
