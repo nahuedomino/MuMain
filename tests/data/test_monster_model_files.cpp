@@ -149,7 +149,7 @@ TEST_CASE("Monster models: the shipped model list loads, its only warning is Mol
     REQUIRE(result.issues.size() == 1);
     CHECK(result.issues[0].severity == ItemDataIssueSeverity::Warning);
     CHECK(result.issues[0].field == "model MONSTER_MODEL_MOLT file");
-    CHECK(result.models.size() == 295);
+    CHECK(result.models.size() == 296);
 }
 
 TEST_CASE("Monster models: the shipped model list is written as its writer writes it [data][monsters]")

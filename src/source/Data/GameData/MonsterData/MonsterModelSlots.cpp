@@ -359,6 +359,7 @@ constexpr SlotSymbol NpcSlots[] = {
     {"MODEL_LUCKYITEM_NPC", MODEL_LUCKYITEM_NPC},
     {"MODEL_TERSIA", MODEL_TERSIA},
     {"MODEL_BENA", MODEL_BENA},
+    {"MODEL_NPC_CHRISTMAS_TREE", MODEL_NPC_CHRISTMAS_TREE},
 };
 // clang-format on
 

@@ -2658,6 +2658,13 @@
       "slot": "MODEL_BENA",
       "file": "Data/NPC/bena.bmd",
       "textureFolders": ["NPC"]
+    },
+    {
+      "slot": "MODEL_NPC_CHRISTMAS_TREE",
+      "file": "Data/Object63/Object11.bmd",
+      "textureFolders": ["Object63"],
+      "animations": {"stop1": 0.16, "stop2": 0.16},
+      "boundingBox": {"min": [-230, -230, 0], "max": [230, 230, 610]}
     }
   ]
 }
