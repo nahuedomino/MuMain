@@ -183,7 +183,10 @@ MASTER_LEVEL_VALUE Master_Level_Data;
 // BYTE Serial[SIZE_PROTOCOLSERIAL+1] = {"TbYehR2hFUPBKgZj"};
 
 BYTE Version[SIZE_PROTOCOLVERSION] = {'2', '0', '4', '0', '4'};
-BYTE Serial[SIZE_PROTOCOLSERIAL + 1] = {"k1Pk2jcET48mxL3b"};
+// MU Volta: the serial carries the client build ("MUVOLTA-" + 8 digits). The server (mu-volta-plugins "MU Volta client
+// build check") refuses builds below its MinimumBuild with login result 6 ("New version of game is required").
+// Raise the number only in a release that the server should require; clients before build 1 sent "k1Pk2jcET48mxL3b".
+BYTE Serial[SIZE_PROTOCOLSERIAL + 1] = {"MUVOLTA-00000001"};
 Connection* SocketClient = nullptr;
 bool EnableSocket = false;
 
