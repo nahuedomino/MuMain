@@ -5800,7 +5800,7 @@
       "kind": "monster",
       "model": "MONSTER_MODEL_CURSED_SANTA",
       "soundSet": "Cursed Santa",
-      "scale": 1.7,
+      "scale": 2.5,
       "numbers": [
         {"number": 476}
       ]
