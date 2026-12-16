@@ -329,6 +329,11 @@ finished mark gets (`fix(guild)` 31b84c550), the guild announcement wraps inside
 0bc3b774e), and the Cursed Santa (476) is drawn at scale 2.5 for the Christmas event (bc055d98b). Its client data (in
 mu-volta-client) also drops the "+20 damage" lines of the Christmas ring (13/41) tooltip, matching the server.
 
+Version 1.51.26 (2026-12-17) is a fork-only release on upstream `v1.51.0`: Blood Castle's drawbridge comes down also when
+it is off camera at the moment the server lowers it (`fix(bloodcastle)` 6063ade2d; it stayed raised for the rest of the
+event for that player), and the Christmas Tree NPC 700 draws Santa Village's tree (Object63/Object11.bmd) for the
+Christmas event in Devias (`feat(monsters)` 7b1304746, 09e0a3ba6).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
