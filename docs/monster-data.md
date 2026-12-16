@@ -75,7 +75,7 @@ Design and plans: [monsters design](superpowers/specs/2026-10-23-data-driven-mon
   `"mapVariants": []`, `"randomVariants": []`.
 - A monster with one number shares all its values with it, so that number
   never has own values.
-- The shipped list has 423 monsters for its 547 numbers: the numbers with the
+- The shipped list has 424 monsters for its 548 numbers: the numbers with the
   same English name, kind and model are one monster, so 36 monsters have
   several (160 numbers in all, e.g. a Kalima monster's seven levels). Inside
   them only attacks differ: the copies without attack data of Kalima 7,
@@ -98,7 +98,7 @@ Design and plans: [monsters design](superpowers/specs/2026-10-23-data-driven-mon
 | Field | Meaning |
 |---|---|
 | `numbers` | The monster's numbers, 0–1023, each `{"number": …}` with its own values |
-| `maps` | Of a number: the maps it appears on, by the server's map numbers (as in [map variants](#map-variants)). Filled from where OpenMU's Season 6 data places the number: its maps' spawns, with the event waves of Kanturu and Raklion, and the spawn lists of Crywolf, the Imperial Guardian and the Castle Siege (430 of the 547 numbers; Devil Square's stages are their map, 9 or 32). The others have none: the server's plug-ins place them (the golden invasions, Doppelganger), a player calls them up (the Kalima gates, summons), or no server sends them. Only the editor uses them; a monster has no `maps`, only its numbers |
+| `maps` | Of a number: the maps it appears on, by the server's map numbers (as in [map variants](#map-variants)). Filled from where OpenMU's Season 6 data places the number: its maps' spawns, with the event waves of Kanturu and Raklion, and the spawn lists of Crywolf, the Imperial Guardian and the Castle Siege (430 of the 548 numbers, and MU Volta's Christmas Tree 700 in Devias; Devil Square's stages are their map, 9 or 32). The others have none: the server's plug-ins place them (the golden invasions, Doppelganger), a player calls them up (the Kalima gates, summons), or no server sends them. Only the editor uses them; a monster has no `maps`, only its numbers |
 | `name` | The names by language, see [Names and translations](#names-and-translations) |
 | `kind` | `monster`, `npc`, `trap` or `other`: what the game does with it, see [Kinds](#kinds) |
 | `model` | The model it appears with: a slot of the model list (`MONSTER_MODEL_HOUND`, `MODEL_SMITH`), `player` (a player-shaped monster: the player model with class and items), `MODEL_WARCRAFT` or `MODEL_BALL` (models of other areas: the Kalima gates, the soccer ball), `mapObject <number>` (a map object, a trap), or `none` (no body, no sounds: the Imperial Guardian's traps 523, which only hit). The monster appears with it (MN4) |
@@ -153,7 +153,7 @@ character's kind when the character appears:
 | `monster` | A click attacks it (where the game allows an attack). While the mouse is over it, it has a red outline, and its name and health bar show at the top of the screen. F8 turns health bars above the monsters on and off. **Auto attack** (options window) and the MU Helper attack only monsters, and skills that pick their targets in the client (the Fenrir's Plasma Storm) take only monsters |
 | `npc` | A click walks to it and talks to it (with the talk cursor). While the mouse is over it, it has a green outline and its name shows above it. Its speech bubbles never get a player killer's colour, and some NPCs say a line from time to time |
 | `trap` | Cannot be clicked: no outline, no name. It casts no shadow, and the client's path finding walks over its tile (other characters block theirs) |
-| `other` | Cannot be clicked: it is neither attacked nor talked to. In the shipped list only the Cherry Blossom Tree (451) has it |
+| `other` | Cannot be clicked: it is neither attacked nor talked to. In the shipped list the Cherry Blossom Tree (451) and the Christmas Tree (700) have it |
 
 Summons, the Kalima gates (152–158) and transformed players are players in
 the game, whatever their entry says: the server's packets that create them

@@ -2194,10 +2194,10 @@ TEST_CASE("Monster Setup: the unknown monsters' look is edited, undone and previ
 
     click(ImGui::GetIDWithSeed(I18N::Editor::ANumberWithoutAnEntry, nullptr, section));
     CHECK_FALSE(g_MonsterDatabase.GetUnknownLook().forNoEntry);
-    CHECK_FALSE(MuEditor::Monsters::ShownModel::FindUnknownLookSlot(700, nullptr).has_value());
+    CHECK_FALSE(MuEditor::Monsters::ShownModel::FindUnknownLookSlot(799, nullptr).has_value());
     REQUIRE(g_MonsterEdits.Undo());
     CHECK(g_MonsterDatabase.GetUnknownLook().forNoEntry);
-    CHECK(MuEditor::Monsters::ShownModel::FindUnknownLookSlot(700, nullptr) ==
+    CHECK(MuEditor::Monsters::ShownModel::FindUnknownLookSlot(799, nullptr) ==
           MODEL_MONSTER01 + MONSTER_MODEL_GHOST);
     // An entry with a model shows its own.
     MonsterDefinition budge = Monster(2, "Budge Dragon");
@@ -2205,7 +2205,7 @@ TEST_CASE("Monster Setup: the unknown monsters' look is edited, undone and previ
     CHECK_FALSE(MuEditor::Monsters::ShownModel::FindUnknownLookSlot(2, &budge).has_value());
 
     click(ImGui::GetIDWithSeed(I18N::Editor::ShowInMonsterPreview, nullptr, section));
-    CHECK(g_MonsterSelection.GetNumber() == 700);
+    CHECK(g_MonsterSelection.GetNumber() == 799);
     g_MonsterSelection.Select(MonsterSelection::NoMonster);
     g_MonsterModelDatabase.Build({});
 }

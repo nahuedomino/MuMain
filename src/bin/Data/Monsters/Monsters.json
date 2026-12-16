@@ -7416,6 +7416,17 @@
       "numbers": [
         {"number": 668, "maps": [45, 46, 47, 48, 49, 50]}
       ]
+    },
+    {
+      "name": {"en": "Christmas Tree", "es": "Árbol de Navidad", "pt": "Árvore de Natal"},
+      "kind": "other",
+      "model": "MODEL_NPC_CHRISTMAS_TREE",
+      "scale": 1,
+      "outline": 0,
+      "shadow": false,
+      "numbers": [
+        {"number": 700, "maps": [2]}
+      ]
     }
   ]
 }

@@ -643,7 +643,7 @@ private:
 } // namespace
 
 // A monster the game cannot show as itself has the unknown monsters' look
-// (D64): a number without an entry (named "Unknown monster 700"), an entry
+// (D64): a number without an entry (named "Unknown monster 799"), an entry
 // that names no model (76, with its own name), a model whose file is missing
 // (Molt 68). The look's body is the Ghost at scale 1, or the look's own. A
 // reason the look is not for keeps the Bull Fighter's body, and a missing
@@ -653,21 +653,21 @@ TEST_CASE("Monster setup: the monsters the game cannot show as themselves have t
     MonsterRecorder::CreationScope scope(0);
     const int ghost = MODEL_MONSTER01 + static_cast<int>(MONSTER_MODEL_GHOST);
     const int molt = MODEL_MONSTER01 + static_cast<int>(MONSTER_MODEL_MOLT);
-    REQUIRE(g_MonsterDatabase.Find(700) == nullptr);
+    REQUIRE(g_MonsterDatabase.Find(799) == nullptr);
     REQUIRE(g_MonsterDatabase.Find(76) != nullptr);
     REQUIRE(g_MonsterDatabase.GetUnknownLook() == Data::Monsters::UnknownMonsterLook{});
     std::wstring unknownName = I18N::Game::UnknownMonsterName;
     REQUIRE(unknownName.find(L"%d") != std::wstring::npos);
-    unknownName.replace(unknownName.find(L"%d"), 2, L"700");
+    unknownName.replace(unknownName.find(L"%d"), 2, L"799");
 
     MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-    const CHARACTER* noEntry = scope.Create(700);
+    const CHARACTER* noEntry = scope.Create(799);
     REQUIRE(noEntry != nullptr);
     CHECK(noEntry->Object.Type == ghost);
     CHECK(noEntry->Object.Scale == 1.0f);
     CHECK(Models[ghost].NumMeshs > 0);
     CHECK(std::wstring(noEntry->ID) == unknownName);
-    CHECK(noEntry->MonsterIndex == 700);
+    CHECK(noEntry->MonsterIndex == 799);
 
     MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
     const CHARACTER* noModel = scope.Create(76);
@@ -688,7 +688,7 @@ TEST_CASE("Monster setup: the monsters the game cannot show as themselves have t
         own.scale = 1.5f;
         const UnknownLookScope set(own);
         MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-        const CHARACTER* hound = scope.Create(700);
+        const CHARACTER* hound = scope.Create(799);
         REQUIRE(hound != nullptr);
         CHECK(hound->Object.Type == MODEL_MONSTER01 + static_cast<int>(MONSTER_MODEL_HOUND));
         CHECK(hound->Object.Scale == 1.5f);
@@ -700,7 +700,7 @@ TEST_CASE("Monster setup: the monsters the game cannot show as themselves have t
     off.forMissingFile = false;
     const UnknownLookScope set(off);
     MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-    const CHARACTER* bullFighter = scope.Create(700);
+    const CHARACTER* bullFighter = scope.Create(799);
     REQUIRE(bullFighter != nullptr);
     CHECK(bullFighter->Object.Type == MODEL_BULL_FIGHTER);
     CHECK(std::wstring(bullFighter->ID) != unknownName);
@@ -803,7 +803,7 @@ TEST_CASE("Monster setup: the Bull Fighter's body for an unknown number is logge
 }
 
 // The bug look shows on screen (D64): a red glow that pulses, red X marks
-// rising, and "I am a bug: 700" when it first is on screen and again every 10
+// rising, and "I am a bug: 799" when it first is on screen and again every 10
 // seconds; without marks and with messageSeconds 0 neither marks nor a second
 // message. A character without the look, or whose slot holds another monster
 // now, shows none.
@@ -813,10 +813,10 @@ TEST_CASE("Monster setup: the bug look glows, sends up marks and says it is a bu
     const UnknownShowScope show;
     std::wstring message = I18N::Game::UnknownMonsterMessage;
     REQUIRE(message.find(L"%d") != std::wstring::npos);
-    message.replace(message.find(L"%d"), 2, L"700");
+    message.replace(message.find(L"%d"), 2, L"799");
 
     MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-    CHARACTER* bug = scope.Create(700);
+    CHARACTER* bug = scope.Create(799);
     REQUIRE(bug != nullptr);
 
     const ShownSprites first = ShowAt(*bug, 5000);
@@ -853,7 +853,7 @@ TEST_CASE("Monster setup: the bug look glows, sends up marks and says it is a bu
         quiet.messageSeconds = 0;
         const UnknownLookScope set(quiet);
         MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-        CHARACTER* still = scope.Create(700);
+        CHARACTER* still = scope.Create(799);
         REQUIRE(still != nullptr);
         g_unknownSaid.clear();
         CHECK(ShowAt(*still, 20000).marks == 0);
@@ -874,7 +874,7 @@ TEST_CASE("Monster setup: the bug look glows, sends up marks and says it is a bu
     off.forNoEntry = false;
     const UnknownLookScope set(off);
     MonsterRecorder::PrepareCreationSlot(CreationSlot::Clean);
-    CHARACTER* bullFighter = scope.Create(700);
+    CHARACTER* bullFighter = scope.Create(799);
     REQUIRE(bullFighter != nullptr);
     CHECK(ShowAt(*bullFighter, 80000).glows == 0);
     ClearSprites();

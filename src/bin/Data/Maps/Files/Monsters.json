@@ -545,5 +545,6 @@
  "665": ["Data/NPC/songko3_R.OZJ", "Data/NPC/songko4_R.OZJ", "Data/NPC/songko5_R.OZJ", "Data/NPC/songko6_R.OZJ", "Data/NPC/songsom.bmd", "Data/NPC/songsom1.OZJ"],
  "666": ["Data/NPC/songko3_R.OZJ", "Data/NPC/songko4_R.OZJ", "Data/NPC/songko5_R.OZJ", "Data/NPC/songko6_R.OZJ", "Data/NPC/songsom.bmd", "Data/NPC/songsom1.OZJ"],
  "667": ["Data/NPC/songko3_R.OZJ", "Data/NPC/songko4_R.OZJ", "Data/NPC/songko5_R.OZJ", "Data/NPC/songko6_R.OZJ", "Data/NPC/songsom.bmd", "Data/NPC/songsom1.OZJ"],
- "668": ["Data/NPC/songko3_R.OZJ", "Data/NPC/songko4_R.OZJ", "Data/NPC/songko5_R.OZJ", "Data/NPC/songko6_R.OZJ", "Data/NPC/songsom.bmd", "Data/NPC/songsom1.OZJ"]
+ "668": ["Data/NPC/songko3_R.OZJ", "Data/NPC/songko4_R.OZJ", "Data/NPC/songko5_R.OZJ", "Data/NPC/songko6_R.OZJ", "Data/NPC/songsom.bmd", "Data/NPC/songsom1.OZJ"],
+ "700": ["Data/Object63/Object11.bmd", "Data/Object63/han_ax1.OZJ", "Data/Object63/han_ax2.OZT", "Data/Object63/han_ctreeax4.OZT", "Data/Object63/han_mistl2.OZJ", "Data/Object63/han_xtree.OZT"]
 }
