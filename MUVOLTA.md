@@ -339,6 +339,11 @@ our server) becomes the Christmas EXP buff, "Christmas Event / EXP +10%" with th
 the server gives every character while the Christmas experience bonus runs; its old attack and defense bonus and chat
 message are gone (`feat(buffs)` 267716c5a).
 
+Version 1.51.28 (2026-12-17) is a fork-only release on upstream `v1.51.0`: the login serial carries the client build,
+`MUVOLTA-00000001` (build 1; older clients sent `k1Pk2jcET48mxL3b`, build 0). The server's client build check
+(mu-volta-plugins, live since 2026-12-17 with MinimumBuild 0) can then refuse older builds with login result 6, "New
+version of game is required" (`feat(network)` c021a3d0f). Raise the number only in a release the server should require.
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
