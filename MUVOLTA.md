@@ -334,6 +334,11 @@ it is off camera at the moment the server lowers it (`fix(bloodcastle)` 6063ade2
 event for that player), and the Christmas Tree NPC 700 draws Santa Village's tree (Object63/Object11.bmd) for the
 Christmas event in Devias (`feat(monsters)` 7b1304746, 09e0a3ba6).
 
+Version 1.51.27 (2026-12-17) is a fork-only release on upstream `v1.51.0`: buff 91 (the Blessing of Christmas, unused on
+our server) becomes the Christmas EXP buff, "Christmas Event / EXP +10%" with the time left from packet FA 05, which
+the server gives every character while the Christmas experience bonus runs; its old attack and defense bonus and chat
+message are gone (`feat(buffs)` 267716c5a).
+
 The teleport/PvP follow-up requires the matching OpenMU gameplay core and MU Volta plugin,
 with `CooldownMilliseconds = 2000` on the server. Client readiness uses the server's landing
 packet, not a timer started at the click; ordinary warps, map changes and revival reset it.
