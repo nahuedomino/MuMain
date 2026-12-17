@@ -2975,36 +2975,18 @@
     },
     {
       "number": 91,
-      "name": "blessingOfChristmas",
+      "name": "muVoltaChristmasExperience",
       "kind": "buff",
-      "group": 23,
+      "group": 98,
       "displayName": {
-        "en": "Blessing of Christmas",
-        "de": "Weihnachtssegen",
-        "es": "Bendición de Navidad",
-        "id": "Berkah Natal",
-        "ja": "クリスマスの祝福",
-        "pl": "Błogosławieństwo Świąt",
-        "pt": "Bênção do Natal",
-        "ru": "Рождественское благословение",
-        "tl": "Pagpapala ng Pasko",
-        "uk": "Різдвяне благословення",
-        "zh-CN": "圣诞祝福",
-        "zh-TW": "聖誕祝福"
+        "en": "Christmas Event",
+        "es": "Evento de Navidad",
+        "pt": "Evento de Natal"
       },
       "description": {
-        "en": "Attack power and defense increase.",
-        "de": "Angriffskraft und Verteidigung steigen.",
-        "es": "Se incrementa el Poder de ataque y la Capacidad Defensiva",
-        "id": "Kekuatan serangan dan pertahanan meningkat.",
-        "ja": "攻撃力と防御力が上昇します。",
-        "pl": "Siła ataku i obrona wzrastają.",
-        "pt": "Aumenta o poder de ataque e a capacidade de defesa",
-        "ru": "Сила атаки и защита увеличиваются.",
-        "tl": "Tumataas ang lakas ng pag-atake at depensa.",
-        "uk": "Сила атаки та захист збільшуються.",
-        "zh-CN": "攻击力与防御力提高。",
-        "zh-TW": "攻擊力與防禦力提高。"
+        "en": "EXP +10%",
+        "es": "EXP +10%",
+        "pt": "EXP +10%"
       }
     },
     {

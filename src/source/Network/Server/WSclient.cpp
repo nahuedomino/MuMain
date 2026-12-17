@@ -15471,7 +15471,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o)
             }
         }
         break;
-        case eBuff_BlessingOfXmax:
         case eBuff_CureOfSanta:
         case eBuff_SafeGuardOfSanta:
         case eBuff_StrengthOfSanta:
@@ -15483,14 +15482,7 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o)
                 0,
             };
 
-            if (buff == eBuff_BlessingOfXmax)
-            {
-                UI::Chat::PostSystem(I18N::Game::TheAttackAndDefensePowerHaveIncreased,
-                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
-                CharacterMachine->CalculateDamage();
-                CharacterMachine->CalculateDefense();
-            }
-            else if (buff == eBuff_StrengthOfSanta)
+            if (buff == eBuff_StrengthOfSanta)
             {
                 mu_swprintf(_Temp, I18N::Game::AttackPowerHasIncreasedOfD, 30);
                 UI::Chat::PostSystem(_Temp, mu::ui::window::TYPE_SYSTEM_MESSAGE);
@@ -15620,7 +15612,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
             CharacterMachine->CalculateMagicDamage();
         }
         break;
-        case eBuff_BlessingOfXmax:
         case eBuff_CureOfSanta:
         case eBuff_SafeGuardOfSanta:
         case eBuff_StrengthOfSanta:
@@ -15628,12 +15619,7 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_QuickOfSanta:
         case eBuff_LuckOfSanta:
         {
-            if (buff == eBuff_BlessingOfXmax)
-            {
-                CharacterMachine->CalculateDamage();
-                CharacterMachine->CalculateDefense();
-            }
-            else if (buff == eBuff_StrengthOfSanta)
+            if (buff == eBuff_StrengthOfSanta)
             {
                 CharacterMachine->CalculateDamage();
             }

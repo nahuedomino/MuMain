@@ -4108,7 +4108,7 @@ enum eBuffState
     eBuff_Seal_MpRecovery = 88,
     eBuff_Scroll_Battle = 89,
     eBuff_Scroll_Strengthen = 90,
-    eBuff_BlessingOfXmax = 91,
+    eBuff_MuVoltaChristmasExperience = 91, // MU Volta: was the Blessing of Christmas (unused on our server); the Christmas EXP buff (Buffs.json)
     eBuff_CureOfSanta,
     eBuff_SafeGuardOfSanta,
     eBuff_StrengthOfSanta,

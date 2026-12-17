@@ -1644,17 +1644,6 @@ void CHARACTER_MACHINE::CalculateDamage()
     Character.AttackDamageMaxRight += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMaxBonus;
     Character.AttackDamageMinLeft += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMinBonus;
     Character.AttackDamageMaxLeft += g_SocketItemMgr.m_StatusBonus.m_iAttackDamageMaxBonus;
-    if (g_isCharacterBuff((&Hero->Object), eBuff_BlessingOfXmax))	//크리스마스의 축복
-    {
-        int _Temp = 0;
-        _Temp = Character.Level / 3 + 45;
-
-        Character.AttackDamageMinRight += _Temp;
-        Character.AttackDamageMaxRight += _Temp;
-        Character.AttackDamageMinLeft += _Temp;
-        Character.AttackDamageMaxLeft += _Temp;
-    }
-
     if (g_isCharacterBuff((&Hero->Object), eBuff_StrengthOfSanta))	//산타의 강화
     {
         int _Temp = 30;
@@ -2149,14 +2138,6 @@ void CHARACTER_MACHINE::CalculateDefense()
 
     // The buffs' defense (Scroll of Defense, Jack O'Lantern Cry, Seal of Strength).
     Character.Defense += static_cast<WORD>(GameLogic::Buffs::GetHeroPowerUpTotal("defenseBase"));
-    if (g_isCharacterBuff((&Hero->Object), eBuff_BlessingOfXmax))
-    {
-        int _Temp = 0;
-        _Temp = Character.Level / 5 + 50;
-
-        Character.Defense += _Temp;
-    }
-
     if (g_isCharacterBuff((&Hero->Object), eBuff_DefenseOfSanta))
     {
         int _Temp = 100;
