@@ -339,6 +339,10 @@ our server) becomes the Christmas EXP buff, "Christmas Event / EXP +10%" with th
 the server gives every character while the Christmas experience bonus runs; its old attack and defense bonus and chat
 message are gone (`feat(buffs)` 267716c5a).
 
+Version 1.51.29 (2026-12-18, launch night) is a fork-only release on upstream `v1.51.0`: the Rage Fighter button in
+character creation is grayed out until the server unlocks the class (card flag 0x08, OpenMU sends it from the account's
+unlocked classes; MU Volta unlocks RF at level 180). Before, the client only read the MG, DL and Summoner flags.
+
 Version 1.51.28 (2026-12-17) is a fork-only release on upstream `v1.51.0`: the login serial carries the client build,
 `MUVOLTA-00000001` (build 1; older clients sent `k1Pk2jcET48mxL3b`, build 0). The server's client build check
 (mu-volta-plugins, live since 2026-12-17 with MinimumBuild 0) can then refuse older builds with login result 6, "New
