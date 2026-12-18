@@ -898,6 +898,7 @@ void ReceiveCharacterCard_New(const BYTE* ReceiveBuffer)
     g_CharCardEnable.bCharacterEnable[0] = false;
     g_CharCardEnable.bCharacterEnable[1] = false;
     g_CharCardEnable.bCharacterEnable[2] = false;
+    g_CharCardEnable.bCharacterEnable[3] = false;
 
     if ((Data->CharacterCard & CLASS_DARK_CARD) == CLASS_DARK_CARD)
         g_CharCardEnable.bCharacterEnable[0] = true;
@@ -907,6 +908,10 @@ void ReceiveCharacterCard_New(const BYTE* ReceiveBuffer)
 
     if ((Data->CharacterCard & CLASS_SUMMONER_CARD) == CLASS_SUMMONER_CARD)
         g_CharCardEnable.bCharacterEnable[2] = true;
+
+    // Index 3 = CLASS_DARK + 3 = CLASS_RAGEFIGHTER (CharMakeWin::UpdateDisplay); OpenMU sends 0x08 once it's unlocked.
+    if ((Data->CharacterCard & CLASS_RAGEFIGHTER_CARD) == CLASS_RAGEFIGHTER_CARD)
+        g_CharCardEnable.bCharacterEnable[3] = true;
 
     g_ConsoleDebug->Write(MCD_NORMAL, L"[BOTH MESSAGE] CharacterCard Recv %d = %d %d %d", Data->CharacterCard,
                           g_CharCardEnable.bCharacterEnable[0], g_CharCardEnable.bCharacterEnable[1],
