@@ -24,6 +24,10 @@
 #include "Render/Text/CUIRenderText.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementUtilities.h>
+#include <RmlUi/Core/Context.h>
+#include "Core/Text/TextLineWrap.h"
+#include <cmath>
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -937,45 +941,102 @@ float mu::ui::window::CChatLogWindow::GetKeyEventOrder()
     return 8.0f;
 }
 
+namespace
+{
+// How a chat line is measured: the width it may take and the measure for a piece of its text.
+struct ChatLineMeasure
+{
+    int maxWidth = 0;
+    MeasureTextWidth measure;
+};
+
+int NativeTextWidth(const wchar_t* text, size_t length)
+{
+    return g_pRenderText->MeasureText(text, static_cast<int>(length)).cx;
+}
+
+// MU Volta: the log draws each line in #lines with white-space:nowrap, so a line wider than
+// #lines is clipped at its edge, not wrapped. The split used to be measured with the native text
+// renderer against CLIENT_WIDTH, while RmlUi draws the text wider: a first line that "fit" lost
+// its last characters under the edge ("entre ma|s gente"). Measure with RmlUi's own font against
+// #lines' real width instead; without the document, fall back to the native measurement.
+ChatLineMeasure MeasureForChatLine(Rml::Element* lines, bool bold, bool framed, float nativeClientWidth)
+{
+    g_pRenderText->SetFont(bold ? g_hFontBold : g_hFont);
+    ChatLineMeasure result{static_cast<int>(nativeClientWidth), NativeTextWidth};
+    if (lines == nullptr || lines->GetClientWidth() <= 0.f)
+        return result;
+
+    float width = lines->GetClientWidth();
+    // Framed, the vertical scrollbar takes its width once the log overflows; reserve it before
+    // then too, so the lines split now still fit when it appears.
+    const bool scrollbarShown = lines->GetScrollHeight() > lines->GetClientHeight();
+    if (framed && !scrollbarShown)
+        width -= 15.f * lines->GetContext()->GetDensityIndependentPixelRatio();
+    result.maxWidth = static_cast<int>(width);
+
+    const auto rmlWidth = [lines](const wchar_t* text, size_t length)
+    {
+        return Rml::ElementUtilities::GetStringWidth(lines,
+                                                     StringUtils::WideToNarrow(std::wstring(text, length).c_str()));
+    };
+    if (!bold)
+    {
+        result.measure = rmlWidth;
+        return result;
+    }
+
+    // #lines' font is the regular weight; a GM line is drawn bold. Scale the native bold width by
+    // how much wider RmlUi draws this text than the native regular font does.
+    result.measure = [rmlWidth](const wchar_t* text, size_t length)
+    {
+        g_pRenderText->SetFont(g_hFont);
+        const int nativeRegular = NativeTextWidth(text, length);
+        g_pRenderText->SetFont(g_hFontBold);
+        const int nativeBold = NativeTextWidth(text, length);
+        if (nativeRegular <= 0)
+            return nativeBold;
+        return static_cast<int>(std::ceil(static_cast<double>(nativeBold) * rmlWidth(text, length) / nativeRegular));
+    };
+    return result;
+}
+
+ChatLineMeasure MeasureForChatLine(MESSAGE_TYPE msgType, float nativeClientWidth)
+{
+    auto* log = g_pChatListBox;
+    return MeasureForChatLine(log ? log->GetLinesElement() : nullptr, msgType == TYPE_GM_MESSAGE,
+                              log != nullptr && log->IsShowFrame(), nativeClientWidth);
+}
+} // namespace
+
+Rml::Element* mu::ui::window::CChatLogWindow::GetLinesElement() const
+{
+    auto* document = m_RmlView.Document();
+    return document ? document->GetElementById("lines") : nullptr;
+}
+
 void mu::ui::window::CChatLogWindow::SeparateText(IN const type_string& strID, IN const type_string& strText,
                                                  MESSAGE_TYPE MsgType, OUT type_string& strText1,
                                                  OUT type_string& strText2)
 {
-    g_pRenderText->SetFont(MsgType == TYPE_GM_MESSAGE ? g_hFontBold : g_hFont);
-    int max_first_line_size = CLIENT_WIDTH;
+    const ChatLineMeasure line = MeasureForChatLine(MsgType, CLIENT_WIDTH);
+    int max_first_line_size = line.maxWidth;
     if (!strID.empty())
     {
         const type_string strIDPart = strID + L" : ";
-        max_first_line_size -= g_pRenderText->MeasureText(
-            strIDPart.c_str(), static_cast<int>(strIDPart.length())).cx;
+        max_first_line_size -= line.measure(strIDPart.c_str(), strIDPart.length());
     }
 
-    int required_size = g_pRenderText->MeasureText(strText.c_str(), static_cast<int>(strText.length())).cx;
-
-    if (required_size <= max_first_line_size)
+    const size_t firstLineLength = FirstLineLength(strText, max_first_line_size, line.measure);
+    if (firstLineLength == 0)
     {
-        strText1 = strText;
-        strText2 = L"";
+        strText1.clear();
+        strText2 = strText;
         return;
     }
 
-    BOOL bSpaceExist = (strText.find_last_of(L" ") != std::wstring::npos) ? TRUE : FALSE;
-    int iLocToken = strText.length();
-
-    while ((required_size > max_first_line_size) && (iLocToken > -1))
-    {
-        iLocToken = (bSpaceExist) ? strText.find_last_of(L" ", iLocToken - 1) : iLocToken - 1;
-        if (iLocToken <= 0)
-        {
-            strText1.clear();
-            strText2 = strText;
-            return;
-        }
-        required_size = g_pRenderText->MeasureText(strText.c_str(), iLocToken).cx;
-    }
-
-    strText1 = strText.substr(0, iLocToken);
-    strText2 = strText.substr(iLocToken, strText.length() - iLocToken);
+    strText1 = strText.substr(0, firstLineLength);
+    strText2 = strText.substr(firstLineLength);
 }
 
 bool mu::ui::window::CChatLogWindow::FitsInLog(const type_string& strID, const type_string& strText)
@@ -985,7 +1046,8 @@ bool mu::ui::window::CChatLogWindow::FitsInLog(const type_string& strID, const t
     if (strText2.empty())
         return true;
 
-    return g_pRenderText->MeasureText(strText2.c_str(), static_cast<int>(strText2.length())).cx <= CLIENT_WIDTH;
+    const ChatLineMeasure line = MeasureForChatLine(TYPE_CHAT_MESSAGE, CLIENT_WIDTH);
+    return line.measure(strText2.c_str(), strText2.length()) <= line.maxWidth;
 }
 
 bool mu::ui::window::CChatLogWindow::CheckFilterText(const type_string& strTestText)

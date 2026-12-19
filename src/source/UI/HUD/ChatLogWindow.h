@@ -286,6 +286,10 @@ namespace mu::ui::window
         // most two lines, and a second line wider than the log is clipped (MU Volta).
         static bool FitsInLog(const type_string& strID, const type_string& strText);
 
+        // MU Volta: the #lines element the messages are drawn in, or nullptr before the document
+        // exists. SeparateText() measures with its font so a split line fits the drawn width.
+        Rml::Element* GetLinesElement() const;
+
     protected:
         type_vector_msgs* GetMsgs(MESSAGE_TYPE MsgType);
         void ProcessAddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType);
