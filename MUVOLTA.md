@@ -339,6 +339,11 @@ our server) becomes the Christmas EXP buff, "Christmas Event / EXP +10%" with th
 the server gives every character while the Christmas experience bonus runs; its old attack and defense bonus and chat
 message are gone (`feat(buffs)` 267716c5a).
 
+Version 1.51.30 (2026-12-19) is a fork-only release on upstream `v1.51.0`: the automatic reconnect gives up after
+three "account is already connected" answers in a row and goes back to the login screen with that message, instead of
+logging in again every ~15 s and fighting another computer over the account (`483e760a2`); the Orb of Summoning shows
+the energy the server checks when learning (90/170/190/230/250/260/280, was 30/60/90/130/170/210/300; `f0d92cf59`).
+
 Version 1.51.29 (2026-12-18, launch night) is a fork-only release on upstream `v1.51.0`: the Rage Fighter button in
 character creation is grayed out until the server unlocks the class (card flag 0x08, OpenMU sends it from the account's
 unlocked classes; MU Volta unlocks RF at level 180). Before, the client only read the MG, DL and Summoner flags.
