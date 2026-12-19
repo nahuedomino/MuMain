@@ -131,6 +131,12 @@ mu_add_test(
         MuClient
 )
 
+mu_add_test(
+    NAME test_reconnect_refusals
+    SOURCES
+        test_reconnect_refusals.cpp
+)
+
 # The game's side of that reconnect reads the login scene's windows, which need
 # the client globals of Winmain.cpp.
 mu_add_test(

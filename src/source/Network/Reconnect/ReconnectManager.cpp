@@ -114,6 +114,8 @@ void ReconnectManager::RequestBegin()
     // that connection opens do we tear down and re-login over it. This just sets state, so it's safe
     // to call from the render path.
     m_active = true;
+    m_refusals.Reset();
+    m_giveUpAccountInUse = false;
     EnterPhase(Phase::Probing);
     // Connect straight away instead of waiting out the first interval, so a brief
     // blip recovers quickly.
@@ -200,8 +202,34 @@ void ReconnectManager::RequestCancel()
     m_cancelRequested = true;
 }
 
+void ReconnectManager::OnLoginRefusedAlreadyConnected()
+{
+    if (!m_active || m_phase != Phase::LoggingIn)
+    {
+        return;
+    }
+
+    if (m_refusals.Record())
+    {
+        m_giveUpAccountInUse = true;
+    }
+}
+
 void ReconnectManager::Update()
 {
+    if (m_giveUpAccountInUse)
+    {
+        m_giveUpAccountInUse = false;
+        if (m_active)
+        {
+            g_ErrorReport.Write(L"> Reconnect: the account is in use on another computer - back to the login scene. ");
+            g_ErrorReport.WriteCurrentTime();
+            Abort();
+            UI::LoginScene::ShowMessageOnReturn(RECEIVE_LOG_IN_FAIL_ID_CONNECTED);
+        }
+        return;
+    }
+
     if (m_cancelRequested)
     {
         m_cancelRequested = false;
@@ -334,6 +362,7 @@ void ReconnectManager::UpdateLoggingIn()
     // the list to arrive.
     if (SceneFlag == CHARACTER_SCENE && CurrentProtocolState == RECEIVE_CHARACTERS_LIST)
     {
+        m_refusals.Reset();
         EnterPhase(Phase::SelectingChar);
         return;
     }
@@ -439,6 +468,8 @@ void ReconnectManager::Abort()
     m_beginPending = false;
     m_cancelRequested = false;
     m_abortAfterTeardown = false;
+    m_giveUpAccountInUse = false;
+    m_refusals.Reset();
     m_phase = Phase::Idle;
     m_standby.reset();
 

@@ -13695,6 +13695,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
                 break;
             case 0x03:
                 UI::LoginScene::ShowMessage(RECEIVE_LOG_IN_FAIL_ID_CONNECTED);
+                ReconnectManager::Instance().OnLoginRefusedAlreadyConnected();
                 break;
             case 0x04:
                 UI::LoginScene::ShowMessage(RECEIVE_LOG_IN_FAIL_SERVER_BUSY);

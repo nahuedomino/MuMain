@@ -4,6 +4,7 @@
 #include <memory>
 
 #include "Core/Globals/_define.h"  // MAX_USERNAME_SIZE, MAX_PASSWORD_SIZE
+#include "Network/Reconnect/ReconnectRefusals.h"
 
 class Connection;
 
@@ -65,6 +66,11 @@ public:
     void Begin();         // performs the teardown between frames; the main loop calls it once m_beginPending is set
     void Update();        // per-frame driver (runs in the scene-update phase)
     void RequestCancel(); // dialog's Cancel button; processed by Update()
+    // The server answered a login with "account is already connected". While reconnecting, the
+    // ReconnectRefusals::Limit-th refusal in a row gives up (processed by Update()): the account is in
+    // use on another computer, so the client goes back to the login screen with that message instead of
+    // logging in again and again.
+    void OnLoginRefusedAlreadyConnected();
     // Between frames, the connection closed while a map loaded: tears the half-built world down now and, with a
     // session to restore, reconnects from the login scene.
     void OnConnectionLostDuringMapLoad();
@@ -104,6 +110,8 @@ private:
     bool m_beginPending = false;       // RequestBegin posted, Begin not yet run
     bool m_cancelRequested = false;    // Cancel clicked, Abort not yet run
     bool m_abortAfterTeardown = false; // cancel during Probing: tear down, then abort
+    bool m_giveUpAccountInUse = false; // refused as "already connected" too often, Abort not yet run
+    ReconnectRefusals m_refusals;
     bool m_hasSession = false;
     bool m_muHelperWasActive = false; // MU Helper state to restore after reconnect
     Phase m_phase = Phase::Idle;
