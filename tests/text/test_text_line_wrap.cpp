@@ -321,3 +321,42 @@ TEST_CASE("wrap to width: an indented word wider than the line gets no empty lin
     CHECK(afterBreak[4].empty());
     CHECK(afterBreak[5] == L"end");
 }
+
+namespace
+{
+// Every character is 10 wide, so a width of 10*n fits n characters.
+const MeasureTextWidth kTenPerCharacter = [](const wchar_t*, size_t length) { return static_cast<int>(length) * 10; };
+} // namespace
+
+TEST_CASE("chat first line: text that fits stays whole")
+{
+    CHECK(FirstLineLength(L"hola", 40, kTenPerCharacter) == 4);
+    CHECK(FirstLineLength(L"", 0, kTenPerCharacter) == 0);
+}
+
+TEST_CASE("chat first line: breaks at the last space that fits, the space starts the rest")
+{
+    const std::wstring text = L"para que entre mas gente";
+    const size_t length = FirstLineLength(text, 170, kTenPerCharacter);
+    CHECK(text.substr(0, length) == L"para que entre");
+    CHECK(text.substr(length) == L" mas gente");
+}
+
+TEST_CASE("chat first line: a narrower width moves the break back a word")
+{
+    // The bug this guards: the split must be measured at the width the line is drawn at. One
+    // unit less than "para que entre mas" needs breaks before "mas", never inside it.
+    const std::wstring text = L"para que entre mas gente";
+    CHECK(FirstLineLength(text, 180, kTenPerCharacter) == 18);
+    CHECK(FirstLineLength(text, 179, kTenPerCharacter) == 14);
+}
+
+TEST_CASE("chat first line: text without spaces breaks where it stops fitting")
+{
+    CHECK(FirstLineLength(L"abcdefgh", 50, kTenPerCharacter) == 5);
+}
+
+TEST_CASE("chat first line: a first word wider than the line leaves nothing on it")
+{
+    CHECK(FirstLineLength(L"Felicitaciones a todos", 50, kTenPerCharacter) == 0);
+}

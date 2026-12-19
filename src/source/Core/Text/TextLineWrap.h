@@ -39,6 +39,20 @@ using MeasureTextWidth = std::function<int(const wchar_t* text, size_t length)>;
 std::vector<std::wstring> WrapTextToWidth(const std::wstring& text, int maxWidth, const MeasureTextWidth& measureWidth);
 
 /**
+ * @brief How much of a chat message fits on its first line.
+ *
+ * The chat log's split rule: when the text has a space it is only broken at a space,
+ * otherwise anywhere. The rest of the text (from the break, space included) goes to the
+ * next line.
+ *
+ * @param text         Source string.
+ * @param maxWidth     The width the first line may take.
+ * @param measureWidth Measures a piece of the source string.
+ * @return             text.size() when it all fits; 0 when no allowed break fits.
+ */
+size_t FirstLineLength(const std::wstring& text, int maxWidth, const MeasureTextWidth& measureWidth);
+
+/**
  * @brief Splits Text into two parts near its midpoint at a space.
  * @param Text       Source string.
  * @param Text1      Receives the first part (up to maxLength, truncated).

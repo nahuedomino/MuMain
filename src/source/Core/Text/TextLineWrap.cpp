@@ -196,6 +196,42 @@ std::vector<std::wstring> WrapTextToWidth(const std::wstring& text, int maxWidth
     return lines;
 }
 
+size_t FirstLineLength(const std::wstring& text, int maxWidth, const MeasureTextWidth& measureWidth)
+{
+    if (measureWidth(text.c_str(), text.size()) <= maxWidth)
+    {
+        return text.size();
+    }
+
+    const bool breakAtSpaces = text.find(L' ') != std::wstring::npos;
+    size_t length = text.size();
+    while (length > 0)
+    {
+        if (breakAtSpaces)
+        {
+            const size_t space = text.find_last_of(L' ', length - 1);
+            if (space == std::wstring::npos)
+            {
+                return 0;
+            }
+            length = space;
+        }
+        else
+        {
+            --length;
+        }
+        if (length == 0)
+        {
+            return 0;
+        }
+        if (measureWidth(text.c_str(), length) <= maxWidth)
+        {
+            return length;
+        }
+    }
+    return 0;
+}
+
 void CutText(const wchar_t* Text, wchar_t* Text1, wchar_t* Text2, size_t maxLength)
 {
     auto sourceText = std::wstring(Text);
