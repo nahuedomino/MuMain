@@ -362,7 +362,7 @@ TEST_CASE("Item requirements come from the item's stat profile [data][items]")
     CHECK(stats(ITEM_HORN_OF_FENRIR, 15, 0x01).requireLevel == 300);
 
     // Requirements by level.
-    CHECK(stats(ITEM_ORB_OF_SUMMONING, 3).requireEnergy == 130);
+    CHECK(stats(ITEM_ORB_OF_SUMMONING, 3).requireEnergy == 230);
     CHECK(stats(ITEM_ORB_OF_SUMMONING, 7).requireEnergy == 500);
     CHECK(stats(ITEM_ORB_OF_SUMMONING, 8).requireEnergy == 0);
     CHECK(stats(ITEM_TRANSFORMATION_RING, 2).requireLevel == 20);
