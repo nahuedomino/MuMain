@@ -9918,9 +9918,6 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketAnnounce" xml:space="preserve">
     <value>Announce with /post</value>
   </data>
-  <data name="MarketAnnounceCost" xml:space="preserve">
-    <value>(/post costs Zen as usual)</value>
-  </data>
   <data name="MarketListQuestion" xml:space="preserve">
     <value>List %ls for %ls? Listing fee: %ls Zen.</value>
   </data>

@@ -9384,9 +9384,6 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketAnnounce" xml:space="preserve">
     <value>Anunciar con /post</value>
   </data>
-  <data name="MarketAnnounceCost" xml:space="preserve">
-    <value>(/post cuesta Zen como siempre)</value>
-  </data>
   <data name="MarketListQuestion" xml:space="preserve">
     <value>¿Publicar %ls por %ls? Comisión: %ls Zen.</value>
   </data>

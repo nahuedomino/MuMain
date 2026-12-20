@@ -36,7 +36,7 @@ struct GlobalMarketLabels
     Rml::String tabSearch, tabMyListings, tabSell, tabCollect;
     Rml::String name, search, forMyClass, excellent, ancient, previous, next;
     Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, own, cancel;
-    Rml::String sellHint, price, listButton, announce, announceCost, proceeds, returned, collectAll, close;
+    Rml::String sellHint, price, listButton, announce, proceeds, returned, collectAll, close;
 };
 
 // The market window's model: the shared window frame's fields (window_shell.rml), the tabs and their contents.

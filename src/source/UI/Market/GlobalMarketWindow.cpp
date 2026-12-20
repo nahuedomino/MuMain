@@ -691,7 +691,6 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     labels.RegisterMember("price", &GlobalMarketLabels::price);
     labels.RegisterMember("list_button", &GlobalMarketLabels::listButton);
     labels.RegisterMember("announce", &GlobalMarketLabels::announce);
-    labels.RegisterMember("announce_cost", &GlobalMarketLabels::announceCost);
     labels.RegisterMember("proceeds", &GlobalMarketLabels::proceeds);
     labels.RegisterMember("returned", &GlobalMarketLabels::returned);
     labels.RegisterMember("collect_all", &GlobalMarketLabels::collectAll);
@@ -849,7 +848,6 @@ void CGlobalMarketWindow::SyncLabels()
     labels.price = Text(I18N::Game::MarketPrice);
     labels.listButton = Text(I18N::Game::MarketListButton);
     labels.announce = Text(I18N::Game::MarketAnnounce);
-    labels.announceCost = Text(I18N::Game::MarketAnnounceCost);
     labels.proceeds = Text(I18N::Game::MarketProceeds);
     labels.returned = Text(I18N::Game::MarketReturnedItems);
     labels.collectAll = Text(I18N::Game::MarketCollectAll);

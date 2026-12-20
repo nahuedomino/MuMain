@@ -131,7 +131,7 @@ struct PriceItem
 // The flags of a listing request (03), its last byte.
 enum ListFlag : std::uint8_t
 {
-    // The server runs the player's /post announcing the item (at /post's usual price).
+    // The server runs the player's /post announcing the item.
     ListAnnounce = 1,
 };
 

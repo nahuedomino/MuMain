@@ -118,7 +118,6 @@
 		<div class="gm-note">{{rules_text}}</div>
 		<div class="gm-line">
 			<div class="gm-toggle" data-class-checked="announce" data-event-click="market_toggle('announce')"><span class="gm-check"></span>{{labels.announce}}</div>
-			<span class="gm-muted">{{labels.announce_cost}}</span>
 		</div>
 		<div class="gm-line gm-center">
 			<div class="btn gm-wide-btn" data-class-disabled="!has_sell_item" data-event-click="market_list">{{labels.list_button}}</div>

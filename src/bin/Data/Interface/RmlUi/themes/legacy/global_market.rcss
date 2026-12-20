@@ -128,7 +128,6 @@
 	color: token(text-muted);
 }
 .gm-toggle.checked { color: token(accent-gold); }
-.gm-muted { color: token(text-muted); }
 /* A toggle's box: empty, or filled while it is on. */
 .gm-check {
 	display: inline-block;
