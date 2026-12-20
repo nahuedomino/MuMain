@@ -1087,8 +1087,9 @@ void CGlobalMarketWindow::SyncCollection()
             ITEM item{};
             const std::wstring name =
                 UI::Market::MakeItem(returned.item, item) ? UI::Market::ItemLabel(item) : std::wstring(L"?");
-            const wchar_t* format = returned.status == ReturnStatus::Expired ? I18N::Game::MarketReturnedExpired
-                                                                             : I18N::Game::MarketReturnedCancelled;
+            const wchar_t* format = returned.status == ReturnStatus::Expired  ? I18N::Game::MarketReturnedExpired
+                                    : returned.status == ReturnStatus::Bought ? I18N::Game::MarketReturnedBought
+                                                                              : I18N::Game::MarketReturnedCancelled;
             model.returnedLines.push_back(Text(Format(format, name.c_str())));
         }
     }

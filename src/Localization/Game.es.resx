@@ -9412,13 +9412,16 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Ganancias</value>
   </data>
   <data name="MarketReturnedItems" xml:space="preserve">
-    <value>Objetos devueltos</value>
+    <value>Objetos para retirar</value>
   </data>
   <data name="MarketReturnedCancelled" xml:space="preserve">
     <value>%ls (cancelado)</value>
   </data>
   <data name="MarketReturnedExpired" xml:space="preserve">
     <value>%ls (vencido)</value>
+  </data>
+  <data name="MarketReturnedBought" xml:space="preserve">
+    <value>%ls (comprado)</value>
   </data>
   <data name="MarketNothingToCollectYet" xml:space="preserve">
     <value>No hay nada para cobrar.</value>
@@ -9430,7 +9433,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Objeto publicado.</value>
   </data>
   <data name="MarketBought" xml:space="preserve">
-    <value>Compra realizada.</value>
+    <value>Comprado. Retiralo con Julia, la encargada del mercado.</value>
   </data>
   <data name="MarketListingCancelled" xml:space="preserve">
     <value>Publicación cancelada; el objeto te espera en Cobrar.</value>

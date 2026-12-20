@@ -9946,13 +9946,16 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Proceeds</value>
   </data>
   <data name="MarketReturnedItems" xml:space="preserve">
-    <value>Returned items</value>
+    <value>Items to collect</value>
   </data>
   <data name="MarketReturnedCancelled" xml:space="preserve">
     <value>%ls (cancelled)</value>
   </data>
   <data name="MarketReturnedExpired" xml:space="preserve">
     <value>%ls (expired)</value>
+  </data>
+  <data name="MarketReturnedBought" xml:space="preserve">
+    <value>%ls (bought)</value>
   </data>
   <data name="MarketNothingToCollectYet" xml:space="preserve">
     <value>Nothing waiting to be collected.</value>
@@ -9964,7 +9967,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>Item listed.</value>
   </data>
   <data name="MarketBought" xml:space="preserve">
-    <value>Purchase complete.</value>
+    <value>Bought. Collect it from Julia, the market clerk.</value>
   </data>
   <data name="MarketListingCancelled" xml:space="preserve">
     <value>Listing cancelled; the item waits in Collect.</value>
