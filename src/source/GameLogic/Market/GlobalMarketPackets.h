@@ -105,6 +105,8 @@ enum class ReturnStatus : std::uint8_t
 {
     Cancelled = 2,
     Expired = 3,
+    // An item this account bought, waiting at the clerk.
+    Bought = 5,
 };
 
 using ListingId = std::array<std::uint8_t, ListingIdLength>;
@@ -119,6 +121,12 @@ struct Price
     [[nodiscard]] bool IsZen() const
     {
         return group == ZenGroup;
+    }
+
+    // A price's second part: none while its amount is 0.
+    [[nodiscard]] bool IsSet() const
+    {
+        return amount != 0;
     }
 };
 
@@ -165,6 +173,9 @@ struct Listing
     std::uint32_t minutesLeft = 0;
     std::string seller;
     std::vector<std::uint8_t> item;
+    // The price's second part, in another currency (the server sends a jewel part first and zen second); amount 0 for
+    // none. Sent after the rows (and a page's own marks), 7 bytes a row; missing on an older server.
+    Price price2;
     // A listing of the viewer's own account (a page's trailing byte per row; an older server sends none).
     bool own = false;
 };
@@ -204,6 +215,9 @@ struct SoldNotice
     Price price;
     std::uint32_t payout = 0;
     std::vector<std::uint8_t> item;
+    // The second part and its payout; amount 0 for none (also from an older server).
+    Price price2;
+    std::uint32_t payout2 = 0;
 };
 
 struct SearchQuery
@@ -239,9 +253,12 @@ struct SearchQuery
 [[nodiscard]] std::vector<std::uint8_t> BuildRequest(RequestType type);
 [[nodiscard]] std::vector<std::uint8_t> BuildSearchRequest(const SearchQuery& query);
 // The flags byte (ListFlag) is always sent: 0 or ListAnnounce.
+// The second part (price2) is always sent, amount 0 for none.
 [[nodiscard]] std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price,
-                                                         bool announce = false);
-[[nodiscard]] std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice);
+                                                         bool announce = false, const Price& price2 = {0, ZenGroup, 0});
+// The amounts of both parts the player saw (shownPrice2 0 for none); the server refuses a changed price.
+[[nodiscard]] std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice,
+                                                        std::uint32_t shownPrice2 = 0);
 [[nodiscard]] std::vector<std::uint8_t> BuildCancelRequest(const ListingId& id);
 // C1 06 FB 10 <a> <b>: the ISO 639-1 code of the UI language (ToLanguageCode).
 [[nodiscard]] std::vector<std::uint8_t> BuildLanguageRequest(std::string_view locale);

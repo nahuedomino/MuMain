@@ -218,6 +218,47 @@ TEST_CASE("A search page marks the viewer's own listings after its rows [market]
     CHECK(other->rows[1].own);
 }
 
+TEST_CASE("A page and the own listings give each row's second price part after the rows [market][packets]")
+{
+    // A page: the rows, the own marks, then 7 bytes a row (price, group, number; 0 = no second part).
+    const auto page = ParsePage(ServerPacket(0x07)
+                                    .Little(0, 2)
+                                    .Little(2, 4)
+                                    .Byte(2)
+                                    .Row(1, 1, 12, 15, 60, "A", Kris)
+                                    .Row(2, 3, 14, 13, 60, "B", Kris)
+                                    .Byte(0)
+                                    .Byte(1)
+                                    .Little(5000000, 4)
+                                    .Byte(ZenGroup)
+                                    .Little(0, 2)
+                                    .Little(0, 4)
+                                    .Byte(ZenGroup)
+                                    .Little(0, 2)
+                                    .Finish());
+    REQUIRE(page.has_value());
+    REQUIRE(page->rows.size() == 2);
+    CHECK(page->rows[0].price2.IsSet());
+    CHECK(page->rows[0].price2.amount == 5000000);
+    CHECK(page->rows[0].price2.IsZen());
+    CHECK(page->rows[1].own);
+    CHECK_FALSE(page->rows[1].price2.IsSet());
+
+    // The own listings: the rows, then the same 7 bytes a row.
+    const auto own = ParseOwnListings(
+        ServerPacket(0x08).Byte(1).Row(7, 1, 14, 13, 60, "Me", Kris).Little(2, 4).Byte(14).Little(14, 2).Finish());
+    REQUIRE(own.has_value());
+    REQUIRE(own->size() == 1);
+    CHECK((*own)[0].price2.amount == 2);
+    CHECK((*own)[0].price2.group == 14);
+    CHECK((*own)[0].price2.number == 14);
+
+    // An older server sends no second parts: none.
+    const auto older = ParseOwnListings(ServerPacket(0x08).Byte(1).Row(7, 1, 14, 13, 60, "Me", Kris).Finish());
+    REQUIRE(older.has_value());
+    CHECK_FALSE((*older)[0].price2.IsSet());
+}
+
 TEST_CASE("The own listings are rows without a page [market][packets]")
 {
     const auto none = ParseOwnListings(ServerPacket(0x08).Byte(0).Finish());
@@ -265,6 +306,14 @@ TEST_CASE("The collection box gives the credits per currency and the returned it
     CHECK(collection->returned[1].id[0] == 50);
     CHECK(collection->returned[1].status == ReturnStatus::Expired);
     CHECK(collection->returned[1].item == ExcellentSword);
+
+    // An item this account bought waits here too (status 5).
+    const auto bought = ParseCollection(ServerPacket(0x09).Byte(0).Byte(1).Id(60).Byte(5).Item(Kris).Finish());
+    REQUIRE(bought.has_value());
+    CHECK(bought->credits.empty());
+    REQUIRE(bought->returned.size() == 1);
+    CHECK(bought->returned[0].status == ReturnStatus::Bought);
+    CHECK(bought->returned[0].item == Kris);
 }
 
 TEST_CASE("The result and the sold notice [market][packets]")
@@ -283,6 +332,25 @@ TEST_CASE("The result and the sold notice [market][packets]")
     CHECK(sold->price.IsZen());
     CHECK(sold->payout == 950000);
     CHECK(sold->item == Kris);
+    CHECK_FALSE(sold->price2.IsSet()); // an older server: no second part
+
+    // After the item: the second part and its payout.
+    const auto two = ParseSold(ServerPacket(0x0B)
+                                   .Little(1, 4)
+                                   .Byte(12)
+                                   .Little(15, 2)
+                                   .Little(1, 4)
+                                   .Item(Kris)
+                                   .Little(5000000, 4)
+                                   .Byte(ZenGroup)
+                                   .Little(0, 2)
+                                   .Little(4750000, 4)
+                                   .Finish());
+    REQUIRE(two.has_value());
+    CHECK(two->price.group == 12);
+    CHECK(two->price2.amount == 5000000);
+    CHECK(two->price2.IsZen());
+    CHECK(two->payout2 == 4750000);
 }
 
 TEST_CASE("Cut, foreign and overlong packets are refused [market][packets]")
@@ -335,21 +403,29 @@ TEST_CASE("The requests are C1 FB packets with little endian payloads [market][p
     const Bytes anything = BuildSearchRequest(SearchQuery{});
     CHECK(anything == Bytes{0xC1, 18, 0xFB, 0x02, 0, 0, 0, 0, 0, AnyClass, 0, 0, 0, 0, 0, 0, 0, 0});
 
-    // The last byte is the flags: 0, or 1 to announce the listing with /post.
+    // slot, price, group, number, the flags (1 = announce with /post), then the second part, always (0 = none).
     CHECK(BuildListRequest(14, Price{2000000000u, ZenGroup, 0}) ==
-          Bytes{0xC1, 13, 0xFB, 0x03, 14, 0x00, 0x94, 0x35, 0x77, 0xFF, 0, 0, 0});
-    CHECK(BuildListRequest(20, Price{30, 14, 22}) == Bytes{0xC1, 13, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 0});
-    CHECK(BuildListRequest(20, Price{30, 14, 22}, true) == Bytes{0xC1, 13, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 1});
+          Bytes{0xC1, 20, 0xFB, 0x03, 14, 0x00, 0x94, 0x35, 0x77, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0, 0});
+    CHECK(BuildListRequest(20, Price{30, 14, 22}) ==
+          Bytes{0xC1, 20, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 0, 0, 0, 0, 0, 0xFF, 0, 0});
+    CHECK(BuildListRequest(20, Price{30, 14, 22}, true) ==
+          Bytes{0xC1, 20, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 1, 0, 0, 0, 0, 0xFF, 0, 0});
+    // 1 Chaos + 5,000,000 zen.
+    CHECK(BuildListRequest(20, Price{1, 12, 15}, false, Price{5000000, ZenGroup, 0}) ==
+          Bytes{0xC1, 20, 0xFB, 0x03, 20, 1, 0, 0, 0, 12, 15, 0, 0, 0x40, 0x4B, 0x4C, 0x00, 0xFF, 0, 0});
 
     ListingId id{};
     for (std::uint8_t i = 0; i < ListingIdLength; ++i)
         id[i] = static_cast<std::uint8_t>(0xA0 + i);
+    // The id, the shown price and the shown second part (0 for none).
     const Bytes buy = BuildBuyRequest(id, 1500000);
-    REQUIRE(buy.size() == 24);
-    CHECK(buy[1] == 24);
+    REQUIRE(buy.size() == 28);
+    CHECK(buy[1] == 28);
     CHECK(buy[3] == 0x04);
     CHECK(std::memcmp(buy.data() + 4, id.data(), id.size()) == 0);
-    CHECK(Bytes(buy.begin() + 20, buy.end()) == Bytes{0x60, 0xE3, 0x16, 0x00});
+    CHECK(Bytes(buy.begin() + 20, buy.end()) == Bytes{0x60, 0xE3, 0x16, 0x00, 0, 0, 0, 0});
+    const Bytes buyTwo = BuildBuyRequest(id, 1, 5000000);
+    CHECK(Bytes(buyTwo.begin() + 20, buyTwo.end()) == Bytes{1, 0, 0, 0, 0x40, 0x4B, 0x4C, 0x00});
 
     const Bytes cancel = BuildCancelRequest(id);
     REQUIRE(cancel.size() == 20);

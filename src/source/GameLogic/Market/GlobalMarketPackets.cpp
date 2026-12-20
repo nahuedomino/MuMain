@@ -91,6 +91,16 @@ public:
         return UInt32(price.amount) && Byte(price.group) && UInt16(price.number);
     }
 
+    // An optional trailing field: false, with `price` untouched, when the body ends before it.
+    bool OptionalPrice(Market::Price& price)
+    {
+        Market::Price read;
+        if (!Price(read))
+            return false;
+        price = read;
+        return true;
+    }
+
 private:
     bool Has(std::size_t count) const
     {
@@ -129,6 +139,16 @@ bool ReadListing(Reader& reader, Listing& listing)
 {
     return reader.Id(listing.id) && reader.Price(listing.price) && reader.UInt32(listing.minutesLeft) &&
            reader.Name(SellerNameLength, listing.seller) && reader.Item(listing.item);
+}
+
+// The second parts after the rows, 7 bytes a row in their order; an older server sends none.
+void ReadSecondPrices(Reader& reader, std::vector<Listing>& listings)
+{
+    for (Listing& listing : listings)
+    {
+        if (!reader.OptionalPrice(listing.price2))
+            return;
+    }
 }
 
 bool ReadListings(Reader& reader, std::vector<Listing>& listings)
@@ -248,10 +268,11 @@ std::optional<Page> ParsePage(std::span<const std::uint8_t> packet)
     {
         std::uint8_t own = 0;
         if (!reader.Byte(own))
-            break;
+            return page;
         row.own = own == 1;
     }
 
+    ReadSecondPrices(reader, page.rows);
     return page;
 }
 
@@ -266,6 +287,7 @@ std::optional<std::vector<Listing>> ParseOwnListings(std::span<const std::uint8_
     if (!ReadListings(reader, listings))
         return std::nullopt;
 
+    ReadSecondPrices(reader, listings);
     return listings;
 }
 
@@ -324,6 +346,15 @@ std::optional<SoldNotice> ParseSold(std::span<const std::uint8_t> packet)
     if (!reader.Price(notice.price) || !reader.UInt32(notice.payout) || !reader.Item(notice.item))
         return std::nullopt;
 
+    // The second part and its payout; an older server sends neither.
+    Price price2;
+    std::uint32_t payout2 = 0;
+    if (reader.OptionalPrice(price2) && reader.UInt32(payout2))
+    {
+        notice.price2 = price2;
+        notice.payout2 = payout2;
+    }
+
     return notice;
 }
 
@@ -350,7 +381,8 @@ std::vector<std::uint8_t> BuildSearchRequest(const SearchQuery& query)
         .Finish();
 }
 
-std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price, bool announce)
+std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price, bool announce,
+                                           const Price& price2)
 {
     return Writer(RequestType::List)
         .Byte(inventorySlot)
@@ -358,12 +390,15 @@ std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Pri
         .Byte(price.group)
         .UInt16(price.number)
         .Byte(announce ? ListAnnounce : 0)
+        .UInt32(price2.amount)
+        .Byte(price2.group)
+        .UInt16(price2.number)
         .Finish();
 }
 
-std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice)
+std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice, std::uint32_t shownPrice2)
 {
-    return Writer(RequestType::Buy).Id(id).UInt32(shownPrice).Finish();
+    return Writer(RequestType::Buy).Id(id).UInt32(shownPrice).UInt32(shownPrice2).Finish();
 }
 
 std::vector<std::uint8_t> BuildLanguageRequest(std::string_view locale)
