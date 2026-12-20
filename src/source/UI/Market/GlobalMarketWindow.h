@@ -1,0 +1,191 @@
+#pragma once
+
+#include "GameLogic/Market/GlobalMarketPackets.h"
+#include "UI/Core/WindowManager.h"
+#include "UI/RmlBridge/RmlThemedView.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace Rml
+{
+class Element;
+}
+
+namespace mu::ui::window
+{
+// A listing row of the search or of the own listings.
+struct GlobalMarketRowEntry
+{
+    Rml::String name;
+    // "excellent", "ancient" or "" -- the theme colours the name.
+    Rml::String quality;
+    Rml::String price;
+    Rml::String seller;
+    Rml::String timeLeft;
+};
+
+// The fixed texts, built once per opening in the player's language.
+struct GlobalMarketLabels
+{
+    Rml::String tabSearch, tabMyListings, tabSell, tabCollect;
+    Rml::String name, search, forMyClass, excellent, ancient, previous, next;
+    Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, cancel;
+    Rml::String clerkOnly, sellHint, price, listButton, proceeds, returned, collectAll, close;
+};
+
+// The market window's model: the shared window frame's fields (window_shell.rml), the tabs and their contents.
+struct GlobalMarketRmlModel
+{
+    bool positioned = false;
+    float rootX = 0.f;
+    float rootY = 0.f;
+    bool hasTitle = true;
+    Rml::String title;
+    GlobalMarketLabels labels;
+
+    int tab = 0;
+    bool atClerk = false;
+    Rml::String message;
+    bool messageError = false;
+
+    // Search.
+    Rml::String searchName;
+    Rml::String categoryText, sortText, currencyText;
+    bool forMyClass = false, onlyExcellent = false, onlyAncient = false;
+    std::vector<GlobalMarketRowEntry> rows;
+    Rml::String pageText;
+    bool canPrevious = false, canNext = false;
+
+    // My listings.
+    std::vector<GlobalMarketRowEntry> ownRows;
+    Rml::String ownEmptyText;
+
+    // Sell.
+    bool hasSellItem = false;
+    Rml::String sellItemName, sellItemQuality;
+    Rml::String sellPrice;
+    Rml::String sellCurrencyText, feeText, payoutText, rulesText;
+
+    // Collect.
+    std::vector<Rml::String> creditLines, returnedLines;
+    Rml::String collectionEmptyText;
+};
+
+// MU Volta: the global market. The Y key opens it anywhere to search and buy; at the market clerk (NPC 547) the server
+// opens it with selling and collecting too. Requests go to the server through UI::Market (GlobalMarketUpdates.h);
+// its answers arrive in GameLogic::Market::CurrentMarket(). A window in the shared frame (window_shell.rml), dragged
+// by any part that is not a control. An item to sell is picked up in the inventory and dropped on the sell box.
+class CGlobalMarketWindow : public CObject
+{
+public:
+    enum Tab
+    {
+        TAB_SEARCH = 0,
+        TAB_MY_LISTINGS,
+        TAB_SELL,
+        TAB_COLLECT,
+    };
+
+    CGlobalMarketWindow() = default;
+    virtual ~CGlobalMarketWindow();
+
+    bool Create(CManager* pNewUIMng);
+    void Release();
+
+    bool UpdateMouseEvent() override;
+    bool UpdateKeyEvent() override;
+    bool Update() override;
+    bool Render() override;
+    // Enter searches and Esc closes while the name or price is typed.
+    bool TakesTypingFrom(const Rml::ElementDocument* document) const override;
+
+    float GetLayerDepth() override;
+    float GetKeyEventOrder() override;
+
+    void OpenningProcess();
+    void ClosingProcess();
+
+private:
+    // What the last request was, so a success reads as what happened and the lists refresh.
+    enum class PendingAction
+    {
+        None,
+        Buy,
+        List,
+        Cancel,
+        Collect,
+    };
+
+    // The item chosen to sell: its inventory slot and a copy for its name.
+    struct SellItem
+    {
+        std::uint8_t slot = 0;
+        ITEM item{};
+    };
+
+    void Close();
+    void SelectTab(int tab);
+    void Search(std::uint16_t page);
+    void ChangePage(int delta);
+    void CycleOption(const Rml::String& option);
+    void ToggleOption(const Rml::String& option);
+    void AskBuy(int row);
+    void AskCancel(int row);
+    void TakePickedItem();
+    void AskList();
+    void Collect();
+    void SetHoveredRow(Rml::Element* element, const std::vector<GameLogic::Market::Listing>* listings, int row);
+
+    [[nodiscard]] GameLogic::Market::SearchQuery BuildQuery(std::uint16_t page) const;
+    [[nodiscard]] std::optional<GameLogic::Market::Price> TypedSellPrice() const;
+    [[nodiscard]] GameLogic::Market::Price SellCurrency() const;
+    [[nodiscard]] bool IsTypingHere() const;
+
+    void SyncRmlModel();
+    void SyncLabels();
+    void SyncServerAnswers();
+    void SyncResult();
+    void SyncSearchRows();
+    void SyncOwnRows();
+    void SyncCollection();
+    void SyncSellBox();
+    void SetMessage(const std::wstring& text, bool error);
+
+    void OnRmlBuilt();
+    void BindRmlModel(Rml::DataModelConstructor& c, GlobalMarketRmlModel& model);
+    void BindEvents(Rml::DataModelConstructor& c);
+    UI::RmlBridge::ThemedView<GlobalMarketRmlModel> m_RmlView{
+        "global_market",
+        [this](Rml::DataModelConstructor& c, GlobalMarketRmlModel& model) { BindRmlModel(c, model); },
+        {{"Data/Interface/RmlUi/global_market.rml"}},
+        {.afterBuild = [this] { OnRmlBuilt(); }, .beforeUnload = [this] { ForgetElements(); }}};
+    void ForgetElements();
+
+    CManager* m_pNewUIMng = nullptr;
+    bool m_LabelsBuilt = false;
+    std::uint32_t m_SeenRevision = 0;
+    std::uint32_t m_SeenResultCount = 0;
+    PendingAction m_PendingAction = PendingAction::None;
+
+    // Search filters (the model shows their texts).
+    int m_CategoryGroup = -1;
+    GameLogic::Market::Sort m_Sort = GameLogic::Market::Sort::Newest;
+    GameLogic::Market::CurrencyFilter m_CurrencyFilter = GameLogic::Market::CurrencyFilter::Any;
+    std::uint16_t m_Page = 0;
+
+    std::optional<SellItem> m_SellItem;
+    // 0 = Zen, n = the server's price item n - 1.
+    int m_SellCurrency = 0;
+    Rml::String m_ShownSellPrice;
+    int m_ShownSellCurrency = -1;
+
+    // The row under the pointer, for the item tooltip.
+    Rml::Element* m_pHoveredRowEl = nullptr;
+    std::optional<ITEM> m_HoveredItem;
+
+    Rml::Element* m_pPanelEl = nullptr;
+};
+} // namespace mu::ui::window

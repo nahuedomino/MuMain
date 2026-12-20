@@ -44,6 +44,7 @@
 #include "UI/HUD/MuHelperBar.h"
 #include "UI/Dialogs/HelpWindow.h"
 #include "UI/Dialogs/EventScheduleWindow.h"
+#include "UI/Market/GlobalMarketWindow.h"
 #include "UI/Dialogs/ChatCommandWindow.h"
 #include "UI/Inventory/ItemExplanationWindow.h"
 #include "UI/Inventory/SetItemExplanation.h"
@@ -189,6 +190,7 @@ namespace mu::ui::window
         COptionWindow* m_pNewOptionWindow;
         CHelpWindow* m_pNewHelpWindow;
         CEventScheduleWindow* m_pEventScheduleWindow;
+        CGlobalMarketWindow* m_pGlobalMarketWindow;
         CChatCommandWindow* m_pNewChatCommandWindow;
         CItemExplanationWindow* m_pNewItemExplanationWindow;
         CSetItemExplanation* m_pNewSetItemExplanation;

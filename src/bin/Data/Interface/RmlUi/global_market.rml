@@ -1,0 +1,112 @@
+<rml>
+<head>
+	<title>Global Market</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="global_market.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- MU Volta: the global market (CGlobalMarketWindow) on the Y key and at the market clerk, in the shared window frame
+     (window_shell.rml) like the event schedule: screen-centered, dragged by any part that is not a control, closed
+     with its button, Esc or Y. Tabs: Search (anywhere), My listings, and at the clerk Sell and Collect. Tab pages are
+     hidden, not removed, so their elements stay while the window is open. A row shows the item's tooltip while the
+     pointer is over it (drawn by C++). -->
+<body template="window_shell" data-model="global_market">
+	<div class="gm-tabs">
+		<div class="btn gm-tab" data-class-active="tab == 0" data-event-click="market_tab(0)">{{labels.tab_search}}</div>
+		<div class="btn gm-tab" data-class-active="tab == 1" data-event-click="market_tab(1)">{{labels.tab_my_listings}}</div>
+		<div class="btn gm-tab" data-class-hidden="!at_clerk" data-class-active="tab == 2" data-event-click="market_tab(2)">{{labels.tab_sell}}</div>
+		<div class="btn gm-tab" data-class-hidden="!at_clerk" data-class-active="tab == 3" data-event-click="market_tab(3)">{{labels.tab_collect}}</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 0">
+		<div class="gm-line">
+			<span class="gm-label">{{labels.name}}</span>
+			<input id="gm_name" type="text" class="text-field gm-name-field" data-value="search_name" maxlength="20"/>
+			<div class="btn gm-small-btn" data-event-click="market_search">{{labels.search}}</div>
+		</div>
+		<div class="gm-line">
+			<div class="btn gm-cycle" data-event-click="market_cycle('category')">{{category_text}}</div>
+			<div class="btn gm-cycle" data-event-click="market_cycle('sort')">{{sort_text}}</div>
+			<div class="btn gm-cycle" data-event-click="market_cycle('currency')">{{currency_text}}</div>
+		</div>
+		<div class="gm-line">
+			<div class="gm-toggle" data-class-checked="for_my_class" data-event-click="market_toggle('my_class')">{{labels.for_my_class}}</div>
+			<div class="gm-toggle" data-class-checked="only_excellent" data-event-click="market_toggle('excellent')">{{labels.excellent}}</div>
+			<div class="gm-toggle" data-class-checked="only_ancient" data-event-click="market_toggle('ancient')">{{labels.ancient}}</div>
+		</div>
+		<div class="gm-row gm-header">
+			<div class="gm-cell gm-item">{{labels.column_item}}</div>
+			<div class="gm-cell gm-price">{{labels.column_price}}</div>
+			<div class="gm-cell gm-seller">{{labels.column_seller}}</div>
+			<div class="gm-cell gm-time">{{labels.column_time_left}}</div>
+		</div>
+		<div class="gm-rows scroll-pane">
+			<div class="gm-row" data-for="row, i : rows" data-event-mouseover="market_hover(0, i)">
+				<div class="gm-cell gm-item" data-class-excellent="row.quality == 'excellent'" data-class-ancient="row.quality == 'ancient'">{{row.name}}</div>
+				<div class="gm-cell gm-price">{{row.price}}</div>
+				<div class="gm-cell gm-seller">{{row.seller}}</div>
+				<div class="gm-cell gm-time">{{row.time_left}}</div>
+				<div class="btn gm-row-btn" data-event-click="market_buy(i)">{{labels.buy}}</div>
+			</div>
+		</div>
+		<div class="gm-line gm-pager">
+			<div class="btn gm-small-btn" data-class-disabled="!can_previous" data-event-click="market_page(-1)">{{labels.previous}}</div>
+			<span class="gm-page-text">{{page_text}}</span>
+			<div class="btn gm-small-btn" data-class-disabled="!can_next" data-event-click="market_page(1)">{{labels.next}}</div>
+		</div>
+		<div class="gm-note" data-class-hidden="at_clerk">{{labels.clerk_only}}</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 1">
+		<div class="gm-row gm-header">
+			<div class="gm-cell gm-item">{{labels.column_item}}</div>
+			<div class="gm-cell gm-price">{{labels.column_price}}</div>
+			<div class="gm-cell gm-time">{{labels.column_time_left}}</div>
+		</div>
+		<div class="gm-rows scroll-pane">
+			<div class="gm-row" data-for="row, i : own_rows" data-event-mouseover="market_hover(1, i)">
+				<div class="gm-cell gm-item" data-class-excellent="row.quality == 'excellent'" data-class-ancient="row.quality == 'ancient'">{{row.name}}</div>
+				<div class="gm-cell gm-price">{{row.price}}</div>
+				<div class="gm-cell gm-time">{{row.time_left}}</div>
+				<div class="btn gm-row-btn" data-event-click="market_cancel(i)">{{labels.cancel}}</div>
+			</div>
+		</div>
+		<div class="gm-note">{{own_empty_text}}</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 2">
+		<div id="gm_sell_box" class="gm-sell-box">
+			<div class="gm-sell-item" data-class-hidden="!has_sell_item"
+			     data-class-excellent="sell_item_quality == 'excellent'" data-class-ancient="sell_item_quality == 'ancient'">{{sell_item_name}}</div>
+			<div class="gm-sell-hint" data-class-hidden="has_sell_item">{{labels.sell_hint}}</div>
+		</div>
+		<div class="gm-line">
+			<span class="gm-label">{{labels.price}}</span>
+			<input id="gm_price" type="text" class="text-field text-field--numeric gm-price-field" data-value="sell_price" maxlength="10"/>
+			<div class="btn gm-cycle" data-event-click="market_cycle('sell_currency')">{{sell_currency_text}}</div>
+		</div>
+		<div class="gm-note">{{fee_text}}</div>
+		<div class="gm-note">{{payout_text}}</div>
+		<div class="gm-note">{{rules_text}}</div>
+		<div class="gm-line gm-center">
+			<div class="btn gm-wide-btn" data-class-disabled="!has_sell_item" data-event-click="market_list">{{labels.list_button}}</div>
+		</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 3">
+		<div class="gm-heading">{{labels.proceeds}}</div>
+		<div class="gm-note" data-for="line : credit_lines">{{line}}</div>
+		<div class="gm-heading">{{labels.returned}}</div>
+		<div class="gm-note" data-for="line : returned_lines">{{line}}</div>
+		<div class="gm-note">{{collection_empty_text}}</div>
+		<div class="gm-line gm-center">
+			<div class="btn gm-wide-btn" data-event-click="market_collect">{{labels.collect_all}}</div>
+		</div>
+	</div>
+
+	<div class="gm-message" data-class-error="message_error">{{message}}</div>
+	<div class="gm-line gm-center">
+		<div class="btn gm-wide-btn" data-event-click="market_close">{{labels.close}}</div>
+	</div>
+</body>
+</rml>

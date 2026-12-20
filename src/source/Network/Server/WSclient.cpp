@@ -149,6 +149,7 @@ using namespace mu::ui::window;
 #include "Network/RoundTripMeter.h"
 #include "GameLogic/Buffs/BuffCountdown.h"
 #include "GameLogic/Events/EventSchedule.h"
+#include "UI/Market/GlobalMarketUpdates.h"
 #include "GameLogic/Monsters/BossHealthBar.h"
 #include "GameLogic/Monsters/BossDamageRanking.h"
 #include "GameLogic/Combat/PvpMode.h"
@@ -14512,6 +14513,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             {
                 GameLogic::BossDamageRanking::Current().Apply(std::move(*ranking), GetTickCount64());
             }
+            break;
+        default:
+            // The global market's answers (C2 FA 06-0B).
+            UI::Market::ReceiveResponse(received_span);
             break;
         }
     }

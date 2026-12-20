@@ -19,8 +19,8 @@ TEST_CASE("help key page: heading, F1-F4, engine hotkeys, then the shipped keys 
 {
     const auto lines = UI::Help::BuildPage(UI::Help::KeyFunctionPage);
 
-    // Spacer, heading, spacer, 4 + 6 + 15 key rows, spacer -- the original's TextList.
-    REQUIRE(lines.size() == 30);
+    // Spacer, heading, spacer, 4 + 8 + 15 key rows, spacer -- the original's TextList.
+    REQUIRE(lines.size() == 31);
     CHECK(lines.front().halfSpacer);
     CHECK(lines[2].halfSpacer);
     CHECK(lines.back().halfSpacer);
@@ -33,8 +33,9 @@ TEST_CASE("help key page: heading, F1-F4, engine hotkeys, then the shipped keys 
     CHECK(lines[7].text == I18N::Game::F8ToggleMonsterHPBar);
     CHECK(lines[12].text == I18N::Game::JToggleChatCommands);
     CHECK(lines[13].text == I18N::Game::HEventSchedule);
-    CHECK(lines[14].text == I18N::Game::EnterChattingMode);
-    CHECK(lines[28].text == I18N::Game::PrintScreenSaveScreenshots);
+    CHECK(lines[14].text == I18N::Game::YGlobalMarket);
+    CHECK(lines[15].text == I18N::Game::EnterChattingMode);
+    CHECK(lines[29].text == I18N::Game::PrintScreenSaveScreenshots);
 }
 
 TEST_CASE("help chat page: heading and the sixteen chat rows [ui][help]")

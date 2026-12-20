@@ -1,0 +1,952 @@
+#include "stdafx.h"
+#include "UI/Market/GlobalMarketWindow.h"
+
+#include "Audio/DSPlaySound.h"
+#include "Character/CharacterManager.h"
+#include "Core/Utilities/StringUtils.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "GameLogic/Market/GlobalMarketState.h"
+#include "GameLogic/Market/MarketPricing.h"
+#include "I18N/All.h"
+#include "Network/Server/WSclient.h"
+#include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/GenericConfirmDialog.h"
+#include "UI/Inventory/InventoryContents.h"
+#include "UI/Inventory/InventoryCtrl.h"
+#include "UI/Market/GlobalMarketUpdates.h"
+#include "UI/Market/MarketTexts.h"
+#include "UI/RmlBridge/RmlDocumentVisibility.h"
+#include "UI/RmlBridge/RmlDraggable.h"
+#include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/RmlBridge/RmlNumericInputFilter.h"
+#include "UI/RmlBridge/RmlPointer.h"
+
+#include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Event.h>
+
+#include <algorithm>
+#include <limits>
+#include <utility>
+
+using namespace mu::ui::window;
+using namespace GameLogic::Market;
+
+namespace
+{
+constexpr int LastItemGroup = 15;
+constexpr int SortCount = 3;
+constexpr int CurrencyFilterCount = 3;
+constexpr std::size_t TextBufferSize = 512;
+// The price field's maxlength (global_market.rml).
+constexpr std::size_t MaximumPriceDigits = 10;
+constexpr const wchar_t* DropDownMark = L" ▼";
+
+// The server's character class numbers (OpenMU CharacterClass.Number), as the class filter takes them.
+constexpr SERVER_CLASS_TYPE ServerClasses[] = {
+    DarkWizard,  SoulMaster, GrandMaster,    DarkKnight,      BladeKnight, BladeMaster,
+    FairyElf,    MuseElf,    HighElf,        MagicGladiator,  DuelMaster,  DarkLord,
+    LordEmperor, Summoner,   BloodySummoner, DimensionMaster, RageFighter, FistMaster,
+};
+
+std::string Text(const wchar_t* text)
+{
+    return StringUtils::WideToNarrow(text);
+}
+
+std::string Text(const std::wstring& text)
+{
+    return StringUtils::WideToNarrow(text.c_str());
+}
+
+template <typename... Args> std::wstring Format(const wchar_t* format, Args... args)
+{
+    wchar_t buffer[TextBufferSize] = {};
+    mu_swprintf(buffer, format, args...);
+    return buffer;
+}
+
+// The hero's class as the server numbers it; any class if it isn't known.
+std::uint8_t HeroServerClass()
+{
+    for (const SERVER_CLASS_TYPE serverClass : ServerClasses)
+    {
+        if (gCharacterManager.ChangeServerClassTypeToClientClassType(serverClass) == Hero->Class)
+            return static_cast<std::uint8_t>(serverClass);
+    }
+
+    return AnyClass;
+}
+
+const wchar_t* SortText(Sort sort)
+{
+    switch (sort)
+    {
+    case Sort::PriceAscending:
+        return I18N::Game::MarketSortCheapest;
+    case Sort::PriceDescending:
+        return I18N::Game::MarketSortMostExpensive;
+    case Sort::Newest:
+        break;
+    }
+
+    return I18N::Game::MarketSortNewest;
+}
+
+const wchar_t* CurrencyFilterText(CurrencyFilter filter)
+{
+    switch (filter)
+    {
+    case CurrencyFilter::Zen:
+        return I18N::Game::MarketZenOnly;
+    case CurrencyFilter::Items:
+        return I18N::Game::MarketJewelsOnly;
+    case CurrencyFilter::Any:
+        break;
+    }
+
+    return I18N::Game::MarketAnyCurrency;
+}
+
+Rml::String Quality(const ITEM& item)
+{
+    if (item.AncientDiscriminator != 0)
+        return "ancient";
+    if (item.ExcellentFlags != 0)
+        return "excellent";
+    return "";
+}
+
+GlobalMarketRowEntry RowOf(const Listing& listing)
+{
+    GlobalMarketRowEntry row;
+    ITEM item{};
+    if (UI::Market::MakeItem(listing.item, item))
+    {
+        row.name = Text(UI::Market::ItemLabel(item));
+        row.quality = Quality(item);
+    }
+
+    row.price = Text(UI::Market::FormatPrice(listing.price));
+    row.seller = listing.seller;
+    row.timeLeft = Text(UI::Market::FormatTimeLeft(listing.minutesLeft));
+    return row;
+}
+
+std::vector<GlobalMarketRowEntry> RowsOf(const std::vector<Listing>& listings)
+{
+    std::vector<GlobalMarketRowEntry> rows;
+    rows.reserve(listings.size());
+    for (const Listing& listing : listings)
+        rows.push_back(RowOf(listing));
+    return rows;
+}
+
+bool IsSellableSlot(int index)
+{
+    return index >= MAX_EQUIPMENT_INDEX && index < MAX_MY_INVENTORY_EX_INDEX &&
+           index <= std::numeric_limits<std::uint8_t>::max();
+}
+
+GenericDialogConfig ConfirmWithItem(const ITEM* item, std::wstring question)
+{
+    GenericDialogConfig config;
+    config.showCancel = true;
+    if (item != nullptr)
+        config.item3D = *item;
+    config.lines = {{std::move(question), true}};
+    config.isValid = [] { return g_pNewUISystem->IsVisible(INTERFACE_GLOBAL_MARKET); };
+    return config;
+}
+} // namespace
+
+CGlobalMarketWindow::~CGlobalMarketWindow()
+{
+    Release();
+}
+
+bool CGlobalMarketWindow::Create(CManager* pNewUIMng)
+{
+    if (pNewUIMng == nullptr)
+        return false;
+
+    m_pNewUIMng = pNewUIMng;
+    m_pNewUIMng->AddUIObj(INTERFACE_GLOBAL_MARKET, this);
+    m_RmlView.Ensure();
+    Show(false);
+    return true;
+}
+
+void CGlobalMarketWindow::Release()
+{
+    if (m_pNewUIMng)
+    {
+        m_pNewUIMng->RemoveUIObj(this);
+        m_pNewUIMng = nullptr;
+    }
+
+    m_RmlView.Release();
+}
+
+void CGlobalMarketWindow::ForgetElements()
+{
+    m_pPanelEl = nullptr;
+    m_pHoveredRowEl = nullptr;
+}
+
+// Dragged by any part that is not a control for the session, like the event schedule; the position is not saved.
+void CGlobalMarketWindow::OnRmlBuilt()
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    m_pPanelEl = document->GetElementById("panel");
+    UI::RmlBridge::MakeDraggable(document, document, nullptr,
+                                 [document] { UI::RmlBridge::KeepInsideWindow(document); });
+    UI::RmlBridge::AttachNumericInputFilter(document);
+    m_LabelsBuilt = false;
+    m_SeenRevision = 0;
+}
+
+bool CGlobalMarketWindow::UpdateMouseEvent()
+{
+    if (!m_pPanelEl && m_RmlView.Document())
+        m_pPanelEl = m_RmlView.Document()->GetElementById("panel");
+
+    // An item picked up in the inventory and dropped on the sell box is the one to sell.
+    if (IsRelease(VK_LBUTTON) && UI::Inventory::HasPickedItem() && m_RmlView.GetModel().tab == TAB_SELL &&
+        m_RmlView.Document())
+    {
+        if (UI::RmlBridge::IsPointerOver(m_RmlView.Document()->GetElementById("gm_sell_box")))
+        {
+            TakePickedItem();
+            return false;
+        }
+    }
+
+    // Over the window, a click never falls through to the world behind it; the window isn't modal.
+    return !UI::RmlBridge::IsPointerOver(m_pPanelEl);
+}
+
+bool CGlobalMarketWindow::IsTypingHere() const
+{
+    const Rml::ElementDocument* document = m_RmlView.Document();
+    return document != nullptr && RmlUiRuntime::Instance().GetKeyOwningDocument() == document;
+}
+
+bool CGlobalMarketWindow::TakesTypingFrom(const Rml::ElementDocument* document) const
+{
+    return document != nullptr && document == m_RmlView.Document();
+}
+
+bool CGlobalMarketWindow::UpdateKeyEvent()
+{
+    if (!IsVisible())
+        return true;
+
+    if (IsPress(VK_ESCAPE))
+    {
+        Close();
+        return false;
+    }
+
+    if (IsTypingHere())
+    {
+        if (IsPress(VK_RETURN) && m_RmlView.GetModel().tab == TAB_SEARCH)
+        {
+            Search(0);
+            return false;
+        }
+
+        // Typed letters stay in the field: no window's hotkey takes them.
+        return true;
+    }
+
+    if (IsPress('Y'))
+    {
+        Close();
+        return false;
+    }
+
+    return true;
+}
+
+bool CGlobalMarketWindow::Update()
+{
+    // Requests queued while the window is closed too (the hotkey's opening request).
+    UI::Market::SendDueRequest();
+    SyncRmlModel();
+    return true;
+}
+
+bool CGlobalMarketWindow::Render()
+{
+    // The hovered row's item tooltip, the inventory's own (drawn natively every frame, like the quest rewards').
+    if (!IsVisible() || m_pHoveredRowEl == nullptr || !m_HoveredItem || UI::Inventory::HasPickedItem())
+        return true;
+
+    if (!UI::RmlBridge::IsPointerOver(m_pHoveredRowEl))
+        return true;
+
+    Rml::Vector2f offset;
+    Rml::Vector2f size;
+    if (UI::RmlBridge::DrawnBox(*m_pHoveredRowEl, Rml::BoxArea::Border, offset, size))
+        ::RenderItemInfoAtPx(offset.x + size.x / 2, offset.y, &*m_HoveredItem, false);
+
+    return true;
+}
+
+float CGlobalMarketWindow::GetLayerDepth()
+{
+    return 8.3f;
+}
+
+float CGlobalMarketWindow::GetKeyEventOrder()
+{
+    return 10.f;
+}
+
+void CGlobalMarketWindow::OpenningProcess()
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.tab = TAB_SEARCH;
+    model.message.clear();
+    m_PendingAction = PendingAction::None;
+    m_LabelsBuilt = false;
+    m_SeenRevision = 0;
+    m_SeenResultCount = CurrentMarket().resultCount;
+    m_Page = 0;
+    m_SellItem.reset();
+    m_SellCurrency = 0;
+    m_ShownSellCurrency = -1;
+    m_pHoveredRowEl = nullptr;
+    for (const char* field : {"tab", "message"})
+        m_RmlView.MarkDirty(field);
+
+    Search(0);
+}
+
+void CGlobalMarketWindow::ClosingProcess()
+{
+    // At the clerk the server keeps the NPC dialog open until the window closes, as for the other NPC windows.
+    auto& rules = CurrentMarket().rules;
+    if (rules && rules->atClerk)
+    {
+        rules->atClerk = false;
+        SocketClient->ToGameServer()->SendCloseNpcRequest();
+    }
+
+    if (Rml::ElementDocument* document = m_RmlView.Document())
+    {
+        if (Rml::Element* focused = document->GetFocusLeafNode(); focused != nullptr && focused != document)
+            focused->Blur();
+    }
+
+    m_pHoveredRowEl = nullptr;
+    m_HoveredItem.reset();
+    m_SellItem.reset();
+}
+
+void CGlobalMarketWindow::Close()
+{
+    if (g_pNewUISystem->IsVisible(INTERFACE_GLOBAL_MARKET))
+    {
+        g_pNewUISystem->Hide(INTERFACE_GLOBAL_MARKET);
+        PlayBuffer(SOUND_CLICK01);
+    }
+}
+
+void CGlobalMarketWindow::SelectTab(int tab)
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    const bool clerkTab = tab == TAB_SELL || tab == TAB_COLLECT;
+    if (tab < TAB_SEARCH || tab > TAB_COLLECT || (clerkTab && !model.atClerk))
+        return;
+
+    model.tab = tab;
+    m_RmlView.MarkDirty("tab");
+    m_pHoveredRowEl = nullptr;
+    PlayBuffer(SOUND_CLICK01);
+
+    if (tab == TAB_MY_LISTINGS)
+        UI::Market::Request(BuildRequest(RequestType::OwnListings));
+    else if (tab == TAB_COLLECT)
+        UI::Market::Request(BuildRequest(RequestType::Collection));
+}
+
+SearchQuery CGlobalMarketWindow::BuildQuery(std::uint16_t page) const
+{
+    const GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    SearchQuery query;
+    query.page = page;
+    query.sort = m_Sort;
+    query.groupMask = m_CategoryGroup >= 0 ? static_cast<std::uint16_t>(1u << m_CategoryGroup) : 0;
+    query.classNumber = model.forMyClass ? HeroServerClass() : AnyClass;
+    query.flags =
+        static_cast<std::uint8_t>((model.onlyExcellent ? OnlyExcellent : 0) | (model.onlyAncient ? OnlyAncient : 0));
+    query.currency = m_CurrencyFilter;
+    query.name = model.searchName;
+    return query;
+}
+
+void CGlobalMarketWindow::Search(std::uint16_t page)
+{
+    m_Page = page;
+    m_pHoveredRowEl = nullptr;
+    UI::Market::Request(BuildSearchRequest(BuildQuery(page)));
+}
+
+void CGlobalMarketWindow::ChangePage(int delta)
+{
+    const auto& page = CurrentMarket().page;
+    if (!page)
+        return;
+
+    const int target = static_cast<int>(page->page) + delta;
+    const int lastPage = page->total == 0 ? 0 : static_cast<int>((page->total - 1) / PageSize);
+    if (target < 0 || target > lastPage)
+        return;
+
+    PlayBuffer(SOUND_CLICK01);
+    Search(static_cast<std::uint16_t>(target));
+}
+
+void CGlobalMarketWindow::CycleOption(const Rml::String& option)
+{
+    PlayBuffer(SOUND_CLICK01);
+    if (option == "sell_currency")
+    {
+        const auto& rules = CurrentMarket().rules;
+        const int count = 1 + (rules ? static_cast<int>(rules->priceItems.size()) : 0);
+        m_SellCurrency = (m_SellCurrency + 1) % count;
+        return;
+    }
+
+    if (option == "category")
+        m_CategoryGroup = m_CategoryGroup >= LastItemGroup ? -1 : m_CategoryGroup + 1;
+    else if (option == "sort")
+        m_Sort = static_cast<Sort>((static_cast<int>(m_Sort) + 1) % SortCount);
+    else if (option == "currency")
+        m_CurrencyFilter = static_cast<CurrencyFilter>((static_cast<int>(m_CurrencyFilter) + 1) % CurrencyFilterCount);
+    else
+        return;
+
+    m_LabelsBuilt = false;
+    Search(0);
+}
+
+void CGlobalMarketWindow::ToggleOption(const Rml::String& option)
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    bool* flag = option == "my_class"    ? &model.forMyClass
+                 : option == "excellent" ? &model.onlyExcellent
+                 : option == "ancient"   ? &model.onlyAncient
+                                         : nullptr;
+    if (flag == nullptr)
+        return;
+
+    *flag = !*flag;
+    for (const char* field : {"for_my_class", "only_excellent", "only_ancient"})
+        m_RmlView.MarkDirty(field);
+    PlayBuffer(SOUND_CLICK01);
+    Search(0);
+}
+
+void CGlobalMarketWindow::AskBuy(int row)
+{
+    const auto& page = CurrentMarket().page;
+    if (!page || row < 0 || row >= static_cast<int>(page->rows.size()))
+        return;
+
+    const Listing listing = page->rows[static_cast<std::size_t>(row)];
+    ITEM item{};
+    const bool hasItem = UI::Market::MakeItem(listing.item, item);
+    const std::wstring name = hasItem ? UI::Market::ItemLabel(item) : std::wstring(L"?");
+    const std::wstring price = UI::Market::FormatPrice(listing.price);
+
+    GenericDialogConfig config =
+        ConfirmWithItem(hasItem ? &item : nullptr, Format(I18N::Game::MarketBuyQuestion, name.c_str(), price.c_str()));
+    config.primaryLabel = I18N::Game::MarketBuy;
+    config.onPrimary = [this, id = listing.id, amount = listing.price.amount]
+    {
+        m_PendingAction = PendingAction::Buy;
+        UI::Market::Request(BuildBuyRequest(id, amount));
+    };
+    g_pGenericConfirmDialog->Show(std::move(config));
+}
+
+void CGlobalMarketWindow::AskCancel(int row)
+{
+    const auto& own = CurrentMarket().ownListings;
+    if (!own || row < 0 || row >= static_cast<int>(own->size()))
+        return;
+
+    const Listing listing = (*own)[static_cast<std::size_t>(row)];
+    ITEM item{};
+    const bool hasItem = UI::Market::MakeItem(listing.item, item);
+    const std::wstring name = hasItem ? UI::Market::ItemLabel(item) : std::wstring(L"?");
+
+    GenericDialogConfig config =
+        ConfirmWithItem(hasItem ? &item : nullptr, Format(I18N::Game::MarketCancelQuestion, name.c_str()));
+    config.onPrimary = [this, id = listing.id]
+    {
+        m_PendingAction = PendingAction::Cancel;
+        UI::Market::Request(BuildCancelRequest(id));
+    };
+    g_pGenericConfirmDialog->Show(std::move(config));
+}
+
+// The held item goes back to its slot at once; the market only remembers the slot. Equipped items can't be sold.
+void CGlobalMarketWindow::TakePickedItem()
+{
+    CPickedItem* picked = CInventoryCtrl::GetPickedItem();
+    if (picked == nullptr || picked->GetItem() == nullptr)
+        return;
+
+    const int index = picked->GetSourceLinealPos();
+    const bool fromInventory = picked->GetSourceStorageType() == STORAGE_TYPE::INVENTORY && IsSellableSlot(index);
+    if (fromInventory)
+        m_SellItem = SellItem{static_cast<std::uint8_t>(index), *picked->GetItem()};
+    else
+        SetMessage(I18N::Game::EquippedItemsCannotBeSoldTakeTheItemOffFirst, true);
+
+    CInventoryCtrl::BackupPickedItem();
+    PlayBuffer(SOUND_CLICK01);
+}
+
+Price CGlobalMarketWindow::SellCurrency() const
+{
+    Price price;
+    const auto& rules = CurrentMarket().rules;
+    if (m_SellCurrency > 0 && rules && m_SellCurrency <= static_cast<int>(rules->priceItems.size()))
+    {
+        const PriceItem& item = rules->priceItems[static_cast<std::size_t>(m_SellCurrency - 1)];
+        price.group = item.group;
+        price.number = item.number;
+    }
+
+    return price;
+}
+
+std::optional<Price> CGlobalMarketWindow::TypedSellPrice() const
+{
+    Rml::String digits = UI::RmlBridge::KeepDigitsOnly(m_RmlView.GetModel().sellPrice);
+    if (digits.empty())
+        return std::nullopt;
+
+    // At most as many digits as the field takes, so the value fits 64 bits; the protocol carries 32.
+    digits.resize(std::min(digits.size(), MaximumPriceDigits));
+    const unsigned long long value = std::stoull(digits);
+    if (value == 0)
+        return std::nullopt;
+
+    Price price = SellCurrency();
+    price.amount =
+        static_cast<std::uint32_t>(std::min<unsigned long long>(value, std::numeric_limits<std::uint32_t>::max()));
+    return price;
+}
+
+void CGlobalMarketWindow::AskList()
+{
+    const auto& rules = CurrentMarket().rules;
+    const std::optional<Price> price = TypedSellPrice();
+    if (!m_SellItem || !rules || !price)
+        return;
+
+    // The item may have moved since it was chosen.
+    const ITEM* current = UI::Inventory::FindPlayerItem(m_SellItem->slot);
+    if (current == nullptr || current->Type != m_SellItem->item.Type)
+    {
+        m_SellItem.reset();
+        SetMessage(I18N::Game::MarketResultItemNotFound, true);
+        return;
+    }
+
+    const std::wstring name = UI::Market::ItemLabel(m_SellItem->item);
+    const std::wstring priceText = UI::Market::FormatPrice(*price);
+    const std::wstring fee = UI::Market::FormatAmount(ListingFee(*rules, *price));
+    GenericDialogConfig config = ConfirmWithItem(
+        &m_SellItem->item, Format(I18N::Game::MarketListQuestion, name.c_str(), priceText.c_str(), fee.c_str()));
+    config.primaryLabel = I18N::Game::MarketListButton;
+    config.onPrimary = [this, slot = m_SellItem->slot, listed = *price]
+    {
+        m_PendingAction = PendingAction::List;
+        UI::Market::Request(BuildListRequest(slot, listed));
+    };
+    g_pGenericConfirmDialog->Show(std::move(config));
+}
+
+void CGlobalMarketWindow::Collect()
+{
+    m_PendingAction = PendingAction::Collect;
+    UI::Market::Request(BuildRequest(RequestType::Collect));
+}
+
+void CGlobalMarketWindow::SetHoveredRow(Rml::Element* element, const std::vector<Listing>* listings, int row)
+{
+    m_pHoveredRowEl = nullptr;
+    m_HoveredItem.reset();
+    if (listings == nullptr || row < 0 || row >= static_cast<int>(listings->size()))
+        return;
+
+    ITEM item{};
+    if (!UI::Market::MakeItem((*listings)[static_cast<std::size_t>(row)].item, item))
+        return;
+
+    m_pHoveredRowEl = element;
+    m_HoveredItem = item;
+}
+
+void CGlobalMarketWindow::SetMessage(const std::wstring& text, bool error)
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.message = Text(text);
+    model.messageError = error;
+    m_RmlView.MarkDirty("message");
+    m_RmlView.MarkDirty("message_error");
+}
+
+void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarketRmlModel& model)
+{
+    c.Bind("positioned", &model.positioned);
+    c.Bind("root_x", &model.rootX);
+    c.Bind("root_y", &model.rootY);
+    c.Bind("has_title", &model.hasTitle);
+    c.Bind("title", &model.title);
+
+    auto labels = c.RegisterStruct<GlobalMarketLabels>();
+    labels.RegisterMember("tab_search", &GlobalMarketLabels::tabSearch);
+    labels.RegisterMember("tab_my_listings", &GlobalMarketLabels::tabMyListings);
+    labels.RegisterMember("tab_sell", &GlobalMarketLabels::tabSell);
+    labels.RegisterMember("tab_collect", &GlobalMarketLabels::tabCollect);
+    labels.RegisterMember("name", &GlobalMarketLabels::name);
+    labels.RegisterMember("search", &GlobalMarketLabels::search);
+    labels.RegisterMember("for_my_class", &GlobalMarketLabels::forMyClass);
+    labels.RegisterMember("excellent", &GlobalMarketLabels::excellent);
+    labels.RegisterMember("ancient", &GlobalMarketLabels::ancient);
+    labels.RegisterMember("previous", &GlobalMarketLabels::previous);
+    labels.RegisterMember("next", &GlobalMarketLabels::next);
+    labels.RegisterMember("column_item", &GlobalMarketLabels::columnItem);
+    labels.RegisterMember("column_price", &GlobalMarketLabels::columnPrice);
+    labels.RegisterMember("column_seller", &GlobalMarketLabels::columnSeller);
+    labels.RegisterMember("column_time_left", &GlobalMarketLabels::columnTimeLeft);
+    labels.RegisterMember("buy", &GlobalMarketLabels::buy);
+    labels.RegisterMember("cancel", &GlobalMarketLabels::cancel);
+    labels.RegisterMember("clerk_only", &GlobalMarketLabels::clerkOnly);
+    labels.RegisterMember("sell_hint", &GlobalMarketLabels::sellHint);
+    labels.RegisterMember("price", &GlobalMarketLabels::price);
+    labels.RegisterMember("list_button", &GlobalMarketLabels::listButton);
+    labels.RegisterMember("proceeds", &GlobalMarketLabels::proceeds);
+    labels.RegisterMember("returned", &GlobalMarketLabels::returned);
+    labels.RegisterMember("collect_all", &GlobalMarketLabels::collectAll);
+    labels.RegisterMember("close", &GlobalMarketLabels::close);
+    c.Bind("labels", &model.labels);
+
+    c.Bind("tab", &model.tab);
+    c.Bind("at_clerk", &model.atClerk);
+    c.Bind("message", &model.message);
+    c.Bind("message_error", &model.messageError);
+
+    c.Bind("search_name", &model.searchName);
+    c.Bind("category_text", &model.categoryText);
+    c.Bind("sort_text", &model.sortText);
+    c.Bind("currency_text", &model.currencyText);
+    c.Bind("for_my_class", &model.forMyClass);
+    c.Bind("only_excellent", &model.onlyExcellent);
+    c.Bind("only_ancient", &model.onlyAncient);
+
+    auto row = c.RegisterStruct<GlobalMarketRowEntry>();
+    row.RegisterMember("name", &GlobalMarketRowEntry::name);
+    row.RegisterMember("quality", &GlobalMarketRowEntry::quality);
+    row.RegisterMember("price", &GlobalMarketRowEntry::price);
+    row.RegisterMember("seller", &GlobalMarketRowEntry::seller);
+    row.RegisterMember("time_left", &GlobalMarketRowEntry::timeLeft);
+    c.RegisterArray<std::vector<GlobalMarketRowEntry>>();
+    c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("rows", &model.rows);
+    c.Bind("page_text", &model.pageText);
+    c.Bind("can_previous", &model.canPrevious);
+    c.Bind("can_next", &model.canNext);
+    c.Bind("own_rows", &model.ownRows);
+    c.Bind("own_empty_text", &model.ownEmptyText);
+
+    c.Bind("has_sell_item", &model.hasSellItem);
+    c.Bind("sell_item_name", &model.sellItemName);
+    c.Bind("sell_item_quality", &model.sellItemQuality);
+    c.Bind("sell_price", &model.sellPrice);
+    c.Bind("sell_currency_text", &model.sellCurrencyText);
+    c.Bind("fee_text", &model.feeText);
+    c.Bind("payout_text", &model.payoutText);
+    c.Bind("rules_text", &model.rulesText);
+
+    c.Bind("credit_lines", &model.creditLines);
+    c.Bind("returned_lines", &model.returnedLines);
+    c.Bind("collection_empty_text", &model.collectionEmptyText);
+
+    BindEvents(c);
+}
+
+void CGlobalMarketWindow::BindEvents(Rml::DataModelConstructor& c)
+{
+    const auto intArgument = [](const Rml::VariantList& arguments, std::size_t index)
+    { return arguments.size() > index ? arguments[index].Get<int>(-1) : -1; };
+    const auto stringArgument = [](const Rml::VariantList& arguments)
+    { return arguments.empty() ? Rml::String() : arguments[0].Get<Rml::String>(); };
+
+    c.BindEventCallback("market_tab", [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { SelectTab(intArgument(a, 0)); });
+    c.BindEventCallback("market_search",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            PlayBuffer(SOUND_CLICK01);
+                            Search(0);
+                        });
+    c.BindEventCallback("market_page", [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { ChangePage(intArgument(a, 0)); });
+    c.BindEventCallback("market_cycle",
+                        [this, stringArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { CycleOption(stringArgument(a)); });
+    c.BindEventCallback("market_toggle",
+                        [this, stringArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { ToggleOption(stringArgument(a)); });
+    c.BindEventCallback("market_buy", [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { AskBuy(intArgument(a, 0)); });
+    c.BindEventCallback("market_cancel",
+                        [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { AskCancel(intArgument(a, 0)); });
+    c.BindEventCallback("market_list",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { AskList(); });
+    c.BindEventCallback("market_collect",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { Collect(); });
+    c.BindEventCallback("market_close",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { Close(); });
+    c.BindEventCallback("market_hover",
+                        [this, intArgument](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& a)
+                        {
+                            const auto& market = CurrentMarket();
+                            const auto* listings = intArgument(a, 0) == 0
+                                                       ? (market.page ? &market.page->rows : nullptr)
+                                                       : (market.ownListings ? &*market.ownListings : nullptr);
+                            SetHoveredRow(event.GetCurrentElement(), listings, intArgument(a, 1));
+                        });
+}
+
+void CGlobalMarketWindow::SyncRmlModel()
+{
+    m_RmlView.Ensure();
+    if (!m_RmlView.Document())
+        return;
+
+    const bool visible = IsVisible();
+    UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
+    if (!visible)
+        return;
+
+    SyncLabels();
+    SyncServerAnswers();
+    SyncSellBox();
+}
+
+void CGlobalMarketWindow::SyncLabels()
+{
+    if (m_LabelsBuilt)
+        return;
+
+    m_LabelsBuilt = true;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.title = Text(I18N::Game::MarketTitle);
+    GlobalMarketLabels& labels = model.labels;
+    labels.tabSearch = Text(I18N::Game::MarketTabSearch);
+    labels.tabMyListings = Text(I18N::Game::MarketTabMyListings);
+    labels.tabSell = Text(I18N::Game::MarketTabSell);
+    labels.tabCollect = Text(I18N::Game::MarketTabCollect);
+    labels.name = Text(I18N::Game::MarketNameFilter);
+    labels.search = Text(I18N::Game::MarketSearchButton);
+    labels.forMyClass = Text(I18N::Game::MarketForMyClass);
+    labels.excellent = Text(I18N::Game::MarketExcellentOnly);
+    labels.ancient = Text(I18N::Game::MarketAncientOnly);
+    labels.previous = Text(I18N::Game::MarketPrevious);
+    labels.next = Text(I18N::Game::MarketNext);
+    labels.columnItem = Text(I18N::Game::MarketColumnItem);
+    labels.columnPrice = Text(I18N::Game::MarketColumnPrice);
+    labels.columnSeller = Text(I18N::Game::MarketColumnSeller);
+    labels.columnTimeLeft = Text(I18N::Game::MarketColumnTimeLeft);
+    labels.buy = Text(I18N::Game::MarketBuy);
+    labels.cancel = Text(I18N::Game::MarketCancelListing);
+    labels.clerkOnly = Text(I18N::Game::MarketClerkOnly);
+    labels.sellHint = Text(I18N::Game::MarketSellHint);
+    labels.price = Text(I18N::Game::MarketPrice);
+    labels.listButton = Text(I18N::Game::MarketListButton);
+    labels.proceeds = Text(I18N::Game::MarketProceeds);
+    labels.returned = Text(I18N::Game::MarketReturnedItems);
+    labels.collectAll = Text(I18N::Game::MarketCollectAll);
+    labels.close = Text(I18N::Game::Close);
+
+    model.categoryText = Text(std::wstring(UI::Market::GroupName(m_CategoryGroup)) + DropDownMark);
+    model.sortText = Text(std::wstring(SortText(m_Sort)) + DropDownMark);
+    model.currencyText = Text(std::wstring(CurrencyFilterText(m_CurrencyFilter)) + DropDownMark);
+    for (const char* field : {"title", "has_title", "labels", "category_text", "sort_text", "currency_text"})
+        m_RmlView.MarkDirty(field);
+}
+
+void CGlobalMarketWindow::SyncServerAnswers()
+{
+    const MarketState& market = CurrentMarket();
+    if (market.revision == m_SeenRevision)
+        return;
+
+    m_SeenRevision = market.revision;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    const bool atClerk = market.rules && market.rules->atClerk;
+    if (model.atClerk != atClerk)
+    {
+        model.atClerk = atClerk;
+        m_RmlView.MarkDirty("at_clerk");
+        if (!atClerk && model.tab > TAB_MY_LISTINGS)
+        {
+            model.tab = TAB_SEARCH;
+            m_RmlView.MarkDirty("tab");
+        }
+    }
+
+    SyncResult();
+    SyncSearchRows();
+    SyncOwnRows();
+    SyncCollection();
+}
+
+void CGlobalMarketWindow::SyncResult()
+{
+    const MarketState& market = CurrentMarket();
+    if (market.resultCount == m_SeenResultCount || !market.lastResult)
+        return;
+
+    m_SeenResultCount = market.resultCount;
+    const Result result = *market.lastResult;
+    const PendingAction action = std::exchange(m_PendingAction, PendingAction::None);
+    if (result != Result::Success)
+    {
+        SetMessage(UI::Market::ResultText(result), true);
+        // The row the player saw is gone or changed: show the page as it is now.
+        if (action == PendingAction::Buy && (result == Result::PriceChanged || result == Result::ListingNotAvailable))
+            Search(m_Page);
+        return;
+    }
+
+    switch (action)
+    {
+    case PendingAction::Buy:
+        SetMessage(I18N::Game::MarketBought, false);
+        Search(m_Page);
+        break;
+    case PendingAction::List:
+        SetMessage(I18N::Game::MarketListed, false);
+        m_SellItem.reset();
+        m_RmlView.GetModel().sellPrice.clear();
+        m_RmlView.MarkDirty("sell_price");
+        break;
+    case PendingAction::Cancel:
+        SetMessage(I18N::Game::MarketListingCancelled, false);
+        break;
+    case PendingAction::Collect:
+        SetMessage(I18N::Game::MarketCollected, false);
+        break;
+    case PendingAction::None:
+        SetMessage(I18N::Game::MarketDone, false);
+        break;
+    }
+}
+
+void CGlobalMarketWindow::SyncSearchRows()
+{
+    const auto& page = CurrentMarket().page;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.rows = page ? RowsOf(page->rows) : std::vector<GlobalMarketRowEntry>{};
+    const int pages = page ? static_cast<int>((page->total + PageSize - 1) / PageSize) : 0;
+    if (!page)
+        model.pageText = Text(I18N::Game::WaitingForTheServer);
+    else if (page->total == 0)
+        model.pageText = Text(I18N::Game::MarketNothingFound);
+    else
+        model.pageText = Text(Format(I18N::Game::MarketPageOf, page->page + 1, pages, static_cast<int>(page->total)));
+
+    model.canPrevious = page && page->page > 0;
+    model.canNext = page && page->page + 1 < pages;
+    m_pHoveredRowEl = nullptr;
+    for (const char* field : {"rows", "page_text", "can_previous", "can_next"})
+        m_RmlView.MarkDirty(field);
+}
+
+void CGlobalMarketWindow::SyncOwnRows()
+{
+    const auto& own = CurrentMarket().ownListings;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.ownRows = own ? RowsOf(*own) : std::vector<GlobalMarketRowEntry>{};
+    model.ownEmptyText = own && own->empty() ? Text(I18N::Game::MarketNoOwnListings) : Rml::String();
+    m_pHoveredRowEl = nullptr;
+    m_RmlView.MarkDirty("own_rows");
+    m_RmlView.MarkDirty("own_empty_text");
+}
+
+void CGlobalMarketWindow::SyncCollection()
+{
+    const auto& collection = CurrentMarket().collection;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.creditLines.clear();
+    model.returnedLines.clear();
+    if (collection)
+    {
+        for (const Credit& credit : collection->credits)
+            model.creditLines.push_back(Text(UI::Market::FormatPrice(credit.amount, credit.group, credit.number)));
+
+        for (const ReturnedItem& returned : collection->returned)
+        {
+            ITEM item{};
+            const std::wstring name =
+                UI::Market::MakeItem(returned.item, item) ? UI::Market::ItemLabel(item) : std::wstring(L"?");
+            const wchar_t* format = returned.status == ReturnStatus::Expired ? I18N::Game::MarketReturnedExpired
+                                                                             : I18N::Game::MarketReturnedCancelled;
+            model.returnedLines.push_back(Text(Format(format, name.c_str())));
+        }
+    }
+
+    const bool empty = collection && collection->credits.empty() && collection->returned.empty();
+    model.collectionEmptyText = empty ? Text(I18N::Game::MarketNothingToCollectYet) : Rml::String();
+    for (const char* field : {"credit_lines", "returned_lines", "collection_empty_text"})
+        m_RmlView.MarkDirty(field);
+}
+
+void CGlobalMarketWindow::SyncSellBox()
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    const bool hasItem = m_SellItem.has_value();
+    const Rml::String itemName = hasItem ? Text(UI::Market::ItemLabel(m_SellItem->item)) : Rml::String();
+    if (model.hasSellItem != hasItem || model.sellItemName != itemName)
+    {
+        model.hasSellItem = hasItem;
+        model.sellItemName = itemName;
+        model.sellItemQuality = hasItem ? Quality(m_SellItem->item) : Rml::String();
+        for (const char* field : {"has_sell_item", "sell_item_name", "sell_item_quality"})
+            m_RmlView.MarkDirty(field);
+    }
+
+    const auto& rules = CurrentMarket().rules;
+    if (!rules || (model.sellPrice == m_ShownSellPrice && m_SellCurrency == m_ShownSellCurrency))
+        return;
+
+    m_ShownSellPrice = model.sellPrice;
+    m_ShownSellCurrency = m_SellCurrency;
+    const Price currency = SellCurrency();
+    model.sellCurrencyText = Text(UI::Market::CurrencyName(currency.group, currency.number) + DropDownMark);
+    const std::optional<Price> price = TypedSellPrice();
+    const Price shown = price.value_or(currency);
+    model.feeText =
+        Text(Format(I18N::Game::MarketListingFee, UI::Market::FormatAmount(ListingFee(*rules, shown)).c_str()));
+    model.payoutText =
+        price ? Text(Format(I18N::Game::MarketPayout, static_cast<int>(rules->taxPercent),
+                            UI::Market::FormatPrice(Payout(*rules, *price), price->group, price->number).c_str()))
+              : Rml::String();
+    model.rulesText = Text(Format(I18N::Game::MarketListingRules, static_cast<int>(rules->durationHours),
+                                  static_cast<int>(rules->maximumListings)));
+    for (const char* field : {"sell_currency_text", "fee_text", "payout_text", "rules_text"})
+        m_RmlView.MarkDirty(field);
+}

@@ -1,0 +1,113 @@
+/* MU Volta: the global market window (global_market.rml) in the shared window frame (window_shell.rcss), like the
+   event schedule. As tall as its contents; sized for the 640x480dp reference screen with the inventory open beside
+   it at the clerk. dp throughout, text in rem (RmlNativeText.h). */
+#panel {
+	width: 450dp;
+	height: auto; /* #panel is the document body, which base.rcss makes full-screen */
+	font-family: "token(font-body)";
+	font-size: 1rem;
+	color: token(text-primary);
+}
+
+/* The shell's content box in flow, so the frame follows the contents. */
+#panel .window-shell-content {
+	position: relative;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	right: auto;
+	margin: 20dp 14dp 14dp 14dp;
+	z-index: 1; /* above the shell's absolutely positioned sprite layers */
+}
+#panel .window-shell-content.has-title { margin-top: 4dp; }
+
+/* Buttons in flow (base.rcss places .btn absolutely). */
+#panel .btn {
+	position: relative;
+	display: inline-block;
+	height: 18dp;
+	line-height: 18dp;
+	margin: 0 2dp;
+	white-space: nowrap;
+}
+
+.gm-tabs { display: block; width: 100%; text-align: center; margin-bottom: 6dp; }
+#panel .gm-tab { width: 96dp; }
+#panel .gm-tab.active { color: token(accent-gold); }
+
+.gm-page { display: block; width: 100%; }
+.gm-line { display: block; width: 100%; height: 20dp; line-height: 18dp; margin-bottom: 3dp; white-space: nowrap; }
+.gm-center { text-align: center; }
+.gm-label { display: inline-block; width: 48dp; }
+
+.gm-name-field, .gm-price-field {
+	display: inline-block;
+	width: 170dp;
+	height: 18dp;
+	padding: 1dp 4dp;
+}
+#panel .gm-small-btn { width: 80dp; }
+#panel .gm-cycle { width: 132dp; }
+#panel .gm-wide-btn { width: 108dp; }
+
+.gm-toggle {
+	display: inline-block;
+	margin-right: 14dp;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-muted);
+}
+.gm-toggle.checked { color: token(accent-gold); }
+
+/* Twelve rows show; the page's twenty scroll. */
+.gm-rows {
+	display: block;
+	width: 100%;
+	height: 168dp;
+}
+.gm-row {
+	display: block;
+	width: 100%;
+	height: 14dp;
+	line-height: 14dp;
+	white-space: nowrap;
+	pointer-events: auto;
+}
+.gm-row:hover { background-color: token(surface-hover); }
+.gm-header { color: token(text-heading); font-weight: bold; }
+.gm-cell {
+	display: inline-block;
+	overflow: hidden;
+}
+.gm-item { width: 146dp; }
+.gm-price { width: 100dp; }
+.gm-seller { width: 62dp; }
+.gm-time { width: 44dp; }
+.gm-item.excellent, .gm-sell-item.excellent { color: #4cff80; }
+.gm-item.ancient, .gm-sell-item.ancient { color: #4cd2ff; }
+#panel .gm-row-btn { width: 40dp; height: 13dp; line-height: 13dp; }
+
+.gm-pager { text-align: center; margin-top: 4dp; }
+.gm-page-text { display: inline-block; width: 180dp; text-align: center; }
+
+.gm-sell-box {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	height: 40dp;
+	line-height: 40dp;
+	margin-bottom: 6dp;
+	text-align: center;
+	border: 1dp token(border-control);
+	background-color: token(surface-recessed);
+	pointer-events: auto;
+}
+.gm-sell-hint { color: token(text-muted); }
+
+.gm-heading { display: block; font-weight: bold; color: #80b3ff; margin: 4dp 0 2dp 0; }
+.gm-note { display: block; width: 100%; white-space: normal; margin-bottom: 2dp; color: token(text-secondary); }
+.gm-message { display: block; width: 100%; height: 14dp; text-align: center; margin-top: 4dp; color: token(accent-gold); }
+.gm-message.error { color: token(semantic-danger); }
+
+/* Last, so the hidden tab pages, tabs and notes beat their own display above. */
+#panel .hidden { display: none; }

@@ -1,0 +1,98 @@
+#include "stdafx.h"
+#include "UI/Market/GlobalMarketUpdates.h"
+
+#include "GameLogic/Market/GlobalMarketPackets.h"
+#include "GameLogic/Market/GlobalMarketState.h"
+#include "GameLogic/Market/RequestPacer.h"
+#include "Network/Server/WSclient.h"
+#include "UI/Chat/ChatMessages.h"
+#include "UI/Core/WindowAccess.h"
+#include "UI/Market/MarketTexts.h"
+
+namespace UI::Market
+{
+namespace
+{
+using namespace GameLogic::Market;
+
+void ReceiveSold(std::span<const std::uint8_t> packet)
+{
+    if (const auto notice = ParseSold(packet))
+        UI::Chat::PostSystem(SoldNoticeText(*notice), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+}
+
+void ShowOpenedWindow()
+{
+    const auto& rules = CurrentMarket().rules;
+    if (!UI::Windows::IsVisible(mu::ui::window::INTERFACE_GLOBAL_MARKET))
+        UI::Windows::Show(mu::ui::window::INTERFACE_GLOBAL_MARKET);
+
+    // At the clerk the player sells from the inventory.
+    if (rules && rules->atClerk && !UI::Windows::IsVisible(mu::ui::window::INTERFACE_INVENTORY))
+        UI::Windows::Show(mu::ui::window::INTERFACE_INVENTORY);
+}
+
+// The window shows the results itself; while it is closed (the market is disabled on the hotkey), the chat does.
+void TellResultIfClosed()
+{
+    const auto& result = CurrentMarket().lastResult;
+    if (!result || UI::Windows::IsVisible(mu::ui::window::INTERFACE_GLOBAL_MARKET))
+        return;
+
+    const bool success = *result == Result::Success;
+    UI::Chat::PostSystem(ResultText(*result),
+                         success ? mu::ui::window::TYPE_SYSTEM_MESSAGE : mu::ui::window::TYPE_ERROR_MESSAGE);
+}
+} // namespace
+
+void Request(std::vector<std::uint8_t> packet)
+{
+    MarketRequests().Enqueue(std::move(packet));
+}
+
+void SendDueRequest()
+{
+    if (SocketClient == nullptr)
+        return;
+
+    if (auto packet = MarketRequests().Next(RequestPacer::Clock::now()))
+        SocketClient->Send(packet->data(), static_cast<int32_t>(packet->size()));
+}
+
+void ToggleWindow()
+{
+    if (UI::Windows::IsVisible(mu::ui::window::INTERFACE_GLOBAL_MARKET))
+    {
+        UI::Windows::Hide(mu::ui::window::INTERFACE_GLOBAL_MARKET);
+        return;
+    }
+
+    Request(BuildRequest(RequestType::Open));
+}
+
+void ReceiveResponse(std::span<const std::uint8_t> packet)
+{
+    const auto type = GetResponseType(packet);
+    if (!type)
+        return;
+
+    if (*type == ResponseType::Sold)
+    {
+        ReceiveSold(packet);
+        return;
+    }
+
+    auto& market = CurrentMarket();
+    // A new opening starts without the old answers; an open window (the player talks to the clerk) keeps its page.
+    if (*type == ResponseType::Open && !UI::Windows::IsVisible(mu::ui::window::INTERFACE_GLOBAL_MARKET))
+        market.ForgetAnswers();
+
+    if (!market.Apply(packet))
+        return;
+
+    if (*type == ResponseType::Open)
+        ShowOpenedWindow();
+    else if (*type == ResponseType::Result)
+        TellResultIfClosed();
+}
+} // namespace UI::Market
