@@ -354,6 +354,27 @@ std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t sho
     return Writer(RequestType::Buy).Id(id).UInt32(shownPrice).Finish();
 }
 
+std::vector<std::uint8_t> BuildLanguageRequest(std::string_view locale)
+{
+    const auto code = ToLanguageCode(locale);
+    return Writer(RequestType::Language)
+        .Byte(static_cast<std::uint8_t>(code[0]))
+        .Byte(static_cast<std::uint8_t>(code[1]))
+        .Finish();
+}
+
+std::array<char, 2> ToLanguageCode(std::string_view locale)
+{
+    const auto isLetter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+    const auto lower = [](char c) { return static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c); };
+    const bool hasCode = locale.size() >= 2 && isLetter(locale[0]) && isLetter(locale[1]) &&
+                         (locale.size() == 2 || locale[2] == '-' || locale[2] == '_');
+    if (!hasCode)
+        return {'e', 'n'};
+
+    return {lower(locale[0]), lower(locale[1])};
+}
+
 std::vector<std::uint8_t> BuildCancelRequest(const ListingId& id)
 {
     return Writer(RequestType::Cancel).Id(id).Finish();

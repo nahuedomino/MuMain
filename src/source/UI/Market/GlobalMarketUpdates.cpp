@@ -4,7 +4,9 @@
 #include "GameLogic/Market/GlobalMarketPackets.h"
 #include "GameLogic/Market/GlobalMarketState.h"
 #include "GameLogic/Market/RequestPacer.h"
+#include "I18N/All.h"
 #include "Network/Server/WSclient.h"
+#include "Scenes/SceneCore.h"
 #include "UI/Chat/ChatMessages.h"
 #include "UI/Core/WindowAccess.h"
 #include "UI/Market/MarketTexts.h"
@@ -43,7 +45,38 @@ void TellResultIfClosed()
     UI::Chat::PostSystem(ResultText(*result),
                          success ? mu::ui::window::TYPE_SYSTEM_MESSAGE : mu::ui::window::TYPE_ERROR_MESSAGE);
 }
+void SendUiLanguage()
+{
+    if (SocketClient == nullptr)
+        return;
+
+    const auto packet = BuildLanguageRequest(I18N::GetCurrentLocale());
+    SocketClient->Send(packet.data(), static_cast<int32_t>(packet.size()));
+}
+
+// The player changed the UI language (options window); out of the game the next entry tells it.
+void OnUiLanguageChanged(void* /*context*/) noexcept
+{
+    if (SceneFlag != MAIN_SCENE)
+        return;
+
+    try
+    {
+        SendUiLanguage();
+    }
+    catch (...)
+    {
+        // Out of memory: the server keeps the language it had until the next entry.
+    }
+}
 } // namespace
+
+void TellUiLanguage()
+{
+    // Registering twice is ignored (I18N::RegisterLocaleObserver).
+    I18N::RegisterLocaleObserver(&OnUiLanguageChanged, nullptr);
+    SendUiLanguage();
+}
 
 void Request(std::vector<std::uint8_t> packet)
 {

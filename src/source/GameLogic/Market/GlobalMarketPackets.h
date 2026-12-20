@@ -36,6 +36,8 @@ enum class RequestType : std::uint8_t
     Cancel = 0x06,
     Collection = 0x07,
     Collect = 0x08,
+    // Not a market request: the UI language of the client, for the server's texts (sent directly, not paced).
+    Language = 0x10,
 };
 
 enum class ResponseType : std::uint8_t
@@ -220,6 +222,12 @@ struct SearchQuery
 [[nodiscard]] std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price);
 [[nodiscard]] std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice);
 [[nodiscard]] std::vector<std::uint8_t> BuildCancelRequest(const ListingId& id);
+// C1 06 FB 10 <a> <b>: the ISO 639-1 code of the UI language (ToLanguageCode).
+[[nodiscard]] std::vector<std::uint8_t> BuildLanguageRequest(std::string_view locale);
+
+// The ISO 639-1 code of a UI locale (I18N::GetAvailableLocales): its first two letters, lower case ("es" for "es",
+// "zh" for "zh-CN"); "en" for anything else.
+[[nodiscard]] std::array<char, 2> ToLanguageCode(std::string_view locale);
 
 // The name filter as sent: ASCII characters only (accents and other letters are dropped), at most
 // MaximumNameFilterLength.

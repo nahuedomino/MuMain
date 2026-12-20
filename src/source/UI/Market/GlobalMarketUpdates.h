@@ -14,6 +14,10 @@ void Request(std::vector<std::uint8_t> packet);
 // Sends the queued request that is due; called every frame.
 void SendDueRequest();
 
+// Tells the server the UI language (C1 FB 10) now, and again whenever the player changes it while in game; called
+// every time a character enters the game. Sent directly: the server answers it before its request throttle.
+void TellUiLanguage();
+
 // The hotkey: closes the open window, else asks the server to open it (it opens on the server's answer).
 void ToggleWindow();
 

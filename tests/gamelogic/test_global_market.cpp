@@ -8,6 +8,7 @@
 #include "I18N/All.h"
 #include "UI/Market/MarketTexts.h"
 
+#include <array>
 #include <cstring>
 #include <initializer_list>
 #include <utility>
@@ -290,6 +291,38 @@ TEST_CASE("The requests are C1 FB packets with little endian payloads [market][p
     REQUIRE(cancel.size() == 20);
     CHECK(cancel[3] == 0x06);
     CHECK(cancel[19] == 0xAF);
+}
+
+TEST_CASE("The UI language goes out as C1 06 FB 10 and its two letter code [market][packets][language]")
+{
+    CHECK(BuildLanguageRequest("en") == Bytes{0xC1, 0x06, 0xFB, 0x10, 'e', 'n'});
+    CHECK(BuildLanguageRequest("es") == Bytes{0xC1, 0x06, 0xFB, 0x10, 'e', 's'});
+    CHECK(BuildLanguageRequest("zh-TW") == Bytes{0xC1, 0x06, 0xFB, 0x10, 'z', 'h'});
+    CHECK(BuildLanguageRequest("") == Bytes{0xC1, 0x06, 0xFB, 0x10, 'e', 'n'});
+}
+
+TEST_CASE("Every UI locale maps to its ISO 639-1 code, anything else to English [market][language]")
+{
+    using Code = std::array<char, 2>;
+    CHECK(ToLanguageCode("en") == Code{'e', 'n'});
+    CHECK(ToLanguageCode("es") == Code{'e', 's'});
+    CHECK(ToLanguageCode("pt") == Code{'p', 't'});
+    CHECK(ToLanguageCode("zh-CN") == Code{'z', 'h'});
+    CHECK(ToLanguageCode("PT_br") == Code{'p', 't'});
+    CHECK(ToLanguageCode("") == Code{'e', 'n'});
+    CHECK(ToLanguageCode("e") == Code{'e', 'n'});
+    CHECK(ToLanguageCode("fil") == Code{'e', 'n'});
+    CHECK(ToLanguageCode("1x") == Code{'e', 'n'});
+
+    // Every locale this build has gives two lower case letters.
+    for (const char* locale : I18N::GetAvailableLocales())
+    {
+        const std::string_view name(locale);
+        const Code code = ToLanguageCode(name);
+        CAPTURE(name);
+        CHECK(code[0] == name[0]);
+        CHECK(code[1] == name[1]);
+    }
 }
 
 TEST_CASE("The name filter sends ASCII only, at most 20 characters [market][packets]")

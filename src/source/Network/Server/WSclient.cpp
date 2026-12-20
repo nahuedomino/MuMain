@@ -1439,6 +1439,9 @@ static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXT
     GameLogic::Commands::Catalog().Reset();
     GameLogic::Commands::Catalog().RequestOnce();
 
+    // MU Volta: the server's texts (e.g. /rename) follow the game language.
+    UI::Market::TellUiLanguage();
+
     // A character without a stored key configuration gets none from the server
     // (OpenMU sends it right after the join packet, or not at all; it waited in
     // the queue while the map loaded), so its settings are saved a moment after
