@@ -26,6 +26,7 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementUtilities.h>
 #include <RmlUi/Core/Context.h>
+#include <RmlUi/Core/ComputedValues.h>
 #include "Core/Text/TextLineWrap.h"
 #include <cmath>
 
@@ -975,10 +976,28 @@ ChatLineMeasure MeasureForChatLine(Rml::Element* lines, bool bold, bool framed, 
         width -= 15.f * lines->GetContext()->GetDensityIndependentPixelRatio();
     result.maxWidth = static_cast<int>(width);
 
-    const auto rmlWidth = [lines](const wchar_t* text, size_t length)
+    // Each line is drawn at text_px (chat_log.rml binds it per line), not at #lines' own 1rem, so
+    // measure with a drawn regular line's font. Before the first line exists, scale #lines' measure
+    // by the two font sizes instead.
+    Rml::Element* line = nullptr;
+    for (int i = 0; i < lines->GetNumChildren(); ++i)
     {
-        return Rml::ElementUtilities::GetStringWidth(lines,
-                                                     StringUtils::WideToNarrow(std::wstring(text, length).c_str()));
+        Rml::Element* child = lines->GetChild(i);
+        if (child->IsClassSet("chat-line") && !child->IsClassSet("chat-line--gm"))
+        {
+            line = child;
+            break;
+        }
+    }
+    const float linesFontPx = lines->GetComputedValues().font_size();
+    const float textPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal);
+    const float scale = (line == nullptr && linesFontPx > 0.f && textPx > 0.f) ? textPx / linesFontPx : 1.f;
+    Rml::Element* measured = line != nullptr ? line : lines;
+    const auto rmlWidth = [measured, scale](const wchar_t* text, size_t length)
+    {
+        const int width = Rml::ElementUtilities::GetStringWidth(
+            measured, StringUtils::WideToNarrow(std::wstring(text, length).c_str()));
+        return static_cast<int>(std::ceil(static_cast<double>(width) * scale));
     };
     if (!bold)
     {
