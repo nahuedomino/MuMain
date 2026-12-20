@@ -10,12 +10,13 @@ namespace
 constexpr std::uint64_t Hundred = 100;
 }
 
-std::uint32_t ListingFee(const OpenInfo& rules, const Price& price)
+std::uint32_t ListingFee(const OpenInfo& rules, const Price& price, const Price& price2)
 {
-    if (!price.IsZen())
+    const Price* zen = price.IsZen() ? &price : (price2.IsSet() && price2.IsZen() ? &price2 : nullptr);
+    if (zen == nullptr)
         return rules.minimumFee;
 
-    const std::uint64_t fee = (static_cast<std::uint64_t>(price.amount) * rules.feePercent + Hundred - 1) / Hundred;
+    const std::uint64_t fee = (static_cast<std::uint64_t>(zen->amount) * rules.feePercent + Hundred - 1) / Hundred;
     return static_cast<std::uint32_t>(std::max<std::uint64_t>(rules.minimumFee, fee));
 }
 

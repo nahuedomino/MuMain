@@ -484,6 +484,11 @@ TEST_CASE("The listing fee, tax and payout follow the server's rules [market][pr
     CHECK(ListingFee(rules, Price{2000000000u, ZenGroup, 0}) == 20000000);
     // A price in jewels pays the minimum fee.
     CHECK(ListingFee(rules, Price{500, 14, 13}) == 10000);
+    // Two parts: 1% of the zen part, at least the minimum; the minimum alone without a zen part.
+    CHECK(ListingFee(rules, Price{1, 12, 15}, Price{5000000, ZenGroup, 0}) == 50000);
+    CHECK(ListingFee(rules, Price{1, 12, 15}, Price{100000, ZenGroup, 0}) == 10000);
+    CHECK(ListingFee(rules, Price{1, 14, 13}, Price{1, 14, 14}) == 10000);
+    CHECK(ListingFee(rules, Price{3000000, ZenGroup, 0}, Price{0, ZenGroup, 0}) == 30000);
 
     // 5 %, rounded down; under 20 jewels no tax.
     CHECK(SalesTax(rules, Price{1000000, ZenGroup, 0}) == 50000);
