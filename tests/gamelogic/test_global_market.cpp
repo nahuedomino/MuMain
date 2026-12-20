@@ -507,3 +507,44 @@ TEST_CASE("The market texts: time left, amounts and one message per result [mark
     CHECK(std::wstring(UI::Market::GroupName(-1)) == I18N::Game::MarketAllItems);
     CHECK(std::wstring(UI::Market::GroupName(14)) == I18N::Game::MarketGroup14);
 }
+
+TEST_CASE("The search page is asked again after the market changed [market][state]")
+{
+    for (const Action action : {Action::Buy, Action::List, Action::Cancel, Action::Collect})
+    {
+        CHECK(ChangesSearch(action, Result::Success));
+        CHECK_FALSE(ChangesSearch(action, Result::NotEnoughZen));
+    }
+
+    // A buy that found the row gone or changed: the page as it is now.
+    CHECK(ChangesSearch(Action::Buy, Result::ListingNotAvailable));
+    CHECK(ChangesSearch(Action::Buy, Result::PriceChanged));
+    CHECK_FALSE(ChangesSearch(Action::Cancel, Result::ListingNotAvailable));
+
+    // A result nobody in the window asked for.
+    CHECK_FALSE(ChangesSearch(Action::None, Result::Success));
+}
+
+TEST_CASE("An empty page past the first gives way to the one before [market][state]")
+{
+    Page page;
+    page.page = 2;
+    page.total = 40; // pages 0 and 1
+    CHECK(PageInsteadOfEmpty(page) == std::optional<std::uint16_t>(1));
+
+    // Far past the end: the last page with rows.
+    page.page = 5;
+    CHECK(PageInsteadOfEmpty(page) == std::optional<std::uint16_t>(1));
+
+    // Nothing left at all: the first page.
+    page.total = 0;
+    CHECK(PageInsteadOfEmpty(page) == std::optional<std::uint16_t>(0));
+
+    // The first page stays, even empty; a page with rows stays.
+    page.page = 0;
+    CHECK_FALSE(PageInsteadOfEmpty(page).has_value());
+    page.page = 1;
+    page.total = 21;
+    page.rows.resize(1);
+    CHECK_FALSE(PageInsteadOfEmpty(page).has_value());
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameLogic/Market/GlobalMarketPackets.h"
+#include "GameLogic/Market/GlobalMarketState.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
@@ -136,14 +137,7 @@ private:
     };
 
     // What the last request was, so a success reads as what happened and the lists refresh.
-    enum class PendingAction
-    {
-        None,
-        Buy,
-        List,
-        Cancel,
-        Collect,
-    };
+    using PendingAction = GameLogic::Market::Action;
 
     // The item chosen to sell: its inventory slot and a copy for its name.
     struct SellItem

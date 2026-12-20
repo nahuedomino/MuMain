@@ -371,7 +371,9 @@ void CGlobalMarketWindow::SelectTab(int tab)
     m_pHoveredRowEl = nullptr;
     PlayBuffer(SOUND_CLICK01);
 
-    if (tab == TAB_MY_LISTINGS)
+    if (tab == TAB_SEARCH)
+        Search(m_Page); // back from another tab: the page may have changed meanwhile
+    else if (tab == TAB_MY_LISTINGS)
         UI::Market::Request(BuildRequest(RequestType::OwnListings));
     else if (tab == TAB_SELL && !UI::Windows::IsVisible(INTERFACE_INVENTORY))
         UI::Windows::Show(INTERFACE_INVENTORY); // the item to sell comes from the inventory
@@ -924,12 +926,14 @@ void CGlobalMarketWindow::SyncResult()
     m_SeenResultCount = market.resultCount;
     const Result result = *market.lastResult;
     const PendingAction action = std::exchange(m_PendingAction, PendingAction::None);
+    // The page shown is stale (a listing was bought, listed, cancelled or collected, or a buy found it changed):
+    // ask for it again with the same filters; the pacer keeps to the server's request interval.
+    if (ChangesSearch(action, result))
+        Search(m_Page);
+
     if (result != Result::Success)
     {
         SetMessage(UI::Market::ResultText(result), true);
-        // The row the player saw is gone or changed: show the page as it is now.
-        if (action == PendingAction::Buy && (result == Result::PriceChanged || result == Result::ListingNotAvailable))
-            Search(m_Page);
         return;
     }
 
@@ -937,7 +941,6 @@ void CGlobalMarketWindow::SyncResult()
     {
     case PendingAction::Buy:
         SetMessage(I18N::Game::MarketBought, false);
-        Search(m_Page);
         break;
     case PendingAction::List:
         SetMessage(I18N::Game::MarketListed, false);
@@ -960,6 +963,14 @@ void CGlobalMarketWindow::SyncResult()
 void CGlobalMarketWindow::SyncSearchRows()
 {
     const auto& page = CurrentMarket().page;
+    // The page asked for came back empty (its last listings went): show the one before instead. Once: the request
+    // moves m_Page off this page.
+    if (page && page->page == m_Page)
+    {
+        if (const auto instead = PageInsteadOfEmpty(*page))
+            Search(*instead);
+    }
+
     GlobalMarketRmlModel& model = m_RmlView.GetModel();
     model.rows = page ? RowsOf(page->rows) : std::vector<GlobalMarketRowEntry>{};
     const int pages = page ? static_cast<int>((page->total + PageSize - 1) / PageSize) : 0;

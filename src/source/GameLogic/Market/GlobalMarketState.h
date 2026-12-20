@@ -30,4 +30,22 @@ struct MarketState
 };
 
 MarketState& CurrentMarket();
+
+// A request of the window that changes the market, so its result reads as what happened.
+enum class Action
+{
+    None,
+    Buy,
+    List,
+    Cancel,
+    Collect,
+};
+
+// Whether the shown search page is stale after `result` of `action`: a buy, listing, cancel or collection went
+// through, or a buy found the listing gone or its price changed. The window then asks for the same page again.
+[[nodiscard]] bool ChangesSearch(Action action, Result result);
+
+// The page to ask for instead of a page that came back empty past the first (its last listings were bought or
+// cancelled): the one before, or the last page that still has rows. Nothing to keep the page.
+[[nodiscard]] std::optional<std::uint16_t> PageInsteadOfEmpty(const Page& page);
 } // namespace GameLogic::Market

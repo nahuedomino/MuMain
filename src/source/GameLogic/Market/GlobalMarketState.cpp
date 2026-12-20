@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "GameLogic/Market/GlobalMarketState.h"
 
+#include <algorithm>
+
 namespace GameLogic::Market
 {
 namespace
@@ -63,5 +65,23 @@ MarketState& CurrentMarket()
 {
     static MarketState state;
     return state;
+}
+bool ChangesSearch(Action action, Result result)
+{
+    if (action == Action::None)
+        return false;
+    if (result == Result::Success)
+        return true;
+
+    return action == Action::Buy && (result == Result::PriceChanged || result == Result::ListingNotAvailable);
+}
+
+std::optional<std::uint16_t> PageInsteadOfEmpty(const Page& page)
+{
+    if (!page.rows.empty() || page.page == 0)
+        return std::nullopt;
+
+    const auto lastPage = page.total == 0 ? 0u : static_cast<unsigned>((page.total - 1) / PageSize);
+    return static_cast<std::uint16_t>(std::min<unsigned>(page.page - 1u, lastPage));
 }
 } // namespace GameLogic::Market
