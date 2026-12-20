@@ -47,8 +47,67 @@
 	padding: 1dp 4dp;
 }
 #panel .gm-small-btn { width: 80dp; }
-#panel .gm-cycle { width: 132dp; }
 #panel .gm-wide-btn { width: 108dp; }
+
+/* The dropdowns: the options window's custom dropdown (option_window.rcss), sized for this window. The list floats
+   over the rows below it (z-index); opaque so its entries stay readable. */
+.gm-dropdown {
+	position: relative;
+	display: inline-block;
+	width: 136dp;
+	height: 18dp;
+	margin-right: 4dp;
+	vertical-align: top;
+}
+.gm-line .gm-dropdown { line-height: 18dp; }
+.gm-dropdown-value {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	padding: 0 4dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+	pointer-events: auto;
+	background-color: token(surface-control);
+	border-width: 1dp;
+	border-color: token(border-control);
+	color: token(text-input);
+}
+.gm-dropdown-value:hover, .gm-dropdown-value.open { color: token(text-primary); }
+.gm-dropdown-list {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 100%;
+	box-sizing: border-box;
+	width: 100%;
+	max-height: 250dp;
+	overflow-y: auto;
+	z-index: 2;
+	pointer-events: auto;
+	background-color: token(surface-control);
+	border-width: 1dp;
+	border-color: token(border-control);
+}
+.gm-dropdown-list scrollbarvertical { width: 6dp; margin: 0; }
+.gm-dropdown-list scrollbarvertical slidertrack { background-color: token(surface-recessed); }
+.gm-dropdown-list scrollbarvertical sliderbar { background-color: token(control-thumb); }
+.gm-dropdown-list scrollbarvertical sliderarrowdec, .gm-dropdown-list scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+.gm-dropdown-option {
+	display: block;
+	height: 14dp;
+	line-height: 14dp;
+	padding: 0 4dp;
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-input);
+}
+.gm-dropdown-option:hover { color: token(text-primary); background-color: token(border-control); }
+.gm-dropdown-option.selected { color: token(text-primary); background-color: #8f6922; }
 
 .gm-toggle {
 	display: inline-block;

@@ -55,9 +55,14 @@ struct GlobalMarketRmlModel
     Rml::String message;
     bool messageError = false;
 
-    // Search.
+    // The open dropdown (CGlobalMarketWindow::Dropdown), -1 for none: one field, so opening one closes the other.
+    int openDropdown = -1;
+
+    // Search. A dropdown shows its value's text closed and its entries' texts open, the chosen one marked.
     Rml::String searchName;
     Rml::String categoryText, sortText, currencyText;
+    std::vector<Rml::String> categoryLabels, sortLabels, currencyLabels;
+    int categoryIndex = 0, sortIndex = 0, currencyIndex = 0;
     bool forMyClass = false, onlyExcellent = false, onlyAncient = false;
     std::vector<GlobalMarketRowEntry> rows;
     Rml::String pageText;
@@ -72,6 +77,8 @@ struct GlobalMarketRmlModel
     Rml::String sellItemName, sellItemQuality;
     Rml::String sellPrice;
     Rml::String sellCurrencyText, feeText, payoutText, rulesText;
+    std::vector<Rml::String> sellCurrencyLabels;
+    int sellCurrencyIndex = 0;
 
     // Collect.
     std::vector<Rml::String> creditLines, returnedLines;
@@ -114,6 +121,16 @@ public:
     void ClosingProcess();
 
 private:
+    // The dropdowns, as the markup numbers them (global_market.rml).
+    enum Dropdown
+    {
+        DROPDOWN_CATEGORY = 0,
+        DROPDOWN_SORT,
+        DROPDOWN_CURRENCY,
+        DROPDOWN_SELL_CURRENCY,
+        DROPDOWN_COUNT,
+    };
+
     // What the last request was, so a success reads as what happened and the lists refresh.
     enum class PendingAction
     {
@@ -136,7 +153,11 @@ private:
     [[nodiscard]] bool IsTabAvailable(int tab) const;
     void Search(std::uint16_t page);
     void ChangePage(int delta);
-    void CycleOption(const Rml::String& option);
+    // The options window's custom dropdown (option_window.rml), not RmlUi's <select>: a click on the value opens or
+    // closes the list, a click on an entry picks it. A search filter picked runs the search from page 1.
+    void ToggleDropdown(int dropdown);
+    void PickOption(int dropdown, int index);
+    void CloseDropdown();
     void ToggleOption(const Rml::String& option);
     void AskBuy(int row);
     void AskCancel(int row);

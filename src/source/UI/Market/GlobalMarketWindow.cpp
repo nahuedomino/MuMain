@@ -311,6 +311,7 @@ void CGlobalMarketWindow::OpenningProcess()
     GlobalMarketRmlModel& model = m_RmlView.GetModel();
     model.tab = TAB_SEARCH;
     model.message.clear();
+    model.openDropdown = -1;
     m_PendingAction = PendingAction::None;
     m_LabelsBuilt = false;
     m_SeenRevision = 0;
@@ -320,7 +321,7 @@ void CGlobalMarketWindow::OpenningProcess()
     m_SellCurrency = 0;
     m_ShownSellCurrency = -1;
     m_pHoveredRowEl = nullptr;
-    for (const char* field : {"tab", "message"})
+    for (const char* field : {"tab", "message", "open_dropdown"})
         m_RmlView.MarkDirty(field);
 
     Search(0);
@@ -364,6 +365,7 @@ void CGlobalMarketWindow::SelectTab(int tab)
 
     model.tab = tab;
     m_RmlView.MarkDirty("tab");
+    CloseDropdown();
     m_pHoveredRowEl = nullptr;
     PlayBuffer(SOUND_CLICK01);
 
@@ -422,23 +424,49 @@ void CGlobalMarketWindow::ChangePage(int delta)
     Search(static_cast<std::uint16_t>(target));
 }
 
-void CGlobalMarketWindow::CycleOption(const Rml::String& option)
+void CGlobalMarketWindow::ToggleDropdown(int dropdown)
 {
+    if (dropdown < 0 || dropdown >= DROPDOWN_COUNT)
+        return;
+
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    model.openDropdown = model.openDropdown == dropdown ? -1 : dropdown;
+    m_RmlView.MarkDirty("open_dropdown");
     PlayBuffer(SOUND_CLICK01);
-    if (option == "sell_currency")
+}
+
+void CGlobalMarketWindow::CloseDropdown()
+{
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    if (model.openDropdown == -1)
+        return;
+
+    model.openDropdown = -1;
+    m_RmlView.MarkDirty("open_dropdown");
+}
+
+void CGlobalMarketWindow::PickOption(int dropdown, int index)
+{
+    CloseDropdown();
+    if (index < 0)
+        return;
+
+    PlayBuffer(SOUND_CLICK01);
+    if (dropdown == DROPDOWN_SELL_CURRENCY)
     {
         const auto& rules = CurrentMarket().rules;
         const int count = 1 + (rules ? static_cast<int>(rules->priceItems.size()) : 0);
-        m_SellCurrency = (m_SellCurrency + 1) % count;
+        if (index < count)
+            m_SellCurrency = index;
         return;
     }
 
-    if (option == "category")
-        m_CategoryGroup = m_CategoryGroup >= LastItemGroup ? -1 : m_CategoryGroup + 1;
-    else if (option == "sort")
-        m_Sort = static_cast<Sort>((static_cast<int>(m_Sort) + 1) % SortCount);
-    else if (option == "currency")
-        m_CurrencyFilter = static_cast<CurrencyFilter>((static_cast<int>(m_CurrencyFilter) + 1) % CurrencyFilterCount);
+    if (dropdown == DROPDOWN_CATEGORY && index <= LastItemGroup + 1)
+        m_CategoryGroup = index - 1;
+    else if (dropdown == DROPDOWN_SORT && index < SortCount)
+        m_Sort = static_cast<Sort>(index);
+    else if (dropdown == DROPDOWN_CURRENCY && index < CurrencyFilterCount)
+        m_CurrencyFilter = static_cast<CurrencyFilter>(index);
     else
         return;
 
@@ -663,6 +691,14 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     c.Bind("category_text", &model.categoryText);
     c.Bind("sort_text", &model.sortText);
     c.Bind("currency_text", &model.currencyText);
+    c.Bind("open_dropdown", &model.openDropdown);
+    c.RegisterArray<std::vector<Rml::String>>();
+    c.Bind("category_labels", &model.categoryLabels);
+    c.Bind("sort_labels", &model.sortLabels);
+    c.Bind("currency_labels", &model.currencyLabels);
+    c.Bind("category_index", &model.categoryIndex);
+    c.Bind("sort_index", &model.sortIndex);
+    c.Bind("currency_index", &model.currencyIndex);
     c.Bind("for_my_class", &model.forMyClass);
     c.Bind("only_excellent", &model.onlyExcellent);
     c.Bind("only_ancient", &model.onlyAncient);
@@ -674,7 +710,6 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     row.RegisterMember("seller", &GlobalMarketRowEntry::seller);
     row.RegisterMember("time_left", &GlobalMarketRowEntry::timeLeft);
     c.RegisterArray<std::vector<GlobalMarketRowEntry>>();
-    c.RegisterArray<std::vector<Rml::String>>();
     c.Bind("rows", &model.rows);
     c.Bind("page_text", &model.pageText);
     c.Bind("can_previous", &model.canPrevious);
@@ -687,6 +722,8 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     c.Bind("sell_item_quality", &model.sellItemQuality);
     c.Bind("sell_price", &model.sellPrice);
     c.Bind("sell_currency_text", &model.sellCurrencyText);
+    c.Bind("sell_currency_labels", &model.sellCurrencyLabels);
+    c.Bind("sell_currency_index", &model.sellCurrencyIndex);
     c.Bind("fee_text", &model.feeText);
     c.Bind("payout_text", &model.payoutText);
     c.Bind("rules_text", &model.rulesText);
@@ -715,9 +752,11 @@ void CGlobalMarketWindow::BindEvents(Rml::DataModelConstructor& c)
                         });
     c.BindEventCallback("market_page", [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
                         { ChangePage(intArgument(a, 0)); });
-    c.BindEventCallback("market_cycle",
-                        [this, stringArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
-                        { CycleOption(stringArgument(a)); });
+    c.BindEventCallback("market_toggle_dropdown",
+                        [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { ToggleDropdown(intArgument(a, 0)); });
+    c.BindEventCallback("market_pick", [this, intArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
+                        { PickOption(intArgument(a, 0), intArgument(a, 1)); });
     c.BindEventCallback("market_toggle",
                         [this, stringArgument](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& a)
                         { ToggleOption(stringArgument(a)); });
@@ -796,7 +835,21 @@ void CGlobalMarketWindow::SyncLabels()
     model.categoryText = Text(std::wstring(UI::Market::GroupName(m_CategoryGroup)) + DropDownMark);
     model.sortText = Text(std::wstring(SortText(m_Sort)) + DropDownMark);
     model.currencyText = Text(std::wstring(CurrencyFilterText(m_CurrencyFilter)) + DropDownMark);
-    for (const char* field : {"title", "has_title", "labels", "category_text", "sort_text", "currency_text"})
+    model.categoryLabels.clear();
+    for (int group = -1; group <= LastItemGroup; ++group)
+        model.categoryLabels.push_back(Text(UI::Market::GroupName(group)));
+    model.sortLabels.clear();
+    for (int sort = 0; sort < SortCount; ++sort)
+        model.sortLabels.push_back(Text(SortText(static_cast<Sort>(sort))));
+    model.currencyLabels.clear();
+    for (int filter = 0; filter < CurrencyFilterCount; ++filter)
+        model.currencyLabels.push_back(Text(CurrencyFilterText(static_cast<CurrencyFilter>(filter))));
+    model.categoryIndex = m_CategoryGroup + 1;
+    model.sortIndex = static_cast<int>(m_Sort);
+    model.currencyIndex = static_cast<int>(m_CurrencyFilter);
+    for (const char* field :
+         {"title", "has_title", "labels", "category_text", "sort_text", "currency_text", "category_labels",
+          "sort_labels", "currency_labels", "category_index", "sort_index", "currency_index"})
         m_RmlView.MarkDirty(field);
 }
 
@@ -964,6 +1017,11 @@ void CGlobalMarketWindow::SyncSellBox()
     m_ShownSellCurrency = m_SellCurrency;
     const Price currency = SellCurrency();
     model.sellCurrencyText = Text(UI::Market::CurrencyName(currency.group, currency.number) + DropDownMark);
+    model.sellCurrencyLabels.clear();
+    model.sellCurrencyLabels.push_back(Text(UI::Market::CurrencyName(ZenGroup, 0)));
+    for (const PriceItem& item : rules->priceItems)
+        model.sellCurrencyLabels.push_back(Text(UI::Market::CurrencyName(item.group, item.number)));
+    model.sellCurrencyIndex = m_SellCurrency;
     const std::optional<Price> price = TypedSellPrice();
     const Price shown = price.value_or(currency);
     model.feeText =
@@ -974,6 +1032,7 @@ void CGlobalMarketWindow::SyncSellBox()
               : Rml::String();
     model.rulesText = Text(Format(I18N::Game::MarketListingRules, static_cast<int>(rules->durationHours),
                                   static_cast<int>(rules->maximumListings)));
-    for (const char* field : {"sell_currency_text", "fee_text", "payout_text", "rules_text"})
+    for (const char* field :
+         {"sell_currency_text", "sell_currency_labels", "sell_currency_index", "fee_text", "payout_text", "rules_text"})
         m_RmlView.MarkDirty(field);
 }

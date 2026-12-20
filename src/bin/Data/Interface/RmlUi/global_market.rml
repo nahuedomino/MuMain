@@ -25,10 +25,31 @@
 			<input id="gm_name" type="text" class="text-field gm-name-field" data-value="search_name" maxlength="20"/>
 			<div class="btn gm-small-btn" data-event-click="market_search">{{labels.search}}</div>
 		</div>
-		<div class="gm-line">
-			<div class="btn gm-cycle" data-event-click="market_cycle('category')">{{category_text}}</div>
-			<div class="btn gm-cycle" data-event-click="market_cycle('sort')">{{sort_text}}</div>
-			<div class="btn gm-cycle" data-event-click="market_cycle('currency')">{{currency_text}}</div>
+		<!-- The options window's custom dropdown (see option_window.rml for why not RmlUi's <select>): the value opens
+		     and closes its list (a sibling, so a pick doesn't also toggle), an entry picks itself. open_dropdown
+		     numbers them: 0 category, 1 sort, 2 currency, 3 the sell currency. -->
+		<div class="gm-line gm-filters">
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 0" data-event-click="market_toggle_dropdown(0)">{{category_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 0">
+					<div class="gm-dropdown-option" data-for="label : category_labels" data-class-selected="it_index == category_index"
+					     data-event-click="market_pick(0, it_index)">{{label}}</div>
+				</div>
+			</div>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 1" data-event-click="market_toggle_dropdown(1)">{{sort_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 1">
+					<div class="gm-dropdown-option" data-for="label : sort_labels" data-class-selected="it_index == sort_index"
+					     data-event-click="market_pick(1, it_index)">{{label}}</div>
+				</div>
+			</div>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 2" data-event-click="market_toggle_dropdown(2)">{{currency_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 2">
+					<div class="gm-dropdown-option" data-for="label : currency_labels" data-class-selected="it_index == currency_index"
+					     data-event-click="market_pick(2, it_index)">{{label}}</div>
+				</div>
+			</div>
 		</div>
 		<div class="gm-line">
 			<div class="gm-toggle" data-class-checked="for_my_class" data-event-click="market_toggle('my_class')">{{labels.for_my_class}}</div>
@@ -83,7 +104,13 @@
 		<div class="gm-line">
 			<span class="gm-label">{{labels.price}}</span>
 			<input id="gm_price" type="text" class="text-field text-field--numeric gm-price-field" data-value="sell_price" maxlength="10"/>
-			<div class="btn gm-cycle" data-event-click="market_cycle('sell_currency')">{{sell_currency_text}}</div>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 3" data-event-click="market_toggle_dropdown(3)">{{sell_currency_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 3">
+					<div class="gm-dropdown-option" data-for="label : sell_currency_labels" data-class-selected="it_index == sell_currency_index"
+					     data-event-click="market_pick(3, it_index)">{{label}}</div>
+				</div>
+			</div>
 		</div>
 		<div class="gm-note">{{fee_text}}</div>
 		<div class="gm-note">{{payout_text}}</div>

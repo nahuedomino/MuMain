@@ -47,8 +47,70 @@
 	padding: 1dp 4dp;
 }
 #panel .gm-small-btn { width: 80dp; }
-#panel .gm-cycle { width: 132dp; }
 #panel .gm-wide-btn { width: 108dp; }
+
+/* The dropdowns: the options window's custom dropdown (option_window.rcss), sized for this window. The list floats
+   over the rows below it (z-index); opaque so its entries stay readable. */
+.gm-dropdown {
+	position: relative;
+	display: inline-block;
+	width: 136dp;
+	height: 18dp;
+	margin-right: 4dp;
+	vertical-align: top;
+}
+.gm-line .gm-dropdown { line-height: 18dp; }
+.gm-dropdown-value {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	padding: 0 6dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-primary);
+	background-color: rgba(255, 255, 255, 18);
+	border: 1dp rgba(255, 255, 255, 56);
+	border-radius: 3dp;
+}
+.gm-dropdown-value:hover { background-color: rgba(255, 255, 255, 28); border-color: rgba(255, 255, 255, 110); }
+.gm-dropdown-value.open { border-color: token(accent-gold); }
+.gm-dropdown-list {
+	display: block;
+	position: absolute;
+	box-sizing: border-box;
+	left: 0;
+	top: 100%;
+	width: 100%;
+	max-height: 250dp;
+	margin-top: 2dp;
+	padding: 2dp 0;
+	overflow-y: auto;
+	z-index: 2;
+	pointer-events: auto;
+	background-color: rgba(16, 19, 24, 242);
+	border: 1dp rgba(255, 255, 255, 60);
+	border-radius: 3dp;
+}
+.gm-dropdown-list scrollbarvertical { width: 6dp; margin: 0 2dp 0 0; }
+.gm-dropdown-list scrollbarvertical slidertrack { background-color: rgba(255, 255, 255, 0); }
+.gm-dropdown-list scrollbarvertical sliderbar { background-color: rgba(255, 255, 255, 60); border-radius: 3dp; }
+.gm-dropdown-list scrollbarvertical sliderarrowdec, .gm-dropdown-list scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+.gm-dropdown-option {
+	display: block;
+	height: 14dp;
+	line-height: 14dp;
+	padding: 0 6dp;
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-secondary);
+}
+.gm-dropdown-option:hover { color: token(text-primary); background-color: rgba(255, 255, 255, 20); }
+.gm-dropdown-option.selected { color: token(accent-gold-hover); background-color: rgba(196, 154, 60, 44); }
 
 .gm-toggle {
 	display: inline-block;
