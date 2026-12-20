@@ -36,7 +36,4 @@ bool MakeItem(std::span<const std::uint8_t> itemData, ITEM& item);
 
 // The item's name as the windows write it ("Kris +7").
 [[nodiscard]] std::wstring ItemLabel(const ITEM& item);
-
-// "[Market] You sold Kris +7 for 1,000,000 Zen. Collect 950,000 Zen at the market clerk."
-[[nodiscard]] std::wstring SoldNoticeText(const GameLogic::Market::SoldNotice& notice);
 } // namespace UI::Market

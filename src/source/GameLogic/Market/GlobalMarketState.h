@@ -48,4 +48,8 @@ enum class Action
 // The page to ask for instead of a page that came back empty past the first (its last listings were bought or
 // cancelled): the one before, or the last page that still has rows. Nothing to keep the page.
 [[nodiscard]] std::optional<std::uint16_t> PageInsteadOfEmpty(const Page& page);
+
+// What to ask for when a listing of the player sold (0B): the own listings and, at the clerk, the collection box,
+// while the window is open; nothing while it is closed. The server tells the sale itself in a system message.
+[[nodiscard]] std::vector<RequestType> RequestsAfterSale(bool windowOpen, bool atClerk);
 } // namespace GameLogic::Market

@@ -9483,7 +9483,4 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketResultFailed" xml:space="preserve">
     <value>El mercado falló. Inténtalo más tarde.</value>
   </data>
-  <data name="MarketSoldNotice" xml:space="preserve">
-    <value>[Mercado] Vendiste %ls por %ls. Cobra %ls con el encargado del mercado.</value>
-  </data>
 </root>

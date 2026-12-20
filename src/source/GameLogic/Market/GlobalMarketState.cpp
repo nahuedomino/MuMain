@@ -84,4 +84,14 @@ std::optional<std::uint16_t> PageInsteadOfEmpty(const Page& page)
     const auto lastPage = page.total == 0 ? 0u : static_cast<unsigned>((page.total - 1) / PageSize);
     return static_cast<std::uint16_t>(std::min<unsigned>(page.page - 1u, lastPage));
 }
+
+std::vector<RequestType> RequestsAfterSale(bool windowOpen, bool atClerk)
+{
+    if (!windowOpen)
+        return {};
+    if (!atClerk)
+        return {RequestType::OwnListings};
+
+    return {RequestType::OwnListings, RequestType::Collection};
+}
 } // namespace GameLogic::Market

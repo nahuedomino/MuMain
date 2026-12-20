@@ -17,10 +17,17 @@ namespace
 {
 using namespace GameLogic::Market;
 
+// The server tells the seller of the sale itself (a system message, and a reminder at login): the client only
+// brings an open window up to date.
 void ReceiveSold(std::span<const std::uint8_t> packet)
 {
-    if (const auto notice = ParseSold(packet))
-        UI::Chat::PostSystem(SoldNoticeText(*notice), mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    if (!ParseSold(packet))
+        return;
+
+    const auto& rules = CurrentMarket().rules;
+    const bool windowOpen = UI::Windows::IsVisible(mu::ui::window::INTERFACE_GLOBAL_MARKET);
+    for (const RequestType type : RequestsAfterSale(windowOpen, rules && rules->atClerk))
+        Request(BuildRequest(type));
 }
 
 void ShowOpenedWindow()

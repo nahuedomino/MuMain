@@ -16,7 +16,6 @@ using GameLogic::Market::Result;
 constexpr std::uint32_t MinutesPerHour = 60;
 constexpr std::uint32_t MinutesPerDay = 24 * MinutesPerHour;
 constexpr std::size_t MinimumItemLength = 5;
-constexpr std::size_t TextBufferSize = 512;
 
 const wchar_t* const* const ResultTexts[] = {
     &I18N::Game::MarketDone,
@@ -118,14 +117,4 @@ std::wstring ItemLabel(const ITEM& item)
     return GetItemNameText(item.Type, item.Level, &item);
 }
 
-std::wstring SoldNoticeText(const GameLogic::Market::SoldNotice& notice)
-{
-    ITEM item{};
-    const std::wstring name = MakeItem(notice.item, item) ? ItemLabel(item) : std::wstring(L"?");
-    const std::wstring price = FormatPrice(notice.price);
-    const std::wstring payout = FormatPrice(notice.payout, notice.price.group, notice.price.number);
-    wchar_t text[TextBufferSize] = {};
-    mu_swprintf(text, I18N::Game::MarketSoldNotice, name.c_str(), price.c_str(), payout.c_str());
-    return text;
-}
 } // namespace UI::Market

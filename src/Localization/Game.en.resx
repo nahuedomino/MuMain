@@ -10017,7 +10017,4 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketResultFailed" xml:space="preserve">
     <value>The market failed. Try again later.</value>
   </data>
-  <data name="MarketSoldNotice" xml:space="preserve">
-    <value>[Market] You sold %ls for %ls. Collect %ls at the market clerk.</value>
-  </data>
 </root>

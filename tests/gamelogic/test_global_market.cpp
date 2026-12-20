@@ -548,3 +548,12 @@ TEST_CASE("An empty page past the first gives way to the one before [market][sta
     page.rows.resize(1);
     CHECK_FALSE(PageInsteadOfEmpty(page).has_value());
 }
+
+TEST_CASE("A sale refreshes an open window and prints nothing itself [market][state]")
+{
+    // The server sends the seller its own system message about the sale; the client only refreshes.
+    CHECK(RequestsAfterSale(false, false).empty());
+    CHECK(RequestsAfterSale(false, true).empty());
+    CHECK(RequestsAfterSale(true, false) == std::vector<RequestType>{RequestType::OwnListings});
+    CHECK(RequestsAfterSale(true, true) == std::vector<RequestType>{RequestType::OwnListings, RequestType::Collection});
+}
