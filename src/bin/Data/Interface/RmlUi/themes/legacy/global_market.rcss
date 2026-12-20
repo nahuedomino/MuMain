@@ -21,6 +21,14 @@
 }
 #panel .window-shell-content.has-title { margin-top: 4dp; }
 
+/* The body: the shell's stone back (msgbox_back) gives way to the docked panels' semi-transparent black
+   (docked_panel_frame.rcss's .gbox-content-fill), so the game shows through; the frame's caps, borders and title
+   stay. The caps are transparent inside their border, so only the back fills the body. */
+#panel .window-shell-sprite-back {
+	decorator: none;
+	background-color: token(surface-panel-content);
+}
+
 /* Buttons in flow (base.rcss places .btn absolutely). */
 #panel .btn {
 	position: relative;
@@ -170,7 +178,7 @@
 	margin-bottom: 6dp;
 	text-align: center;
 	border: 1dp token(border-control);
-	background-color: token(surface-recessed);
+	background-color: rgba(0, 0, 0, 100); /* semi-transparent, as the window's body */
 	pointer-events: auto;
 }
 .gm-sell-hint { color: token(text-muted); }
