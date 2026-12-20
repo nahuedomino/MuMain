@@ -159,6 +159,8 @@
 	white-space: nowrap;
 	pointer-events: auto;
 }
+/* By their tops too: the Cancel and Buy buttons (13dp in a 14dp row) sat lower than the row's text in game. */
+.gm-row > * { vertical-align: top; }
 .gm-row:hover { background-color: token(surface-raised); }
 .gm-header { color: token(accent-gold); font-weight: bold; }
 .gm-cell {
