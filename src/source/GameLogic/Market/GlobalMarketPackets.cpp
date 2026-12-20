@@ -350,13 +350,14 @@ std::vector<std::uint8_t> BuildSearchRequest(const SearchQuery& query)
         .Finish();
 }
 
-std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price)
+std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price, bool announce)
 {
     return Writer(RequestType::List)
         .Byte(inventorySlot)
         .UInt32(price.amount)
         .Byte(price.group)
         .UInt16(price.number)
+        .Byte(announce ? ListAnnounce : 0)
         .Finish();
 }
 

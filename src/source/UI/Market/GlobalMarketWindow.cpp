@@ -313,6 +313,7 @@ void CGlobalMarketWindow::OpenningProcess()
     model.tab = TAB_SEARCH;
     model.message.clear();
     model.openDropdown = -1;
+    model.announce = false;
     m_PendingAction = PendingAction::None;
     m_LabelsBuilt = false;
     m_SeenRevision = 0;
@@ -322,7 +323,7 @@ void CGlobalMarketWindow::OpenningProcess()
     m_SellCurrency = 0;
     m_ShownSellCurrency = -1;
     m_pHoveredRowEl = nullptr;
-    for (const char* field : {"tab", "message", "open_dropdown"})
+    for (const char* field : {"tab", "message", "open_dropdown", "announce"})
         m_RmlView.MarkDirty(field);
 
     Search(0);
@@ -478,6 +479,14 @@ void CGlobalMarketWindow::PickOption(int dropdown, int index)
 void CGlobalMarketWindow::ToggleOption(const Rml::String& option)
 {
     GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    if (option == "announce")
+    {
+        model.announce = !model.announce;
+        m_RmlView.MarkDirty("announce");
+        PlayBuffer(SOUND_CLICK01);
+        return;
+    }
+
     bool* flag = option == "my_class"    ? &model.forMyClass
                  : option == "excellent" ? &model.onlyExcellent
                  : option == "ancient"   ? &model.onlyAncient
@@ -611,10 +620,10 @@ void CGlobalMarketWindow::AskList()
     GenericDialogConfig config = ConfirmWithItem(
         &m_SellItem->item, Format(I18N::Game::MarketListQuestion, name.c_str(), priceText.c_str(), fee.c_str()));
     config.primaryLabel = I18N::Game::MarketListButton;
-    config.onPrimary = [this, slot = m_SellItem->slot, listed = *price]
+    config.onPrimary = [this, slot = m_SellItem->slot, listed = *price, announce = m_RmlView.GetModel().announce]
     {
         m_PendingAction = PendingAction::List;
-        UI::Market::Request(BuildListRequest(slot, listed));
+        UI::Market::Request(BuildListRequest(slot, listed, announce));
     };
     g_pGenericConfirmDialog->Show(std::move(config));
 }
@@ -679,6 +688,8 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     labels.RegisterMember("sell_hint", &GlobalMarketLabels::sellHint);
     labels.RegisterMember("price", &GlobalMarketLabels::price);
     labels.RegisterMember("list_button", &GlobalMarketLabels::listButton);
+    labels.RegisterMember("announce", &GlobalMarketLabels::announce);
+    labels.RegisterMember("announce_cost", &GlobalMarketLabels::announceCost);
     labels.RegisterMember("proceeds", &GlobalMarketLabels::proceeds);
     labels.RegisterMember("returned", &GlobalMarketLabels::returned);
     labels.RegisterMember("collect_all", &GlobalMarketLabels::collectAll);
@@ -728,6 +739,7 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     c.Bind("sell_item_quality", &model.sellItemQuality);
     c.Bind("sell_price", &model.sellPrice);
     c.Bind("sell_currency_text", &model.sellCurrencyText);
+    c.Bind("announce", &model.announce);
     c.Bind("sell_currency_labels", &model.sellCurrencyLabels);
     c.Bind("sell_currency_index", &model.sellCurrencyIndex);
     c.Bind("fee_text", &model.feeText);
@@ -834,6 +846,8 @@ void CGlobalMarketWindow::SyncLabels()
     labels.sellHint = Text(I18N::Game::MarketSellHint);
     labels.price = Text(I18N::Game::MarketPrice);
     labels.listButton = Text(I18N::Game::MarketListButton);
+    labels.announce = Text(I18N::Game::MarketAnnounce);
+    labels.announceCost = Text(I18N::Game::MarketAnnounceCost);
     labels.proceeds = Text(I18N::Game::MarketProceeds);
     labels.returned = Text(I18N::Game::MarketReturnedItems);
     labels.collectAll = Text(I18N::Game::MarketCollectAll);

@@ -52,9 +52,9 @@
 			</div>
 		</div>
 		<div class="gm-line">
-			<div class="gm-toggle" data-class-checked="for_my_class" data-event-click="market_toggle('my_class')">{{labels.for_my_class}}</div>
-			<div class="gm-toggle" data-class-checked="only_excellent" data-event-click="market_toggle('excellent')">{{labels.excellent}}</div>
-			<div class="gm-toggle" data-class-checked="only_ancient" data-event-click="market_toggle('ancient')">{{labels.ancient}}</div>
+			<div class="gm-toggle" data-class-checked="for_my_class" data-event-click="market_toggle('my_class')"><span class="gm-check"></span>{{labels.for_my_class}}</div>
+			<div class="gm-toggle" data-class-checked="only_excellent" data-event-click="market_toggle('excellent')"><span class="gm-check"></span>{{labels.excellent}}</div>
+			<div class="gm-toggle" data-class-checked="only_ancient" data-event-click="market_toggle('ancient')"><span class="gm-check"></span>{{labels.ancient}}</div>
 		</div>
 		<div class="gm-row gm-header">
 			<div class="gm-cell gm-item">{{labels.column_item}}</div>
@@ -116,6 +116,10 @@
 		<div class="gm-note">{{fee_text}}</div>
 		<div class="gm-note">{{payout_text}}</div>
 		<div class="gm-note">{{rules_text}}</div>
+		<div class="gm-line">
+			<div class="gm-toggle" data-class-checked="announce" data-event-click="market_toggle('announce')"><span class="gm-check"></span>{{labels.announce}}</div>
+			<span class="gm-muted">{{labels.announce_cost}}</span>
+		</div>
 		<div class="gm-line gm-center">
 			<div class="btn gm-wide-btn" data-class-disabled="!has_sell_item" data-event-click="market_list">{{labels.list_button}}</div>
 		</div>

@@ -117,6 +117,16 @@
 	color: token(text-muted);
 }
 .gm-toggle.checked { color: token(accent-gold); }
+.gm-muted { color: token(text-muted); }
+/* A toggle's box: empty, or filled while it is on. */
+.gm-check {
+	display: inline-block;
+	width: 7dp;
+	height: 7dp;
+	margin-right: 4dp;
+	border: 1dp token(text-muted);
+}
+.gm-toggle.checked .gm-check { background-color: token(accent-gold); border-color: token(accent-gold); }
 
 /* Twelve rows show; the page's twenty scroll. */
 .gm-rows {

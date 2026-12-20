@@ -128,6 +128,13 @@ struct PriceItem
     std::uint16_t number = 0;
 };
 
+// The flags of a listing request (03), its last byte.
+enum ListFlag : std::uint8_t
+{
+    // The server runs the player's /post announcing the item (at /post's usual price).
+    ListAnnounce = 1,
+};
+
 // The flags of an opening (06): where the player is and what they may do there.
 enum OpenFlag : std::uint8_t
 {
@@ -231,7 +238,9 @@ struct SearchQuery
 // The requests, as whole C1 packets.
 [[nodiscard]] std::vector<std::uint8_t> BuildRequest(RequestType type);
 [[nodiscard]] std::vector<std::uint8_t> BuildSearchRequest(const SearchQuery& query);
-[[nodiscard]] std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price);
+// The flags byte (ListFlag) is always sent: 0 or ListAnnounce.
+[[nodiscard]] std::vector<std::uint8_t> BuildListRequest(std::uint8_t inventorySlot, const Price& price,
+                                                         bool announce = false);
 [[nodiscard]] std::vector<std::uint8_t> BuildBuyRequest(const ListingId& id, std::uint32_t shownPrice);
 [[nodiscard]] std::vector<std::uint8_t> BuildCancelRequest(const ListingId& id);
 // C1 06 FB 10 <a> <b>: the ISO 639-1 code of the UI language (ToLanguageCode).

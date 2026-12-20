@@ -335,9 +335,11 @@ TEST_CASE("The requests are C1 FB packets with little endian payloads [market][p
     const Bytes anything = BuildSearchRequest(SearchQuery{});
     CHECK(anything == Bytes{0xC1, 18, 0xFB, 0x02, 0, 0, 0, 0, 0, AnyClass, 0, 0, 0, 0, 0, 0, 0, 0});
 
+    // The last byte is the flags: 0, or 1 to announce the listing with /post.
     CHECK(BuildListRequest(14, Price{2000000000u, ZenGroup, 0}) ==
-          Bytes{0xC1, 12, 0xFB, 0x03, 14, 0x00, 0x94, 0x35, 0x77, 0xFF, 0, 0});
-    CHECK(BuildListRequest(20, Price{30, 14, 22}) == Bytes{0xC1, 12, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0});
+          Bytes{0xC1, 13, 0xFB, 0x03, 14, 0x00, 0x94, 0x35, 0x77, 0xFF, 0, 0, 0});
+    CHECK(BuildListRequest(20, Price{30, 14, 22}) == Bytes{0xC1, 13, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 0});
+    CHECK(BuildListRequest(20, Price{30, 14, 22}, true) == Bytes{0xC1, 13, 0xFB, 0x03, 20, 30, 0, 0, 0, 14, 22, 0, 1});
 
     ListingId id{};
     for (std::uint8_t i = 0; i < ListingIdLength; ++i)
