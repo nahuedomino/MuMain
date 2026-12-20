@@ -128,10 +128,20 @@ struct PriceItem
     std::uint16_t number = 0;
 };
 
+// The flags of an opening (06): where the player is and what they may do there.
+enum OpenFlag : std::uint8_t
+{
+    // At the market clerk: collecting works (and the server keeps the NPC dialog open).
+    OpenAtClerk = 1,
+    // Items can be listed from here (the server may allow it away from the clerk).
+    OpenCanList = 2,
+};
+
 // The window opens (06): the rules the server applies.
 struct OpenInfo
 {
     bool atClerk = false;
+    bool canList = false;
     std::uint8_t feePercent = 0;
     std::uint32_t minimumFee = 0;
     std::uint8_t taxPercent = 0;

@@ -10,6 +10,7 @@
 #include "I18N/All.h"
 #include "Network/Server/WSclient.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
+#include "UI/Core/WindowAccess.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Inventory/InventoryContents.h"
@@ -358,8 +359,7 @@ void CGlobalMarketWindow::Close()
 void CGlobalMarketWindow::SelectTab(int tab)
 {
     GlobalMarketRmlModel& model = m_RmlView.GetModel();
-    const bool clerkTab = tab == TAB_SELL || tab == TAB_COLLECT;
-    if (tab < TAB_SEARCH || tab > TAB_COLLECT || (clerkTab && !model.atClerk))
+    if (tab < TAB_SEARCH || tab > TAB_COLLECT || !IsTabAvailable(tab))
         return;
 
     model.tab = tab;
@@ -369,8 +369,20 @@ void CGlobalMarketWindow::SelectTab(int tab)
 
     if (tab == TAB_MY_LISTINGS)
         UI::Market::Request(BuildRequest(RequestType::OwnListings));
+    else if (tab == TAB_SELL && !UI::Windows::IsVisible(INTERFACE_INVENTORY))
+        UI::Windows::Show(INTERFACE_INVENTORY); // the item to sell comes from the inventory
     else if (tab == TAB_COLLECT)
         UI::Market::Request(BuildRequest(RequestType::Collection));
+}
+
+bool CGlobalMarketWindow::IsTabAvailable(int tab) const
+{
+    const GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    if (tab == TAB_SELL)
+        return model.canList;
+    if (tab == TAB_COLLECT)
+        return model.atClerk;
+    return true;
 }
 
 SearchQuery CGlobalMarketWindow::BuildQuery(std::uint16_t page) const
@@ -631,7 +643,6 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     labels.RegisterMember("column_time_left", &GlobalMarketLabels::columnTimeLeft);
     labels.RegisterMember("buy", &GlobalMarketLabels::buy);
     labels.RegisterMember("cancel", &GlobalMarketLabels::cancel);
-    labels.RegisterMember("clerk_only", &GlobalMarketLabels::clerkOnly);
     labels.RegisterMember("sell_hint", &GlobalMarketLabels::sellHint);
     labels.RegisterMember("price", &GlobalMarketLabels::price);
     labels.RegisterMember("list_button", &GlobalMarketLabels::listButton);
@@ -643,6 +654,8 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
 
     c.Bind("tab", &model.tab);
     c.Bind("at_clerk", &model.atClerk);
+    c.Bind("can_list", &model.canList);
+    c.Bind("clerk_hint", &model.clerkHint);
     c.Bind("message", &model.message);
     c.Bind("message_error", &model.messageError);
 
@@ -772,7 +785,6 @@ void CGlobalMarketWindow::SyncLabels()
     labels.columnTimeLeft = Text(I18N::Game::MarketColumnTimeLeft);
     labels.buy = Text(I18N::Game::MarketBuy);
     labels.cancel = Text(I18N::Game::MarketCancelListing);
-    labels.clerkOnly = Text(I18N::Game::MarketClerkOnly);
     labels.sellHint = Text(I18N::Game::MarketSellHint);
     labels.price = Text(I18N::Game::MarketPrice);
     labels.listButton = Text(I18N::Game::MarketListButton);
@@ -795,23 +807,38 @@ void CGlobalMarketWindow::SyncServerAnswers()
         return;
 
     m_SeenRevision = market.revision;
-    GlobalMarketRmlModel& model = m_RmlView.GetModel();
-    const bool atClerk = market.rules && market.rules->atClerk;
-    if (model.atClerk != atClerk)
-    {
-        model.atClerk = atClerk;
-        m_RmlView.MarkDirty("at_clerk");
-        if (!atClerk && model.tab > TAB_MY_LISTINGS)
-        {
-            model.tab = TAB_SEARCH;
-            m_RmlView.MarkDirty("tab");
-        }
-    }
+    SyncPlace();
 
     SyncResult();
     SyncSearchRows();
     SyncOwnRows();
     SyncCollection();
+}
+
+// The tabs the opening allows (at the clerk: Collect; where the server allows it: Sell) and the hint about the rest.
+void CGlobalMarketWindow::SyncPlace()
+{
+    const auto& rules = CurrentMarket().rules;
+    GlobalMarketRmlModel& model = m_RmlView.GetModel();
+    const bool atClerk = rules && rules->atClerk;
+    const bool canList = rules && rules->canList;
+    const Rml::String hint = atClerk   ? Rml::String()
+                             : canList ? Text(I18N::Game::MarketCollectAtClerk)
+                                       : Text(I18N::Game::MarketClerkOnly);
+    if (model.atClerk == atClerk && model.canList == canList && model.clerkHint == hint)
+        return;
+
+    model.atClerk = atClerk;
+    model.canList = canList;
+    model.clerkHint = hint;
+    for (const char* field : {"at_clerk", "can_list", "clerk_hint"})
+        m_RmlView.MarkDirty(field);
+
+    if (!IsTabAvailable(model.tab))
+    {
+        model.tab = TAB_SEARCH;
+        m_RmlView.MarkDirty("tab");
+    }
 }
 
 void CGlobalMarketWindow::SyncResult()

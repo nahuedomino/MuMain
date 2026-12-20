@@ -7,14 +7,15 @@
 </head>
 <!-- MU Volta: the global market (CGlobalMarketWindow) on the Y key and at the market clerk, in the shared window frame
      (window_shell.rml) like the event schedule: screen-centered, dragged by any part that is not a control, closed
-     with its button, Esc or Y. Tabs: Search (anywhere), My listings, and at the clerk Sell and Collect. Tab pages are
-     hidden, not removed, so their elements stay while the window is open. A row shows the item's tooltip while the
-     pointer is over it (drawn by C++). -->
+     with its button, Esc or Y. Tabs: Search (anywhere), My listings, Sell where the server allows listing (the
+     opening's flags: at the clerk, and anywhere if the server allows it) and Collect at the clerk only; away from the
+     clerk the line above the message says what needs it. Tab pages are hidden, not removed, so their elements stay
+     while the window is open. A row shows the item's tooltip while the pointer is over it (drawn by C++). -->
 <body template="window_shell" data-model="global_market">
 	<div class="gm-tabs">
 		<div class="btn gm-tab" data-class-active="tab == 0" data-event-click="market_tab(0)">{{labels.tab_search}}</div>
 		<div class="btn gm-tab" data-class-active="tab == 1" data-event-click="market_tab(1)">{{labels.tab_my_listings}}</div>
-		<div class="btn gm-tab" data-class-hidden="!at_clerk" data-class-active="tab == 2" data-event-click="market_tab(2)">{{labels.tab_sell}}</div>
+		<div class="btn gm-tab" data-class-hidden="!can_list" data-class-active="tab == 2" data-event-click="market_tab(2)">{{labels.tab_sell}}</div>
 		<div class="btn gm-tab" data-class-hidden="!at_clerk" data-class-active="tab == 3" data-event-click="market_tab(3)">{{labels.tab_collect}}</div>
 	</div>
 
@@ -54,7 +55,6 @@
 			<span class="gm-page-text">{{page_text}}</span>
 			<div class="btn gm-small-btn" data-class-disabled="!can_next" data-event-click="market_page(1)">{{labels.next}}</div>
 		</div>
-		<div class="gm-note" data-class-hidden="at_clerk">{{labels.clerk_only}}</div>
 	</div>
 
 	<div class="gm-page" data-class-hidden="tab != 1">
@@ -104,6 +104,7 @@
 		</div>
 	</div>
 
+	<div class="gm-note gm-hint" data-class-hidden="at_clerk">{{clerk_hint}}</div>
 	<div class="gm-message" data-class-error="message_error">{{message}}</div>
 	<div class="gm-line gm-center">
 		<div class="btn gm-wide-btn" data-event-click="market_close">{{labels.close}}</div>

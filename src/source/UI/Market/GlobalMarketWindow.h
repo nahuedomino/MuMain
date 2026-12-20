@@ -33,7 +33,7 @@ struct GlobalMarketLabels
     Rml::String tabSearch, tabMyListings, tabSell, tabCollect;
     Rml::String name, search, forMyClass, excellent, ancient, previous, next;
     Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, cancel;
-    Rml::String clerkOnly, sellHint, price, listButton, proceeds, returned, collectAll, close;
+    Rml::String sellHint, price, listButton, proceeds, returned, collectAll, close;
 };
 
 // The market window's model: the shared window frame's fields (window_shell.rml), the tabs and their contents.
@@ -47,7 +47,11 @@ struct GlobalMarketRmlModel
     GlobalMarketLabels labels;
 
     int tab = 0;
+    // At the market clerk: the Collect tab. canList: the Sell tab (the server may allow it away from the clerk).
     bool atClerk = false;
+    bool canList = false;
+    // What only the clerk does, while away from the clerk; nothing at the clerk.
+    Rml::String clerkHint;
     Rml::String message;
     bool messageError = false;
 
@@ -75,9 +79,10 @@ struct GlobalMarketRmlModel
 };
 
 // MU Volta: the global market. The Y key opens it anywhere to search and buy; at the market clerk (NPC 547) the server
-// opens it with selling and collecting too. Requests go to the server through UI::Market (GlobalMarketUpdates.h);
-// its answers arrive in GameLogic::Market::CurrentMarket(). A window in the shared frame (window_shell.rml), dragged
-// by any part that is not a control. An item to sell is picked up in the inventory and dropped on the sell box.
+// opens it with collecting too. Selling shows wherever the server allows it (the opening's flags). Requests go to the
+// server through UI::Market (GlobalMarketUpdates.h); its answers arrive in GameLogic::Market::CurrentMarket(). A window
+// in the shared frame (window_shell.rml), dragged by any part that is not a control. An item to sell is picked up in
+// the inventory and dropped on the sell box.
 class CGlobalMarketWindow : public CObject
 {
 public:
@@ -128,6 +133,7 @@ private:
 
     void Close();
     void SelectTab(int tab);
+    [[nodiscard]] bool IsTabAvailable(int tab) const;
     void Search(std::uint16_t page);
     void ChangePage(int delta);
     void CycleOption(const Rml::String& option);
@@ -147,6 +153,7 @@ private:
     void SyncRmlModel();
     void SyncLabels();
     void SyncServerAnswers();
+    void SyncPlace();
     void SyncResult();
     void SyncSearchRows();
     void SyncOwnRows();

@@ -9891,6 +9891,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketClerkOnly" xml:space="preserve">
     <value>To sell or collect, talk to the market clerk.</value>
   </data>
+  <data name="MarketCollectAtClerk" xml:space="preserve">
+    <value>To collect, talk to the market clerk.</value>
+  </data>
   <data name="MarketSellHint" xml:space="preserve">
     <value>Pick up an item from your inventory and click this box.</value>
   </data>

@@ -9357,6 +9357,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketClerkOnly" xml:space="preserve">
     <value>Para vender o cobrar, habla con el encargado del mercado.</value>
   </data>
+  <data name="MarketCollectAtClerk" xml:space="preserve">
+    <value>Para cobrar, habla con el encargado del mercado.</value>
+  </data>
   <data name="MarketSellHint" xml:space="preserve">
     <value>Toma un objeto de tu inventario y haz clic en este recuadro.</value>
   </data>

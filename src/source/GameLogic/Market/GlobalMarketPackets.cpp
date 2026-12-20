@@ -212,14 +212,15 @@ std::optional<OpenInfo> ParseOpen(std::span<const std::uint8_t> packet)
 
     Reader reader(*body);
     OpenInfo info;
-    std::uint8_t atClerk = 0;
+    std::uint8_t flags = 0;
     std::uint8_t count = 0;
-    if (!reader.Byte(atClerk) || !reader.Byte(info.feePercent) || !reader.UInt32(info.minimumFee) ||
+    if (!reader.Byte(flags) || !reader.Byte(info.feePercent) || !reader.UInt32(info.minimumFee) ||
         !reader.Byte(info.taxPercent) || !reader.UInt16(info.durationHours) || !reader.Byte(info.maximumListings) ||
         !reader.Byte(count))
         return std::nullopt;
 
-    info.atClerk = atClerk != 0;
+    info.atClerk = (flags & OpenAtClerk) != 0;
+    info.canList = (flags & OpenCanList) != 0;
     info.priceItems.resize(count);
     for (auto& item : info.priceItems)
     {

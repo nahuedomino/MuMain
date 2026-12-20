@@ -85,10 +85,11 @@ const Bytes Kris = {0x00, 0x01, 7 << 3, 0x20, 0x04};
 // An excellent item with an option byte (the 5 byte header, the option and the excellent flags).
 const Bytes ExcellentSword = {0x00, 0x05, 0x00, 0x30, 0x03, 0x12, 0x3F};
 
-Bytes OpenPacket(bool atClerk)
+// At the clerk by default: collecting and listing.
+Bytes OpenPacket(std::uint8_t flags = OpenAtClerk | OpenCanList)
 {
     ServerPacket packet(0x06);
-    packet.Byte(atClerk ? 1 : 0).Byte(1).Little(10000, 4).Byte(5).Little(72, 2).Byte(10).Byte(5);
+    packet.Byte(flags).Byte(1).Little(10000, 4).Byte(5).Little(72, 2).Byte(10).Byte(5);
     const std::initializer_list<std::pair<int, int>> priceItems = {{14, 13}, {14, 14}, {12, 15}, {14, 16}, {14, 22}};
     for (const auto& [group, number] : priceItems)
         packet.Byte(static_cast<std::uint8_t>(group)).Little(static_cast<std::uint16_t>(number), 2);
@@ -97,15 +98,16 @@ Bytes OpenPacket(bool atClerk)
 
 OpenInfo Rules()
 {
-    return *ParseOpen(OpenPacket(true));
+    return *ParseOpen(OpenPacket());
 }
 } // namespace
 
 TEST_CASE("The market opening gives the rules and the price items [market][packets]")
 {
-    const auto info = ParseOpen(OpenPacket(true));
+    const auto info = ParseOpen(OpenPacket());
     REQUIRE(info.has_value());
     CHECK(info->atClerk);
+    CHECK(info->canList);
     CHECK(info->feePercent == 1);
     CHECK(info->minimumFee == 10000);
     CHECK(info->taxPercent == 5);
@@ -117,8 +119,27 @@ TEST_CASE("The market opening gives the rules and the price items [market][packe
     CHECK(info->priceItems[2].group == 12);
     CHECK(info->priceItems[2].number == 15);
     CHECK(info->priceItems[4].number == 22);
+}
 
-    CHECK_FALSE(ParseOpen(OpenPacket(false))->atClerk);
+TEST_CASE("The market opening tells apart the clerk and listing from anywhere [market][packets]")
+{
+    // The Y key away from the clerk on a server that lets players list from anywhere.
+    const auto anywhere = ParseOpen(OpenPacket(OpenCanList));
+    REQUIRE(anywhere.has_value());
+    CHECK_FALSE(anywhere->atClerk);
+    CHECK(anywhere->canList);
+
+    // Away from the clerk on a server that lists only at the clerk.
+    const auto searchOnly = ParseOpen(OpenPacket(0));
+    REQUIRE(searchOnly.has_value());
+    CHECK_FALSE(searchOnly->atClerk);
+    CHECK_FALSE(searchOnly->canList);
+
+    // At the clerk on a server that lists only there: the clerk's flag alone, other bits ignored.
+    const auto clerkOnly = ParseOpen(OpenPacket(OpenAtClerk | 0x80));
+    REQUIRE(clerkOnly.has_value());
+    CHECK(clerkOnly->atClerk);
+    CHECK_FALSE(clerkOnly->canList);
 }
 
 TEST_CASE("A search page gives its rows with prices, sellers, times and items [market][packets]")
@@ -390,7 +411,7 @@ TEST_CASE("Market requests go out one at a time, the newer of the same kind repl
 TEST_CASE("The market state keeps the latest answer of each kind [market][state]")
 {
     MarketState state;
-    CHECK(state.Apply(OpenPacket(true)));
+    CHECK(state.Apply(OpenPacket()));
     CHECK(state.rules->atClerk);
     CHECK(state.revision == 1);
 
