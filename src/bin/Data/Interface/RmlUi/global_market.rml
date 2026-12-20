@@ -68,7 +68,8 @@
 				<div class="gm-cell gm-price">{{row.price}}</div>
 				<div class="gm-cell gm-seller">{{row.seller}}</div>
 				<div class="gm-cell gm-time">{{row.time_left}}</div>
-				<div class="btn gm-row-btn" data-event-click="market_buy(i)">{{labels.buy}}</div>
+				<div class="btn gm-row-btn" data-class-hidden="row.own" data-event-click="market_buy(i)">{{labels.buy}}</div>
+				<span class="gm-own" data-class-hidden="!row.own">{{labels.own}}</span>
 			</div>
 		</div>
 		<div class="gm-line gm-pager">

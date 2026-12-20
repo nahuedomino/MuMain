@@ -9345,6 +9345,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketBuy" xml:space="preserve">
     <value>Comprar</value>
   </data>
+  <data name="MarketOwnListing" xml:space="preserve">
+    <value>Tuyo</value>
+  </data>
   <data name="MarketCancelListing" xml:space="preserve">
     <value>Cancelar</value>
   </data>

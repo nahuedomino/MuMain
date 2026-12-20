@@ -9879,6 +9879,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketBuy" xml:space="preserve">
     <value>Buy</value>
   </data>
+  <data name="MarketOwnListing" xml:space="preserve">
+    <value>Yours</value>
+  </data>
   <data name="MarketCancelListing" xml:space="preserve">
     <value>Cancel</value>
   </data>

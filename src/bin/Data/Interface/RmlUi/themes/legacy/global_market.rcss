@@ -145,6 +145,8 @@
 .gm-item.excellent, .gm-sell-item.excellent { color: #4cff80; }
 .gm-item.ancient, .gm-sell-item.ancient { color: #4cd2ff; }
 #panel .gm-row-btn { width: 40dp; height: 13dp; line-height: 13dp; }
+/* The viewer's own listing, in the Buy button's place. */
+.gm-own { display: inline-block; width: 40dp; margin: 0 2dp; text-align: center; color: token(text-muted); }
 
 .gm-pager { text-align: center; margin-top: 4dp; }
 .gm-page-text { display: inline-block; width: 180dp; text-align: center; }

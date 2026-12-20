@@ -132,6 +132,7 @@ GlobalMarketRowEntry RowOf(const Listing& listing)
     row.price = Text(UI::Market::FormatPrice(listing.price));
     row.seller = listing.seller;
     row.timeLeft = Text(UI::Market::FormatTimeLeft(listing.minutesLeft));
+    row.own = listing.own;
     return row;
 }
 
@@ -498,6 +499,9 @@ void CGlobalMarketWindow::AskBuy(int row)
         return;
 
     const Listing listing = page->rows[static_cast<std::size_t>(row)];
+    if (listing.own)
+        return;
+
     ITEM item{};
     const bool hasItem = UI::Market::MakeItem(listing.item, item);
     const std::wstring name = hasItem ? UI::Market::ItemLabel(item) : std::wstring(L"?");
@@ -670,6 +674,7 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     labels.RegisterMember("column_seller", &GlobalMarketLabels::columnSeller);
     labels.RegisterMember("column_time_left", &GlobalMarketLabels::columnTimeLeft);
     labels.RegisterMember("buy", &GlobalMarketLabels::buy);
+    labels.RegisterMember("own", &GlobalMarketLabels::own);
     labels.RegisterMember("cancel", &GlobalMarketLabels::cancel);
     labels.RegisterMember("sell_hint", &GlobalMarketLabels::sellHint);
     labels.RegisterMember("price", &GlobalMarketLabels::price);
@@ -709,6 +714,7 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     row.RegisterMember("price", &GlobalMarketRowEntry::price);
     row.RegisterMember("seller", &GlobalMarketRowEntry::seller);
     row.RegisterMember("time_left", &GlobalMarketRowEntry::timeLeft);
+    row.RegisterMember("own", &GlobalMarketRowEntry::own);
     c.RegisterArray<std::vector<GlobalMarketRowEntry>>();
     c.Bind("rows", &model.rows);
     c.Bind("page_text", &model.pageText);
@@ -823,6 +829,7 @@ void CGlobalMarketWindow::SyncLabels()
     labels.columnSeller = Text(I18N::Game::MarketColumnSeller);
     labels.columnTimeLeft = Text(I18N::Game::MarketColumnTimeLeft);
     labels.buy = Text(I18N::Game::MarketBuy);
+    labels.own = Text(I18N::Game::MarketOwnListing);
     labels.cancel = Text(I18N::Game::MarketCancelListing);
     labels.sellHint = Text(I18N::Game::MarketSellHint);
     labels.price = Text(I18N::Game::MarketPrice);

@@ -242,6 +242,16 @@ std::optional<Page> ParsePage(std::span<const std::uint8_t> packet)
     if (!reader.UInt16(page.page) || !reader.UInt32(page.total) || !ReadListings(reader, page.rows))
         return std::nullopt;
 
+    // After the rows, a byte per row in their order: 1 = the viewer's own listing. Missing on an older server: none
+    // is the viewer's.
+    for (Listing& row : page.rows)
+    {
+        std::uint8_t own = 0;
+        if (!reader.Byte(own))
+            break;
+        row.own = own == 1;
+    }
+
     return page;
 }
 

@@ -177,6 +177,47 @@ TEST_CASE("A search page gives its rows with prices, sellers, times and items [m
     CHECK(jewels.item == ExcellentSword);
 }
 
+TEST_CASE("A search page marks the viewer's own listings after its rows [market][packets]")
+{
+    const auto page = [](std::initializer_list<std::uint8_t> ownBytes)
+    {
+        ServerPacket packet(0x07);
+        packet.Little(0, 2).Little(3, 4).Byte(3);
+        for (std::uint8_t id = 1; id <= 3; ++id)
+            packet.Row(id, 10, ZenGroup, 0, 60, "A", Kris);
+        for (const std::uint8_t own : ownBytes)
+            packet.Byte(own);
+        return ParsePage(packet.Finish());
+    };
+
+    const auto marked = page({0, 1, 0});
+    REQUIRE(marked.has_value());
+    REQUIRE(marked->rows.size() == 3);
+    CHECK_FALSE(marked->rows[0].own);
+    CHECK(marked->rows[1].own);
+    CHECK_FALSE(marked->rows[2].own);
+
+    // An older server sends no marks: the page still parses and no row is the viewer's.
+    const auto older = page({});
+    REQUIRE(older.has_value());
+    REQUIRE(older->rows.size() == 3);
+    CHECK_FALSE(older->rows[0].own);
+    CHECK_FALSE(older->rows[1].own);
+    CHECK_FALSE(older->rows[2].own);
+
+    // Cut marks: the rows that have one keep it.
+    const auto cut = page({1});
+    REQUIRE(cut.has_value());
+    CHECK(cut->rows[0].own);
+    CHECK_FALSE(cut->rows[1].own);
+
+    // Only 1 means own.
+    const auto other = page({2, 1, 0});
+    REQUIRE(other.has_value());
+    CHECK_FALSE(other->rows[0].own);
+    CHECK(other->rows[1].own);
+}
+
 TEST_CASE("The own listings are rows without a page [market][packets]")
 {
     const auto none = ParseOwnListings(ServerPacket(0x08).Byte(0).Finish());

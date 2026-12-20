@@ -158,6 +158,8 @@ struct Listing
     std::uint32_t minutesLeft = 0;
     std::string seller;
     std::vector<std::uint8_t> item;
+    // A listing of the viewer's own account (a page's trailing byte per row; an older server sends none).
+    bool own = false;
 };
 
 struct Page

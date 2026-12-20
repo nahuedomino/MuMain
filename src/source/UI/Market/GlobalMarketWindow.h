@@ -25,6 +25,8 @@ struct GlobalMarketRowEntry
     Rml::String price;
     Rml::String seller;
     Rml::String timeLeft;
+    // The viewer's own listing: no Buy.
+    bool own = false;
 };
 
 // The fixed texts, built once per opening in the player's language.
@@ -32,7 +34,7 @@ struct GlobalMarketLabels
 {
     Rml::String tabSearch, tabMyListings, tabSell, tabCollect;
     Rml::String name, search, forMyClass, excellent, ancient, previous, next;
-    Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, cancel;
+    Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, own, cancel;
     Rml::String sellHint, price, listButton, proceeds, returned, collectAll, close;
 };
 
