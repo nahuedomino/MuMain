@@ -3,6 +3,7 @@
 #include "GameLogic/Market/GlobalMarketPackets.h"
 #include "GameLogic/Market/GlobalMarketState.h"
 #include "UI/Core/WindowManager.h"
+#include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <cstdint>
@@ -213,5 +214,13 @@ private:
     std::optional<ITEM> m_HoveredItem;
 
     Rml::Element* m_pPanelEl = nullptr;
+
+    // The item to sell, drawn in its slot on the Sell tab as the inventory draws it. Last, so it is destroyed first.
+    void RenderSellItem();
+    void SyncSellItemPreview(bool visible);
+    // The item type the slot is sized for, -1 for none yet.
+    int m_SellSlotType = -1;
+    UI::Items::ItemCameraTarget m_SellItemTarget{[this](const Rml::Vector2f&, const Rml::Vector2f&)
+                                                 { RenderSellItem(); }};
 };
 } // namespace mu::ui::window

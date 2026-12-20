@@ -97,7 +97,10 @@
 	</div>
 
 	<div class="gm-page" data-class-hidden="tab != 2">
+		<!-- The dropped item as the inventory draws it: the live 3D model framed by #gm_sell_slot (sized by C++ to the
+		     item's inventory cells) and drawn into #gm_sell_item3d, which reaches past the slot as a model does. -->
 		<div id="gm_sell_box" class="gm-sell-box">
+			<div class="gm-sell-preview" data-class-hidden="!has_sell_item"><div id="gm_sell_slot" class="gm-sell-slot"><img id="gm_sell_item3d"/></div></div>
 			<div class="gm-sell-item" data-class-hidden="!has_sell_item"
 			     data-class-excellent="sell_item_quality == 'excellent'" data-class-ancient="sell_item_quality == 'ancient'">{{sell_item_name}}</div>
 			<div class="gm-sell-hint" data-class-hidden="has_sell_item">{{labels.sell_hint}}</div>

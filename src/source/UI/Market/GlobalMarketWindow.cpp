@@ -43,6 +43,8 @@ constexpr std::size_t TextBufferSize = 512;
 // The price field's maxlength (global_market.rml).
 constexpr std::size_t MaximumPriceDigits = 10;
 constexpr const wchar_t* DropDownMark = L" ▼";
+// An inventory cell, in the window's dp (the inventory's 20 reference pixels).
+constexpr int InventoryCellDp = INVENTORY_SQUARE_WIDTH;
 
 // The server's character class numbers (OpenMU CharacterClass.Number), as the class filter takes them.
 constexpr SERVER_CLASS_TYPE ServerClasses[] = {
@@ -188,6 +190,7 @@ void CGlobalMarketWindow::Release()
         m_pNewUIMng = nullptr;
     }
 
+    m_SellItemTarget.Disable();
     m_RmlView.Release();
 }
 
@@ -195,6 +198,8 @@ void CGlobalMarketWindow::ForgetElements()
 {
     m_pPanelEl = nullptr;
     m_pHoveredRowEl = nullptr;
+    m_SellSlotType = -1;
+    m_SellItemTarget.Disable();
 }
 
 // Dragged by any part that is not a control for the session, like the event schedule; the position is not saved.
@@ -282,8 +287,25 @@ bool CGlobalMarketWindow::Update()
 
 bool CGlobalMarketWindow::Render()
 {
+    if (!IsVisible() || UI::Inventory::HasPickedItem())
+        return true;
+
+    // The item to sell shows its tooltip too, while the pointer is over its slot.
+    if (m_SellItem && m_RmlView.GetModel().tab == TAB_SELL && m_RmlView.Document())
+    {
+        Rml::Element* slot = m_RmlView.Document()->GetElementById("gm_sell_slot");
+        Rml::Vector2f slotOffset;
+        Rml::Vector2f slotSize;
+        if (slot != nullptr && UI::RmlBridge::IsPointerOver(slot) &&
+            UI::RmlBridge::DrawnBox(*slot, Rml::BoxArea::Border, slotOffset, slotSize))
+        {
+            ::RenderItemInfoAtPx(slotOffset.x + slotSize.x / 2, slotOffset.y, &m_SellItem->item, false);
+            return true;
+        }
+    }
+
     // The hovered row's item tooltip, the inventory's own (drawn natively every frame, like the quest rewards').
-    if (!IsVisible() || m_pHoveredRowEl == nullptr || !m_HoveredItem || UI::Inventory::HasPickedItem())
+    if (m_pHoveredRowEl == nullptr || !m_HoveredItem)
         return true;
 
     if (!UI::RmlBridge::IsPointerOver(m_pHoveredRowEl))
@@ -809,6 +831,7 @@ void CGlobalMarketWindow::SyncRmlModel()
 
     const bool visible = IsVisible();
     UI::RmlBridge::SyncDocumentVisibilityInFront(m_RmlView.Document(), visible);
+    SyncSellItemPreview(visible);
     if (!visible)
         return;
 
@@ -1023,6 +1046,41 @@ void CGlobalMarketWindow::SyncCollection()
     model.collectionEmptyText = empty ? Text(I18N::Game::MarketNothingToCollectYet) : Rml::String();
     for (const char* field : {"credit_lines", "returned_lines", "collection_empty_text"})
         m_RmlView.MarkDirty(field);
+}
+
+// Shown on the Sell tab while an item is chosen; the slot takes the item's inventory cells (20dp each).
+void CGlobalMarketWindow::SyncSellItemPreview(bool visible)
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    const bool show = visible && document != nullptr && m_SellItem && m_RmlView.GetModel().tab == TAB_SELL;
+    if (show && m_SellItem->item.Type != m_SellSlotType)
+    {
+        if (Rml::Element* slot = document->GetElementById("gm_sell_slot"))
+        {
+            const ITEM_ATTRIBUTE& attribute = ItemAttribute[m_SellItem->item.Type];
+            const int columns = std::max(1, static_cast<int>(attribute.Width));
+            const int rows = std::max(1, static_cast<int>(attribute.Height));
+            slot->SetProperty("width", std::to_string(columns * InventoryCellDp) + "dp");
+            slot->SetProperty("height", std::to_string(rows * InventoryCellDp) + "dp");
+            m_SellSlotType = m_SellItem->item.Type;
+        }
+    }
+
+    m_SellItemTarget.Sync(show ? document->GetElementById("gm_sell_item3d") : nullptr, show);
+}
+
+void CGlobalMarketWindow::RenderSellItem()
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    Rml::Element* slot = document != nullptr ? document->GetElementById("gm_sell_slot") : nullptr;
+    Rml::Vector2f offset;
+    Rml::Vector2f size;
+    if (!m_SellItem || slot == nullptr || !UI::RmlBridge::DrawnContentBox(*slot, offset, size))
+        return;
+
+    const ITEM& item = m_SellItem->item;
+    RenderItem3D(offset.x, offset.y, size.x, size.y, item.Type, item.Level, item.ExcellentFlags,
+                 item.AncientDiscriminator, false);
 }
 
 void CGlobalMarketWindow::SyncSellBox()
