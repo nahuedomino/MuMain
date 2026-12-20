@@ -65,7 +65,7 @@
 .gm-dropdown {
 	position: relative;
 	display: inline-block;
-	width: 136dp;
+	width: 132dp;
 	height: 18dp;
 	margin-right: 4dp;
 	vertical-align: top;
@@ -162,15 +162,19 @@
 	display: inline-block;
 	overflow: hidden;
 }
-.gm-item { width: 146dp; }
-.gm-price { width: 100dp; }
-.gm-seller { width: 62dp; }
-.gm-time { width: 44dp; }
+/* Column widths for the longest usual values and headers, in English and Spanish: a 10 letter seller, "23h 59m" and
+   the bold "Time left", "1,500,000,000 Zen" and "1,000 Joya de Bendición". The item takes what is left (its tooltip
+   shows a cut name in full). With the Buy button (48dp with its margins, for "Comprar") and the spaces between the cells (about 3dp each) the row
+   stays within the 422dp content box. */
+.gm-item { width: 118dp; }
+.gm-price { width: 116dp; }
+.gm-seller { width: 60dp; }
+.gm-time { width: 52dp; }
 .gm-item.excellent, .gm-sell-item.excellent { color: #4cff80; }
 .gm-item.ancient, .gm-sell-item.ancient { color: #4cd2ff; }
-#panel .gm-row-btn { width: 40dp; height: 13dp; line-height: 13dp; }
+#panel .gm-row-btn { width: 44dp; height: 13dp; line-height: 13dp; }
 /* The viewer's own listing, in the Buy button's place. */
-.gm-own { display: inline-block; width: 40dp; margin: 0 2dp; text-align: center; color: token(text-muted); }
+.gm-own { display: inline-block; width: 44dp; margin: 0 2dp; text-align: center; color: token(text-muted); }
 
 .gm-pager { text-align: center; margin-top: 4dp; }
 .gm-page-text { display: inline-block; width: 180dp; text-align: center; }
