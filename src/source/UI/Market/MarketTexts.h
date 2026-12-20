@@ -23,6 +23,14 @@ namespace UI::Market
 // "Zen", or the price item's name ("Jewel of Bless").
 [[nodiscard]] std::wstring CurrencyName(std::uint8_t group, std::uint16_t number);
 
+// "Zen", or the price item's short name ("Bless", "Chaos"; the full item name for a jewel without one).
+[[nodiscard]] std::wstring ShortCurrencyName(std::uint8_t group, std::uint16_t number);
+
+// A listing's price with the short currency names, both parts in the server's order: "1 Bless + 1 Soul",
+// "1 Chaos + 5,000,000 Zen", "1,500,000 Zen". price2 with amount 0 is no second part.
+[[nodiscard]] std::wstring FormatListingPrice(const GameLogic::Market::Price& price,
+                                              const GameLogic::Market::Price& price2);
+
 // "1,500,000 Zen", "5 Jewel of Bless".
 [[nodiscard]] std::wstring FormatPrice(std::int64_t amount, std::uint8_t group, std::uint16_t number);
 [[nodiscard]] std::wstring FormatPrice(const GameLogic::Market::Price& price);

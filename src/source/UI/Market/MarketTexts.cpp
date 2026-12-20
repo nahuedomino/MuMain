@@ -85,6 +85,37 @@ std::wstring CurrencyName(std::uint8_t group, std::uint16_t number)
     return GetItemNameText(group * MAX_ITEM_INDEX + number, 0);
 }
 
+std::wstring ShortCurrencyName(std::uint8_t group, std::uint16_t number)
+{
+    struct ShortName
+    {
+        std::uint8_t group;
+        std::uint16_t number;
+        const wchar_t* const* text;
+    };
+    // The jewels a price takes (OpenMU MarketRules' price items).
+    static const ShortName ShortNames[] = {
+        {14, 13, &I18N::Game::MarketShortBless},    {14, 14, &I18N::Game::MarketShortSoul},
+        {12, 15, &I18N::Game::MarketShortChaos},    {14, 16, &I18N::Game::MarketShortLife},
+        {14, 22, &I18N::Game::MarketShortCreation},
+    };
+    for (const ShortName& name : ShortNames)
+    {
+        if (name.group == group && name.number == number)
+            return *name.text;
+    }
+
+    return CurrencyName(group, number);
+}
+
+std::wstring FormatListingPrice(const GameLogic::Market::Price& price, const GameLogic::Market::Price& price2)
+{
+    std::wstring text = FormatAmount(price.amount) + L" " + ShortCurrencyName(price.group, price.number);
+    if (price2.IsSet())
+        text += L" + " + FormatAmount(price2.amount) + L" " + ShortCurrencyName(price2.group, price2.number);
+    return text;
+}
+
 std::wstring FormatPrice(std::int64_t amount, std::uint8_t group, std::uint16_t number)
 {
     return FormatAmount(amount) + L" " + CurrencyName(group, number);

@@ -80,6 +80,11 @@ struct GlobalMarketRmlModel
     bool hasSellItem = false;
     Rml::String sellItemName, sellItemQuality;
     Rml::String sellPrice;
+    // The optional second part: its amount and currency (entry 0 = none).
+    Rml::String sellPrice2;
+    Rml::String sellCurrency2Text;
+    std::vector<Rml::String> sellCurrency2Labels;
+    int sellCurrency2Index = 0;
     Rml::String sellCurrencyText, feeText, payoutText, rulesText;
     // The listing is announced with the player's /post (off by default).
     bool announce = false;
@@ -134,6 +139,7 @@ private:
         DROPDOWN_SORT,
         DROPDOWN_CURRENCY,
         DROPDOWN_SELL_CURRENCY,
+        DROPDOWN_SELL_CURRENCY2,
         DROPDOWN_COUNT,
     };
 
@@ -167,7 +173,11 @@ private:
 
     [[nodiscard]] GameLogic::Market::SearchQuery BuildQuery(std::uint16_t page) const;
     [[nodiscard]] std::optional<GameLogic::Market::Price> TypedSellPrice() const;
+    // The second part as typed; nothing while its currency is none or its amount is empty or 0.
+    [[nodiscard]] std::optional<GameLogic::Market::Price> TypedSellPrice2() const;
     [[nodiscard]] GameLogic::Market::Price SellCurrency() const;
+    // A price currency by its sell dropdown entry: 0 = Zen, n = the server's price item n - 1.
+    [[nodiscard]] GameLogic::Market::Price CurrencyAt(int entry) const;
     [[nodiscard]] bool IsTypingHere() const;
 
     void SyncRmlModel();
@@ -206,8 +216,12 @@ private:
     std::optional<SellItem> m_SellItem;
     // 0 = Zen, n = the server's price item n - 1.
     int m_SellCurrency = 0;
+    // 0 = no second part, n = CurrencyAt(n - 1).
+    int m_SellCurrency2 = 0;
     Rml::String m_ShownSellPrice;
+    Rml::String m_ShownSellPrice2;
     int m_ShownSellCurrency = -1;
+    int m_ShownSellCurrency2 = -1;
 
     // The row under the pointer, for the item tooltip.
     Rml::Element* m_pHoveredRowEl = nullptr;

@@ -638,3 +638,19 @@ TEST_CASE("A sale refreshes an open window and prints nothing itself [market][st
     CHECK(RequestsAfterSale(true, false) == std::vector<RequestType>{RequestType::OwnListings});
     CHECK(RequestsAfterSale(true, true) == std::vector<RequestType>{RequestType::OwnListings, RequestType::Collection});
 }
+
+TEST_CASE("A listing's price reads as its parts with the short currency names [market][texts]")
+{
+    const std::wstring bless = I18N::Game::MarketShortBless;
+    const std::wstring soul = I18N::Game::MarketShortSoul;
+    const std::wstring chaos = I18N::Game::MarketShortChaos;
+    CHECK(UI::Market::ShortCurrencyName(14, 13) == bless);
+    CHECK(UI::Market::ShortCurrencyName(12, 15) == chaos);
+    CHECK(UI::Market::ShortCurrencyName(ZenGroup, 0) == L"Zen");
+
+    CHECK(UI::Market::FormatListingPrice(Price{1, 14, 13}, Price{1, 14, 14}) == L"1 " + bless + L" + 1 " + soul);
+    CHECK(UI::Market::FormatListingPrice(Price{1, 12, 15}, Price{5000000, ZenGroup, 0}) ==
+          L"1 " + chaos + L" + 5,000,000 Zen");
+    // No second part.
+    CHECK(UI::Market::FormatListingPrice(Price{1500000, ZenGroup, 0}, Price{}) == L"1,500,000 Zen");
+}

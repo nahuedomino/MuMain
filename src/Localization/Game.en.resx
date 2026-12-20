@@ -9789,6 +9789,21 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketJewelsOnly" xml:space="preserve">
     <value>Jewels only</value>
   </data>
+  <data name="MarketShortBless" xml:space="preserve">
+    <value>Bless</value>
+  </data>
+  <data name="MarketShortSoul" xml:space="preserve">
+    <value>Soul</value>
+  </data>
+  <data name="MarketShortChaos" xml:space="preserve">
+    <value>Chaos</value>
+  </data>
+  <data name="MarketShortLife" xml:space="preserve">
+    <value>Life</value>
+  </data>
+  <data name="MarketShortCreation" xml:space="preserve">
+    <value>Creation</value>
+  </data>
   <data name="MarketAllItems" xml:space="preserve">
     <value>All items</value>
   </data>
@@ -9902,6 +9917,12 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="MarketPrice" xml:space="preserve">
     <value>Price</value>
+  </data>
+  <data name="MarketNoSecondCurrency" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="MarketSameCurrency" xml:space="preserve">
+    <value>The two price parts must be in different currencies.</value>
   </data>
   <data name="MarketListingFee" xml:space="preserve">
     <value>Listing fee: %ls Zen (not refunded)</value>

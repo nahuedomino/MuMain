@@ -9255,6 +9255,21 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketJewelsOnly" xml:space="preserve">
     <value>Solo joyas</value>
   </data>
+  <data name="MarketShortBless" xml:space="preserve">
+    <value>Bendición</value>
+  </data>
+  <data name="MarketShortSoul" xml:space="preserve">
+    <value>Alma</value>
+  </data>
+  <data name="MarketShortChaos" xml:space="preserve">
+    <value>Caos</value>
+  </data>
+  <data name="MarketShortLife" xml:space="preserve">
+    <value>Vida</value>
+  </data>
+  <data name="MarketShortCreation" xml:space="preserve">
+    <value>Creación</value>
+  </data>
   <data name="MarketAllItems" xml:space="preserve">
     <value>Todos los objetos</value>
   </data>
@@ -9368,6 +9383,12 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="MarketPrice" xml:space="preserve">
     <value>Precio</value>
+  </data>
+  <data name="MarketNoSecondCurrency" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="MarketSameCurrency" xml:space="preserve">
+    <value>Las dos partes del precio deben ser en monedas distintas.</value>
   </data>
   <data name="MarketListingFee" xml:space="preserve">
     <value>Comisión de publicación: %ls Zen (no se devuelve)</value>

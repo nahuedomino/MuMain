@@ -131,7 +131,7 @@ GlobalMarketRowEntry RowOf(const Listing& listing)
         row.quality = Quality(item);
     }
 
-    row.price = Text(UI::Market::FormatPrice(listing.price));
+    row.price = Text(UI::Market::FormatListingPrice(listing.price, listing.price2));
     row.seller = listing.seller;
     row.timeLeft = Text(UI::Market::FormatTimeLeft(listing.minutesLeft));
     row.own = listing.own;
@@ -343,7 +343,9 @@ void CGlobalMarketWindow::OpenningProcess()
     m_Page = 0;
     m_SellItem.reset();
     m_SellCurrency = 0;
+    m_SellCurrency2 = 0;
     m_ShownSellCurrency = -1;
+    m_ShownSellCurrency2 = -1;
     m_pHoveredRowEl = nullptr;
     for (const char* field : {"tab", "message", "open_dropdown", "announce"})
         m_RmlView.MarkDirty(field);
@@ -487,6 +489,15 @@ void CGlobalMarketWindow::PickOption(int dropdown, int index)
         return;
     }
 
+    if (dropdown == DROPDOWN_SELL_CURRENCY2)
+    {
+        const auto& rules = CurrentMarket().rules;
+        const int count = 2 + (rules ? static_cast<int>(rules->priceItems.size()) : 0);
+        if (index < count)
+            m_SellCurrency2 = index;
+        return;
+    }
+
     if (dropdown == DROPDOWN_CATEGORY && index <= LastItemGroup + 1)
         m_CategoryGroup = index - 1;
     else if (dropdown == DROPDOWN_SORT && index < SortCount)
@@ -538,15 +549,15 @@ void CGlobalMarketWindow::AskBuy(int row)
     ITEM item{};
     const bool hasItem = UI::Market::MakeItem(listing.item, item);
     const std::wstring name = hasItem ? UI::Market::ItemLabel(item) : std::wstring(L"?");
-    const std::wstring price = UI::Market::FormatPrice(listing.price);
+    const std::wstring price = UI::Market::FormatListingPrice(listing.price, listing.price2);
 
     GenericDialogConfig config =
         ConfirmWithItem(hasItem ? &item : nullptr, Format(I18N::Game::MarketBuyQuestion, name.c_str(), price.c_str()));
     config.primaryLabel = I18N::Game::MarketBuy;
-    config.onPrimary = [this, id = listing.id, amount = listing.price.amount]
+    config.onPrimary = [this, id = listing.id, amount = listing.price.amount, amount2 = listing.price2.amount]
     {
         m_PendingAction = PendingAction::Buy;
-        UI::Market::Request(BuildBuyRequest(id, amount));
+        UI::Market::Request(BuildBuyRequest(id, amount, amount2));
     };
     g_pGenericConfirmDialog->Show(std::move(config));
 }
@@ -590,13 +601,13 @@ void CGlobalMarketWindow::TakePickedItem()
     PlayBuffer(SOUND_CLICK01);
 }
 
-Price CGlobalMarketWindow::SellCurrency() const
+Price CGlobalMarketWindow::CurrencyAt(int entry) const
 {
     Price price;
     const auto& rules = CurrentMarket().rules;
-    if (m_SellCurrency > 0 && rules && m_SellCurrency <= static_cast<int>(rules->priceItems.size()))
+    if (entry > 0 && rules && entry <= static_cast<int>(rules->priceItems.size()))
     {
-        const PriceItem& item = rules->priceItems[static_cast<std::size_t>(m_SellCurrency - 1)];
+        const PriceItem& item = rules->priceItems[static_cast<std::size_t>(entry - 1)];
         price.group = item.group;
         price.number = item.number;
     }
@@ -604,9 +615,17 @@ Price CGlobalMarketWindow::SellCurrency() const
     return price;
 }
 
-std::optional<Price> CGlobalMarketWindow::TypedSellPrice() const
+Price CGlobalMarketWindow::SellCurrency() const
 {
-    Rml::String digits = UI::RmlBridge::KeepDigitsOnly(m_RmlView.GetModel().sellPrice);
+    return CurrencyAt(m_SellCurrency);
+}
+
+namespace
+{
+// The typed amount in `currency`; nothing for no digits or 0.
+std::optional<Price> TypedAmount(const Rml::String& text, Price currency)
+{
+    Rml::String digits = UI::RmlBridge::KeepDigitsOnly(text);
     if (digits.empty())
         return std::nullopt;
 
@@ -616,10 +635,28 @@ std::optional<Price> CGlobalMarketWindow::TypedSellPrice() const
     if (value == 0)
         return std::nullopt;
 
-    Price price = SellCurrency();
-    price.amount =
+    currency.amount =
         static_cast<std::uint32_t>(std::min<unsigned long long>(value, std::numeric_limits<std::uint32_t>::max()));
-    return price;
+    return currency;
+}
+
+bool SameCurrency(const Price& a, const Price& b)
+{
+    return a.group == b.group && (a.IsZen() || a.number == b.number);
+}
+} // namespace
+
+std::optional<Price> CGlobalMarketWindow::TypedSellPrice() const
+{
+    return TypedAmount(m_RmlView.GetModel().sellPrice, SellCurrency());
+}
+
+std::optional<Price> CGlobalMarketWindow::TypedSellPrice2() const
+{
+    if (m_SellCurrency2 <= 0)
+        return std::nullopt;
+
+    return TypedAmount(m_RmlView.GetModel().sellPrice2, CurrencyAt(m_SellCurrency2 - 1));
 }
 
 void CGlobalMarketWindow::AskList()
@@ -628,6 +665,13 @@ void CGlobalMarketWindow::AskList()
     const std::optional<Price> price = TypedSellPrice();
     if (!m_SellItem || !rules || !price)
         return;
+
+    const Price price2 = TypedSellPrice2().value_or(Price{0, ZenGroup, 0});
+    if (price2.IsSet() && SameCurrency(*price, price2))
+    {
+        SetMessage(I18N::Game::MarketSameCurrency, true);
+        return;
+    }
 
     // The item may have moved since it was chosen.
     const ITEM* current = UI::Inventory::FindPlayerItem(m_SellItem->slot);
@@ -639,15 +683,16 @@ void CGlobalMarketWindow::AskList()
     }
 
     const std::wstring name = UI::Market::ItemLabel(m_SellItem->item);
-    const std::wstring priceText = UI::Market::FormatPrice(*price);
-    const std::wstring fee = UI::Market::FormatAmount(ListingFee(*rules, *price));
+    const std::wstring priceText = UI::Market::FormatListingPrice(*price, price2);
+    const std::wstring fee = UI::Market::FormatAmount(ListingFee(*rules, *price, price2));
     GenericDialogConfig config = ConfirmWithItem(
         &m_SellItem->item, Format(I18N::Game::MarketListQuestion, name.c_str(), priceText.c_str(), fee.c_str()));
     config.primaryLabel = I18N::Game::MarketListButton;
-    config.onPrimary = [this, slot = m_SellItem->slot, listed = *price, announce = m_RmlView.GetModel().announce]
+    config.onPrimary =
+        [this, slot = m_SellItem->slot, listed = *price, listed2 = price2, announce = m_RmlView.GetModel().announce]
     {
         m_PendingAction = PendingAction::List;
-        UI::Market::Request(BuildListRequest(slot, listed, announce));
+        UI::Market::Request(BuildListRequest(slot, listed, announce, listed2));
     };
     g_pGenericConfirmDialog->Show(std::move(config));
 }
@@ -761,6 +806,10 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     c.Bind("sell_item_name", &model.sellItemName);
     c.Bind("sell_item_quality", &model.sellItemQuality);
     c.Bind("sell_price", &model.sellPrice);
+    c.Bind("sell_price2", &model.sellPrice2);
+    c.Bind("sell_currency2_text", &model.sellCurrency2Text);
+    c.Bind("sell_currency2_labels", &model.sellCurrency2Labels);
+    c.Bind("sell_currency2_index", &model.sellCurrency2Index);
     c.Bind("sell_currency_text", &model.sellCurrencyText);
     c.Bind("announce", &model.announce);
     c.Bind("sell_currency_labels", &model.sellCurrencyLabels);
@@ -967,7 +1016,9 @@ void CGlobalMarketWindow::SyncResult()
         SetMessage(I18N::Game::MarketListed, false);
         m_SellItem.reset();
         m_RmlView.GetModel().sellPrice.clear();
+        m_RmlView.GetModel().sellPrice2.clear();
         m_RmlView.MarkDirty("sell_price");
+        m_RmlView.MarkDirty("sell_price2");
         break;
     case PendingAction::Cancel:
         SetMessage(I18N::Game::MarketListingCancelled, false);
@@ -1098,11 +1149,14 @@ void CGlobalMarketWindow::SyncSellBox()
     }
 
     const auto& rules = CurrentMarket().rules;
-    if (!rules || (model.sellPrice == m_ShownSellPrice && m_SellCurrency == m_ShownSellCurrency))
+    if (!rules || (model.sellPrice == m_ShownSellPrice && m_SellCurrency == m_ShownSellCurrency &&
+                   model.sellPrice2 == m_ShownSellPrice2 && m_SellCurrency2 == m_ShownSellCurrency2))
         return;
 
     m_ShownSellPrice = model.sellPrice;
     m_ShownSellCurrency = m_SellCurrency;
+    m_ShownSellPrice2 = model.sellPrice2;
+    m_ShownSellCurrency2 = m_SellCurrency2;
     const Price currency = SellCurrency();
     model.sellCurrencyText = Text(UI::Market::CurrencyName(currency.group, currency.number) + DropDownMark);
     model.sellCurrencyLabels.clear();
@@ -1110,17 +1164,35 @@ void CGlobalMarketWindow::SyncSellBox()
     for (const PriceItem& item : rules->priceItems)
         model.sellCurrencyLabels.push_back(Text(UI::Market::CurrencyName(item.group, item.number)));
     model.sellCurrencyIndex = m_SellCurrency;
+
+    // The second part's dropdown: none, then the same currencies.
+    model.sellCurrency2Labels.clear();
+    model.sellCurrency2Labels.push_back(Text(I18N::Game::MarketNoSecondCurrency));
+    for (const Rml::String& label : model.sellCurrencyLabels)
+        model.sellCurrency2Labels.push_back(label);
+    model.sellCurrency2Index = m_SellCurrency2;
+    const Price currency2 = CurrencyAt(m_SellCurrency2 - 1);
+    model.sellCurrency2Text = Text((m_SellCurrency2 > 0 ? UI::Market::CurrencyName(currency2.group, currency2.number)
+                                                        : std::wstring(I18N::Game::MarketNoSecondCurrency)) +
+                                   DropDownMark);
+
     const std::optional<Price> price = TypedSellPrice();
+    const Price price2 = TypedSellPrice2().value_or(Price{0, ZenGroup, 0});
     const Price shown = price.value_or(currency);
     model.feeText =
-        Text(Format(I18N::Game::MarketListingFee, UI::Market::FormatAmount(ListingFee(*rules, shown)).c_str()));
-    model.payoutText =
-        price ? Text(Format(I18N::Game::MarketPayout, static_cast<int>(rules->taxPercent),
-                            UI::Market::FormatPrice(Payout(*rules, *price), price->group, price->number).c_str()))
-              : Rml::String();
+        Text(Format(I18N::Game::MarketListingFee, UI::Market::FormatAmount(ListingFee(*rules, shown, price2)).c_str()));
+    // The tax is taken from each part.
+    Price payout2 = price2;
+    payout2.amount = price2.IsSet() ? Payout(*rules, price2) : 0;
+    Price payout = price.value_or(currency);
+    payout.amount = price ? Payout(*rules, *price) : 0;
+    model.payoutText = price ? Text(Format(I18N::Game::MarketPayout, static_cast<int>(rules->taxPercent),
+                                           UI::Market::FormatListingPrice(payout, payout2).c_str()))
+                             : Rml::String();
     model.rulesText = Text(Format(I18N::Game::MarketListingRules, static_cast<int>(rules->durationHours),
                                   static_cast<int>(rules->maximumListings)));
     for (const char* field :
-         {"sell_currency_text", "sell_currency_labels", "sell_currency_index", "fee_text", "payout_text", "rules_text"})
+         {"sell_currency_text", "sell_currency_labels", "sell_currency_index", "sell_currency2_text",
+          "sell_currency2_labels", "sell_currency2_index", "fee_text", "payout_text", "rules_text"})
         m_RmlView.MarkDirty(field);
 }
