@@ -340,6 +340,8 @@ our server) becomes the Christmas EXP buff, "Christmas Event / EXP +10%" with th
 the server gives every character while the Christmas experience bonus runs; its old attack and defense bonus and chat
 message are gone (`feat(buffs)` 267716c5a).
 
+Version 1.51.31 (2026-12-22) is a fork-only release on upstream `v1.51.0`: the global market (`feat(market)`, Y from anywhere, Julia NPC 547 at the clerk; needs OpenMU image mv49 or later), the event window's invasion bosses left and 'killed by' lines (`feat(events)`), the MU Helper aims self buffs at the hero instead of the cursor, so a DK with Swell Life no longer walks off (`179718182`), potions from the Magic Backpack once the main grid has none (`a35e396c3`) and long chat lines split at the width they are drawn (`38eddbdb6`).
+
 Version 1.51.30 (2026-12-19) is a fork-only release on upstream `v1.51.0`: the automatic reconnect gives up after
 three "account is already connected" answers in a row and goes back to the login screen with that message, instead of
 logging in again every ~15 s and fighting another computer over the account (`483e760a2`); the Orb of Summoning shows
