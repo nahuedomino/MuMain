@@ -242,7 +242,9 @@ std::vector<CEventScheduleWindow::Line> CEventScheduleWindow::BuildLines(bool re
         {
             const auto left = std::chrono::duration_cast<std::chrono::seconds>(item.run.start + item.event->duration - now);
             auto bossLine = item.event->bosses ? BossLine(DisplayName(item.event->name), *item.event->bosses, left) : std::nullopt;
-            lines.push_back({bossLine ? *bossLine : Format(I18N::Game::SRunningEndsInS, DisplayName(item.event->name), FormatCountdown(left))});
+            const bool finished = item.event->bosses && item.event->bosses->total > 0 && item.event->bosses->alive <= 0;
+            lines.push_back({bossLine ? *bossLine : Format(I18N::Game::SRunningEndsInS, DisplayName(item.event->name), FormatCountdown(left)),
+                             false, false, finished});
         }
         else
         {
@@ -285,6 +287,7 @@ void CEventScheduleWindow::BindRmlModel(Rml::DataModelConstructor& c, EventSched
     line.RegisterMember("text", &EventScheduleLineEntry::text);
     line.RegisterMember("heading", &EventScheduleLineEntry::heading);
     line.RegisterMember("half_spacer", &EventScheduleLineEntry::halfSpacer);
+    line.RegisterMember("finished", &EventScheduleLineEntry::finished);
     c.RegisterArray<std::vector<EventScheduleLineEntry>>();
     c.Bind("lines", &model.lines);
 
@@ -317,7 +320,8 @@ void CEventScheduleWindow::SyncRmlModel()
     auto lines = BuildLines(received, std::chrono::system_clock::now());
     const bool same = lines.size() == m_BuiltLines.size() &&
                       std::equal(lines.begin(), lines.end(), m_BuiltLines.begin(), [](const Line& a, const Line& b) {
-                          return a.text == b.text && a.heading == b.heading && a.halfSpacer == b.halfSpacer;
+                          return a.text == b.text && a.heading == b.heading && a.halfSpacer == b.halfSpacer &&
+                                 a.finished == b.finished;
                       });
     if (same)
         return;
@@ -325,7 +329,7 @@ void CEventScheduleWindow::SyncRmlModel()
     m_BuiltLines = lines;
     model.lines.clear();
     for (const Line& line : lines)
-        model.lines.push_back({line.text, line.heading, line.halfSpacer});
+        model.lines.push_back({line.text, line.heading, line.halfSpacer, line.finished});
 
     m_RmlView.MarkDirty("lines");
 }

@@ -11,7 +11,8 @@
 <body template="window_shell" data-model="event_schedule">
 	<div class="es-lines">
 		<div class="es-line" data-for="line : lines"
-		     data-class-heading="line.heading" data-class-spacer="line.half_spacer">{{line.text}}</div>
+		     data-class-heading="line.heading" data-class-spacer="line.half_spacer"
+		     data-class-finished="line.finished">{{line.text}}</div>
 	</div>
 	<div class="es-button-row">
 		<div class="btn es-close-btn" data-event-click="event_schedule_close">{{close_label}}</div>

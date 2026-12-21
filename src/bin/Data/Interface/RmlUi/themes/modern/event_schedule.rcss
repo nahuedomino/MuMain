@@ -46,6 +46,8 @@
 	margin-bottom: 5dp;
 }
 .es-line.spacer { height: 8dp; margin-bottom: 0; }
+/* An invasion whose bosses are all dead ("killed by ..."), until its normal end. */
+.es-line.finished { color: #ff5a4a; }
 
 .es-button-row {
 	display: block;
