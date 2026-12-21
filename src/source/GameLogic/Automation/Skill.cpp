@@ -207,7 +207,30 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = skill;
     g_MovementSkill.m_bMagic = true;
 
+    // ExecuteSkill aims through CheckTarget: at the player's selection or, with none, at the ground under the
+    // cursor, and with a wall in between it walks the hero there on a path of any length. A buff, or a skill cast
+    // on the caster's own tile, must not take that aim. The helper retries a buff it cannot afford (Swell Life
+    // short of mana) on every tick, and each retry walked the Dark Knight towards the cursor, which moves along
+    // with the camera, to the edge of the map; the server, which walked the hero elsewhere, then rejected the
+    // next walks. Such skills are aimed at the hero itself, and the player's selection is put back afterwards.
+    const bool aimedAtSelf = !targetRequired || IsSelfPositionSkill(skill);
+    const int previousSelection = SelectedCharacter;
+    const bool heroIsListed =
+        CharactersClient != nullptr && Hero >= CharactersClient && Hero < CharactersClient + MAX_CHARACTERS_CLIENT;
+    const int heroIndex =
+        aimedAtSelf && heroIsListed ? static_cast<int>(Hero - CharactersClient) : MAX_CHARACTERS_CLIENT;
+    if (heroIndex != MAX_CHARACTERS_CLIENT)
+    {
+        SelectedCharacter = heroIndex;
+    }
+
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
+
+    if (heroIndex != MAX_CHARACTERS_CLIENT)
+    {
+        SelectedCharacter = previousSelection;
+    }
+
     // With auto-attack on, ExecuteSkill arms the per-frame repeat (Attacking = 2), which would recast
     // this skill before the caller picks the next one; -1 is the state with auto-attack off.
     Attacking = -1;
