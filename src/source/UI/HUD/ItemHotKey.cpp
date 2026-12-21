@@ -27,6 +27,7 @@
 #include "GameLogic/Items/ItemCategories.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "GameLogic/Items/HealthPotionCooldown.h"
+#include "UI/Inventory/InventoryContents.h"
 
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "GameShop/InGameShopSystem.h"
@@ -87,7 +88,7 @@ bool mu::ui::window::CItemHotKey::UpdateKeyEvent()
     if (iIndex != -1)
     {
         ITEM* pItem = NULL;
-        pItem = g_pMyInventory->FindItem(iIndex);
+        pItem = UI::Inventory::FindPlayerItem(iIndex);
         if (GameLogic::Items::IsElixir(pItem))
         {
             std::list<eBuffState> secretPotionbufflist;
@@ -237,22 +238,30 @@ int mu::ui::window::CItemHotKey::GetHotKeyItemIndex(int iType, bool bItemCount)
                     }
                 }
             }
+
+            // MU Volta: the stacks on the Magic Backpack (inventory extension) pages count too.
+            if (g_pMyInventoryExt != nullptr && i != ITEM_ALE && i != ITEM_TOWN_PORTAL_SCROLL &&
+                i != ITEM_REMEDY_OF_LOVE)
+            {
+                iItemCount += g_pMyInventoryExt->GetItemCount(
+                    static_cast<short>(i), GameLogic::Items::IsHealingPotionType(i) ? -1 : m_iHotKeyItemLevel[iType]);
+            }
         }
         else
         {
             int iIndex = -1;
-            if (GameLogic::Items::IsHealingPotionType(i))
+            const int level = GameLogic::Items::IsHealingPotionType(i) ? -1 : m_iHotKeyItemLevel[iType];
+            iIndex = g_pMyInventory->FindItemReverseIndex(i, level);
+
+            // MU Volta: then the Magic Backpack (inventory extension) pages, once the main grid has none.
+            if (iIndex == -1 && g_pMyInventoryExt != nullptr)
             {
-                iIndex = g_pMyInventory->FindItemReverseIndex(i);
-            }
-            else
-            {
-                iIndex = g_pMyInventory->FindItemReverseIndex(i, m_iHotKeyItemLevel[iType]);
+                iIndex = g_pMyInventoryExt->FindItemReverseIndex(static_cast<short>(i), level);
             }
 
             if (-1 != iIndex)
             {
-                pItem = g_pMyInventory->FindItem(iIndex);
+                pItem = UI::Inventory::FindPlayerItem(iIndex);
                 if ((pItem->Type != ITEM_SIEGE_POTION
                     && pItem->Type != ITEM_TOWN_PORTAL_SCROLL
                     && pItem->Type != ITEM_REMEDY_OF_LOVE)
@@ -316,7 +325,7 @@ int mu::ui::window::CItemHotKey::GetHotKeyLevel(int iHotKey)
 ITEM* mu::ui::window::CItemHotKey::GetSlotItem(int iSlotIndex)
 {
     const int iIndex = GetHotKeyItemIndex(iSlotIndex);
-    return iIndex != -1 ? g_pMyInventory->FindItem(iIndex) : nullptr;
+    return iIndex != -1 ? UI::Inventory::FindPlayerItem(iIndex) : nullptr;
 }
 
 void mu::ui::window::CItemHotKey::SyncSlotIcons(Rml::ElementDocument* document)
