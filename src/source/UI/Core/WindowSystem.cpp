@@ -1983,14 +1983,8 @@ void CSystem::UpdateSendMoveInterface()
     {
         Hide(INTERFACE_CURSEDTEMPLE_NPC);
     }
-    if (IsVisible(INTERFACE_MYSHOP_INVENTORY))
-    {
-        Hide(INTERFACE_MYSHOP_INVENTORY);
-    }
-    if (IsVisible(INTERFACE_PURCHASESHOP_INVENTORY))
-    {
-        Hide(INTERFACE_PURCHASESHOP_INVENTORY);
-    }
+    // MU Volta: the personal store windows stay open while walking, so MU Helper (which walks to every
+    // monster) doesn't close them each step. The server lets a store be set up and browsed on the move.
     if (IsVisible(INTERFACE_DUELWATCH))
     {
         Hide(INTERFACE_DUELWATCH);
