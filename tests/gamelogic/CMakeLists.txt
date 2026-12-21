@@ -185,6 +185,15 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_helper_self_aim
+    SOURCES
+        test_helper_self_aim.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
     NAME test_party_member_skill
     SOURCES
         test_party_member_skill.cpp
