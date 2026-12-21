@@ -644,7 +644,7 @@ void CGenericConfirmDialog::SyncRmlModel()
         model.cancelLabel = cancelLabel;
         m_RmlView.MarkDirty("cancel_label");
     }
-    const bool cancelIsStockCancel = m_Active.cancelLabel == GenericDialogConfig{}.cancelLabel;
+    const bool cancelIsStockCancel = m_Active.stockCancelArt && m_Active.cancelLabel == GenericDialogConfig{}.cancelLabel;
     if (model.cancelIsStockCancel != cancelIsStockCancel)
     {
         model.cancelIsStockCancel = cancelIsStockCancel;

@@ -157,6 +157,9 @@ GenericDialogConfig ConfirmWithItem(const ITEM* item, std::wstring question)
 {
     GenericDialogConfig config;
     config.showCancel = true;
+    // A text Cancel in the player's language, like the Buy / List item button beside it.
+    config.cancelLabel = I18N::Game::Cancel;
+    config.stockCancelArt = false;
     if (item != nullptr)
         config.item3D = *item;
     config.lines = {{std::move(question), true}};

@@ -49,6 +49,9 @@ namespace mu::ui::window
         // position, and Esc-binding stay fixed regardless of what it says.
         bool showCancel = false;
         std::wstring cancelLabel = L"Cancel";
+        // MU Volta: false draws the stock Cancel as a plain text button, like the primary one beside it, instead of
+        // native's lettered "Cancel" art (which is English only and looks unlike a text primary button).
+        bool stockCancelArt = true;
 
         struct Line
         {

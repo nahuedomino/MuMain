@@ -9418,7 +9418,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>¿Publicar %ls por %ls? Comisión: %ls Zen.</value>
   </data>
   <data name="MarketProceeds" xml:space="preserve">
-    <value>Ganancias</value>
+    <value>Pago por tus ventas</value>
   </data>
   <data name="MarketReturnedItems" xml:space="preserve">
     <value>Objetos para retirar</value>

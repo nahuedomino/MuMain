@@ -9952,7 +9952,7 @@ Fullscreen changes the monitor to the chosen resolution.</value>
     <value>List %ls for %ls? Listing fee: %ls Zen.</value>
   </data>
   <data name="MarketProceeds" xml:space="preserve">
-    <value>Proceeds</value>
+    <value>Payment for your sales</value>
   </data>
   <data name="MarketReturnedItems" xml:space="preserve">
     <value>Items to collect</value>

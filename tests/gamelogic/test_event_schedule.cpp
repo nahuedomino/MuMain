@@ -189,6 +189,11 @@ TEST_CASE("A running invasion shows its bosses left, then who killed the last on
     CHECK(lines[1].text.find("Balrog: ") == 0);
     CHECK(lines[1].text.find("Vesper") != std::string::npos);
     CHECK(lines[1].text.find("25m") == std::string::npos);
+    // Only the invasion whose bosses are all dead is marked finished (shown in red).
+    CHECK_FALSE(lines[0].finished);
+    CHECK(lines[1].finished);
+    CHECK_FALSE(lines[2].finished);
+    CHECK_FALSE(lines[3].finished);
     // One boss alive: the usual countdown.
     CHECK(lines[2].text.find("Gorgon: ") == 0);
     CHECK(lines[2].text.find("28m 00s") != std::string::npos);

@@ -20,6 +20,7 @@ struct EventScheduleLineEntry
     Rml::String text;
     bool heading = false;
     bool halfSpacer = false;
+    bool finished = false;
 };
 
 // The schedule window's model: the shared window frame's fields (window_shell.rml), the rows and the close button.
@@ -63,6 +64,8 @@ public:
         std::string text;
         bool heading = false;
         bool halfSpacer = false;
+        // An invasion whose bosses are all dead: shown in red until its normal end.
+        bool finished = false;
     };
     [[nodiscard]] static std::vector<Line> BuildLines(bool received, std::chrono::system_clock::time_point now);
 
