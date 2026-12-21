@@ -2,6 +2,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UI/Inventory/InventoryContents.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/Core/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -436,7 +437,7 @@ bool SendRequestUse(int Index, int Target, bool addPoints)
         return false;
     }
     // MU Volta: the server refuses a health potion within its cooldown, so don't send it (and start the cooldown).
-    if (const ITEM* item = g_pMyInventory != nullptr ? g_pMyInventory->FindItem(Index) : nullptr;
+    if (const ITEM* item = UI::Inventory::FindPlayerItem(Index);
         item != nullptr && !GameLogic::Items::HeroHealthPotionCooldown().TryUse(item->Type))
     {
         return false;

@@ -400,6 +400,46 @@ int CInventoryExtension::FindEmptySlot(int cx, int cy, const CInventoryCtrl* exc
     return -1;
 }
 
+int CInventoryExtension::FindItemReverseIndex(short type, int level) const
+{
+    if (CharacterAttribute == nullptr)
+    {
+        return -1;
+    }
+
+    for (int i = 0; i < CharacterAttribute->InventoryExtensions && i < MAX_INVENTORY_EXT_COUNT; ++i)
+    {
+        if (auto* extension = m_extensions[i])
+        {
+            if (const int index = extension->FindItemReverseIndex(type, level); index != -1)
+            {
+                return index;
+            }
+        }
+    }
+
+    return -1;
+}
+
+int CInventoryExtension::GetItemCount(short type, int level) const
+{
+    if (CharacterAttribute == nullptr)
+    {
+        return 0;
+    }
+
+    int count = 0;
+    for (int i = 0; i < CharacterAttribute->InventoryExtensions && i < MAX_INVENTORY_EXT_COUNT; ++i)
+    {
+        if (auto* extension = m_extensions[i])
+        {
+            count += extension->GetItemCount(type, level);
+        }
+    }
+
+    return count;
+}
+
 CInventoryCtrl* CInventoryExtension::GetOwnerOf(const CPickedItem* pPickedItem) const
 {
     if (!pPickedItem)

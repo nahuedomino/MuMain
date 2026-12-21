@@ -1879,6 +1879,17 @@ int CMyInventory::FindItemIndexWithTagInUseOrder(Data::Items::ItemTag tag) const
         }
     }
 
+    // MU Volta: then the Magic Backpack (inventory extension) pages, so a skill or the MU Helper still drinks a potion
+    // there once the main grid has none.
+    for (const int itemType : g_ItemDatabase.GetItemTypesWithTagInUseOrder(tag))
+    {
+        const int iIndex = g_pMyInventoryExt != nullptr ? g_pMyInventoryExt->FindItemReverseIndex(itemType) : -1;
+        if (iIndex != -1)
+        {
+            return iIndex;
+        }
+    }
+
     return -1;
 }
 

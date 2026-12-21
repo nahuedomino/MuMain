@@ -78,6 +78,11 @@ namespace mu::ui::window
         void DeleteItem(int iIndex) const;
         void DeleteAllItems() const;
         int FindEmptySlot(int cx, int cy, const CInventoryCtrl* excluded = nullptr) const;
+        // MU Volta: the index of an item of that type (and level, -1 = any) on the unlocked pages, searched page by
+        // page like CInventoryCtrl::FindItemReverseIndex; -1 if there is none.
+        int FindItemReverseIndex(short type, int level = -1) const;
+        // MU Volta: how many items of that type (and level) the unlocked pages hold, stacks counted by durability.
+        int GetItemCount(short type, int level = -1) const;
         CInventoryCtrl* GetOwnerOf(const CPickedItem* pPickedItem) const;
         // The control holding that inventory index, or null: which extension
         // a slot belongs to is not derivable from the index alone, and
