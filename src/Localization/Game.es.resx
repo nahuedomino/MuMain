@@ -9192,6 +9192,15 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="%s: starts in %s" xml:space="preserve">
     <value>%s: empieza en %s</value>
   </data>
+  <data name="%s: killed by %s" xml:space="preserve">
+    <value>%s: derrotado por %s</value>
+  </data>
+  <data name="%s: killed" xml:space="preserve">
+    <value>%s: derrotado</value>
+  </data>
+  <data name="%s: %s of %s left, ends in %s" xml:space="preserve">
+    <value>%s: quedan %s de %s, termina en %s</value>
+  </data>
   <data name="%s: running, ends in %s" xml:space="preserve">
     <value>%s: en curso, termina en %s</value>
   </data>

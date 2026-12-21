@@ -42,6 +42,8 @@ public:
         return true;
     }
 
+    [[nodiscard]] bool AtEnd() const { return m_offset >= m_data.size(); }
+
     bool Text(std::size_t length, std::string& value)
     {
         if (m_offset + length > m_data.size())
@@ -94,6 +96,48 @@ std::optional<EventSchedule> ParseSchedule(std::span<const std::uint8_t> packet,
         }
 
         schedule.events.push_back(std::move(event));
+    }
+
+    // The boss status per event; all or nothing, so a cut part leaves every event without one.
+    if (!reader.AtEnd())
+    {
+        std::vector<std::optional<BossStatus>> statuses;
+        bool complete = true;
+        for (std::size_t i = 0; i < schedule.events.size() && complete; ++i)
+        {
+            std::uint8_t kind = 0;
+            if (!reader.Byte(kind))
+            {
+                complete = false;
+                break;
+            }
+
+            if (kind == 0)
+            {
+                statuses.emplace_back();
+                continue;
+            }
+
+            std::uint8_t alive = 0;
+            std::uint8_t total = 0;
+            std::uint8_t nameLength = 0;
+            BossStatus status;
+            if (kind != 1 || !reader.Byte(alive) || !reader.Byte(total) || !reader.Byte(nameLength) || !reader.Text(nameLength, status.lastKiller))
+            {
+                complete = false;
+                break;
+            }
+
+            status.total = total;
+            status.alive = alive > total ? total : alive;
+            statuses.emplace_back(total > 0 ? std::optional<BossStatus>(std::move(status)) : std::nullopt);
+        }
+
+        if (complete)
+        {
+            for (std::size_t i = 0; i < statuses.size(); ++i)
+                schedule.events[i].bosses = std::move(statuses[i]);
+        }
     }
 
     return schedule;

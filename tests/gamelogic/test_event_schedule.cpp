@@ -130,3 +130,70 @@ TEST_CASE("The event window lists two starts per event and drops the word invasi
 
     CurrentSchedule() = {};
 }
+
+namespace
+{
+// The KanturuPacket with the boss status part the server sends since 2026-12-21.
+std::vector<std::uint8_t> WithBossStatus(std::vector<std::uint8_t> packet, const std::vector<std::uint8_t>& status)
+{
+    packet.insert(packet.end(), status.begin(), status.end());
+    packet[2] = static_cast<std::uint8_t>(packet.size());
+    return packet;
+}
+} // namespace
+
+TEST_CASE("The boss status after the events is read per event [events][schedule]")
+{
+    const auto now = std::chrono::floor<std::chrono::minutes>(Clock::now());
+
+    // Older servers send none.
+    auto schedule = ParseSchedule(KanturuPacket(), now);
+    REQUIRE(schedule.has_value());
+    CHECK_FALSE(schedule->events[0].bosses.has_value());
+
+    schedule = ParseSchedule(WithBossStatus(KanturuPacket(), {1, 0, 1, 6, 'V', 'e', 's', 'p', 'e', 'r'}), now);
+    REQUIRE(schedule.has_value());
+    REQUIRE(schedule->events[0].bosses.has_value());
+    CHECK(schedule->events[0].bosses->alive == 0);
+    CHECK(schedule->events[0].bosses->total == 1);
+    CHECK(schedule->events[0].bosses->lastKiller == "Vesper");
+
+    schedule = ParseSchedule(WithBossStatus(KanturuPacket(), {0}), now);
+    REQUIRE(schedule.has_value());
+    CHECK_FALSE(schedule->events[0].bosses.has_value());
+
+    // A cut status part is dropped; the events stay.
+    schedule = ParseSchedule(WithBossStatus(KanturuPacket(), {1, 0, 1, 6, 'V', 'e'}), now);
+    REQUIRE(schedule.has_value());
+    REQUIRE(schedule->events.size() == 1);
+    CHECK_FALSE(schedule->events[0].bosses.has_value());
+}
+
+TEST_CASE("A running invasion shows its bosses left, then who killed the last one [events][schedule]")
+{
+    const auto now = std::chrono::floor<std::chrono::minutes>(Clock::now());
+    EventSchedule schedule;
+    schedule.events.push_back({"Red Dragons invasion", std::chrono::minutes(30), {now - std::chrono::minutes(10)}, BossStatus{3, 5, "Kai"}});
+    schedule.events.push_back({"Balrog invasion", std::chrono::minutes(30), {now - std::chrono::minutes(5)}, BossStatus{0, 1, "Vesper"}});
+    schedule.events.push_back({"Gorgon invasion", std::chrono::minutes(30), {now - std::chrono::minutes(2)}, BossStatus{1, 1, ""}});
+    // A status of a run that already ended (the next one is ahead) is not shown.
+    schedule.events.push_back({"Ice Queen invasion", std::chrono::minutes(5), {now + std::chrono::hours(1)}, BossStatus{0, 1, "Old"}});
+    CurrentSchedule() = schedule;
+
+    const auto lines = mu::ui::window::CEventScheduleWindow::BuildLines(true, now);
+    REQUIRE(lines.size() >= 4);
+    CHECK(lines[0].text.find("Red Dragons: ") == 0);
+    CHECK(lines[0].text.find("3") != std::string::npos);
+    CHECK(lines[0].text.find("5") != std::string::npos);
+    CHECK(lines[0].text.find("20m 00s") != std::string::npos);
+    CHECK(lines[1].text.find("Balrog: ") == 0);
+    CHECK(lines[1].text.find("Vesper") != std::string::npos);
+    CHECK(lines[1].text.find("25m") == std::string::npos);
+    // One boss alive: the usual countdown.
+    CHECK(lines[2].text.find("Gorgon: ") == 0);
+    CHECK(lines[2].text.find("28m 00s") != std::string::npos);
+    CHECK(lines[3].text.find("Ice Queen: ") == 0);
+    CHECK(lines[3].text.find("Old") == std::string::npos);
+
+    CurrentSchedule() = {};
+}

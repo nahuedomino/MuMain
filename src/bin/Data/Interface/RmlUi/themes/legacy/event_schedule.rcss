@@ -20,6 +20,14 @@
 }
 #panel .window-shell-content.has-title { margin-top: 4dp; }
 
+/* The body: the shell's stone back (msgbox_back) gives way to the docked panels' semi-transparent black
+   (docked_panel_frame.rcss's .gbox-content-fill), so the game shows through, like the global market window
+   (global_market.rcss); the frame's caps, borders and title stay. */
+#panel .window-shell-sprite-back {
+	decorator: none;
+	background-color: token(surface-panel-content);
+}
+
 .es-lines { display: block; width: 100%; }
 .es-line {
 	display: block;

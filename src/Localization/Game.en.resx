@@ -9729,6 +9729,15 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="%s: starts in %s" xml:space="preserve">
     <value>%s: starts in %s</value>
   </data>
+  <data name="%s: killed by %s" xml:space="preserve">
+    <value>%s: killed by %s</value>
+  </data>
+  <data name="%s: killed" xml:space="preserve">
+    <value>%s: killed</value>
+  </data>
+  <data name="%s: %s of %s left, ends in %s" xml:space="preserve">
+    <value>%s: %s of %s left, ends in %s</value>
+  </data>
   <data name="%s: running, ends in %s" xml:space="preserve">
     <value>%s: running, ends in %s</value>
   </data>

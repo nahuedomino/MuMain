@@ -15,14 +15,17 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 
+#include <optional>
+#include <string>
 #include <string_view>
 
 using namespace mu::ui::window;
 
 namespace
 {
-// While the window is open, the schedule is asked for again now and then (the countdown runs locally).
-constexpr auto RefreshInterval = std::chrono::seconds(60);
+// While the window is open, the schedule is asked for again now and then (the countdown runs locally); often enough
+// that a boss's death ("killed by ...") shows soon.
+constexpr auto RefreshInterval = std::chrono::seconds(15);
 
 // Starts per event in the local time list (the running one counts); the website has the full schedule.
 constexpr std::size_t MaximumListedStarts = 2;
@@ -47,6 +50,38 @@ std::string Format(const wchar_t* format, const std::string& first, const std::s
     wchar_t buffer[256] = {};
     mu_swprintf(buffer, format, StringUtils::NarrowToWide(first).c_str(), StringUtils::NarrowToWide(second).c_str());
     return StringUtils::WideToNarrow(buffer);
+}
+
+std::string Format(const wchar_t* format, const std::string& first, const std::string& second, const std::string& third,
+                   const std::string& fourth)
+{
+    wchar_t buffer[256] = {};
+    mu_swprintf(buffer, format, StringUtils::NarrowToWide(first).c_str(), StringUtils::NarrowToWide(second).c_str(),
+                StringUtils::NarrowToWide(third).c_str(), StringUtils::NarrowToWide(fourth).c_str());
+    return StringUtils::WideToNarrow(buffer);
+}
+
+// A running invasion with bosses (user's choice, 2026-12-21): "killed by <player>" once all are dead, until the
+// invasion's normal end; "3 of 5 left, ends in ..." while some of several live; else nothing (the usual line).
+std::optional<std::string> BossLine(const std::string& name, const GameLogic::Events::BossStatus& bosses,
+                                    std::chrono::seconds left)
+{
+    if (bosses.total <= 0)
+        return std::nullopt;
+
+    if (bosses.alive <= 0)
+    {
+        return bosses.lastKiller.empty() ? Format(I18N::Game::SKilled, name, std::string())
+                                         : Format(I18N::Game::SKilledByS, name, bosses.lastKiller);
+    }
+
+    if (bosses.total > 1)
+    {
+        return Format(I18N::Game::SSOfSLeftEndsInS, name, std::to_string(bosses.alive), std::to_string(bosses.total),
+                      GameLogic::Events::FormatCountdown(left));
+    }
+
+    return std::nullopt;
 }
 } // namespace
 
@@ -206,7 +241,8 @@ std::vector<CEventScheduleWindow::Line> CEventScheduleWindow::BuildLines(bool re
         if (item.run.running)
         {
             const auto left = std::chrono::duration_cast<std::chrono::seconds>(item.run.start + item.event->duration - now);
-            lines.push_back({Format(I18N::Game::SRunningEndsInS, DisplayName(item.event->name), FormatCountdown(left))});
+            auto bossLine = item.event->bosses ? BossLine(DisplayName(item.event->name), *item.event->bosses, left) : std::nullopt;
+            lines.push_back({bossLine ? *bossLine : Format(I18N::Game::SRunningEndsInS, DisplayName(item.event->name), FormatCountdown(left))});
         }
         else
         {
