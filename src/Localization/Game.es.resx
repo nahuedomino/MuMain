@@ -9213,4 +9213,295 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="BasicAttackFallback" xml:space="preserve">
     <value>Ataque básico de respaldo</value>
   </data>
+  <data name="MarketTitle" xml:space="preserve">
+    <value>Mercado global</value>
+  </data>
+  <data name="YGlobalMarket" xml:space="preserve">
+    <value>Y : Mercado global</value>
+  </data>
+  <data name="MarketTabSearch" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="MarketTabMyListings" xml:space="preserve">
+    <value>Mis publicaciones</value>
+  </data>
+  <data name="MarketTabSell" xml:space="preserve">
+    <value>Vender</value>
+  </data>
+  <data name="MarketTabCollect" xml:space="preserve">
+    <value>Cobrar</value>
+  </data>
+  <data name="MarketNameFilter" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="MarketSearchButton" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="MarketSortNewest" xml:space="preserve">
+    <value>Más nuevos</value>
+  </data>
+  <data name="MarketSortCheapest" xml:space="preserve">
+    <value>Más baratos</value>
+  </data>
+  <data name="MarketSortMostExpensive" xml:space="preserve">
+    <value>Más caros</value>
+  </data>
+  <data name="MarketAnyCurrency" xml:space="preserve">
+    <value>Cualquier moneda</value>
+  </data>
+  <data name="MarketZenOnly" xml:space="preserve">
+    <value>Solo Zen</value>
+  </data>
+  <data name="MarketJewelsOnly" xml:space="preserve">
+    <value>Solo joyas</value>
+  </data>
+  <data name="MarketShortBless" xml:space="preserve">
+    <value>Bendición</value>
+  </data>
+  <data name="MarketShortSoul" xml:space="preserve">
+    <value>Alma</value>
+  </data>
+  <data name="MarketShortChaos" xml:space="preserve">
+    <value>Caos</value>
+  </data>
+  <data name="MarketShortLife" xml:space="preserve">
+    <value>Vida</value>
+  </data>
+  <data name="MarketShortCreation" xml:space="preserve">
+    <value>Creación</value>
+  </data>
+  <data name="MarketAllItems" xml:space="preserve">
+    <value>Todos los objetos</value>
+  </data>
+  <data name="MarketGroup0" xml:space="preserve">
+    <value>Espadas</value>
+  </data>
+  <data name="MarketGroup1" xml:space="preserve">
+    <value>Hachas</value>
+  </data>
+  <data name="MarketGroup2" xml:space="preserve">
+    <value>Mazas y cetros</value>
+  </data>
+  <data name="MarketGroup3" xml:space="preserve">
+    <value>Lanzas</value>
+  </data>
+  <data name="MarketGroup4" xml:space="preserve">
+    <value>Arcos y ballestas</value>
+  </data>
+  <data name="MarketGroup5" xml:space="preserve">
+    <value>Bastones y libros</value>
+  </data>
+  <data name="MarketGroup6" xml:space="preserve">
+    <value>Escudos</value>
+  </data>
+  <data name="MarketGroup7" xml:space="preserve">
+    <value>Cascos</value>
+  </data>
+  <data name="MarketGroup8" xml:space="preserve">
+    <value>Armaduras</value>
+  </data>
+  <data name="MarketGroup9" xml:space="preserve">
+    <value>Pantalones</value>
+  </data>
+  <data name="MarketGroup10" xml:space="preserve">
+    <value>Guantes</value>
+  </data>
+  <data name="MarketGroup11" xml:space="preserve">
+    <value>Botas</value>
+  </data>
+  <data name="MarketGroup12" xml:space="preserve">
+    <value>Alas, orbes y más</value>
+  </data>
+  <data name="MarketGroup13" xml:space="preserve">
+    <value>Mascotas, anillos y collares</value>
+  </data>
+  <data name="MarketGroup14" xml:space="preserve">
+    <value>Joyas y pociones</value>
+  </data>
+  <data name="MarketGroup15" xml:space="preserve">
+    <value>Pergaminos</value>
+  </data>
+  <data name="MarketForMyClass" xml:space="preserve">
+    <value>Para mi clase</value>
+  </data>
+  <data name="MarketExcellentOnly" xml:space="preserve">
+    <value>Excelente</value>
+  </data>
+  <data name="MarketAncientOnly" xml:space="preserve">
+    <value>Ancestral</value>
+  </data>
+  <data name="MarketPrevious" xml:space="preserve">
+    <value>&lt; Anterior</value>
+  </data>
+  <data name="MarketNext" xml:space="preserve">
+    <value>Siguiente &gt;</value>
+  </data>
+  <data name="MarketPageOf" xml:space="preserve">
+    <value>Página %d de %d (%d objetos)</value>
+  </data>
+  <data name="MarketNothingFound" xml:space="preserve">
+    <value>No se encontraron objetos.</value>
+  </data>
+  <data name="MarketNoOwnListings" xml:space="preserve">
+    <value>No tienes publicaciones activas.</value>
+  </data>
+  <data name="MarketColumnItem" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="MarketColumnPrice" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="MarketColumnSeller" xml:space="preserve">
+    <value>Vendedor</value>
+  </data>
+  <data name="MarketColumnTimeLeft" xml:space="preserve">
+    <value>Tiempo</value>
+  </data>
+  <data name="MarketBuy" xml:space="preserve">
+    <value>Comprar</value>
+  </data>
+  <data name="MarketOwnListing" xml:space="preserve">
+    <value>Tuyo</value>
+  </data>
+  <data name="MarketCancelListing" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="MarketBuyQuestion" xml:space="preserve">
+    <value>¿Comprar %ls por %ls?</value>
+  </data>
+  <data name="MarketCancelQuestion" xml:space="preserve">
+    <value>¿Cancelar la publicación de %ls? La comisión no se devuelve; el objeto te espera en Cobrar.</value>
+  </data>
+  <data name="MarketClerkOnly" xml:space="preserve">
+    <value>Para vender o cobrar, habla con el encargado del mercado.</value>
+  </data>
+  <data name="MarketCollectAtClerk" xml:space="preserve">
+    <value>Para cobrar, habla con el encargado del mercado.</value>
+  </data>
+  <data name="MarketSellHint" xml:space="preserve">
+    <value>Toma un objeto de tu inventario y haz clic en este recuadro.</value>
+  </data>
+  <data name="MarketPrice" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="MarketNoSecondCurrency" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="MarketSameCurrency" xml:space="preserve">
+    <value>Las dos partes del precio deben ser en monedas distintas.</value>
+  </data>
+  <data name="MarketListingFee" xml:space="preserve">
+    <value>Comisión de publicación: %ls Zen (no se devuelve)</value>
+  </data>
+  <data name="MarketPayout" xml:space="preserve">
+    <value>Impuesto de venta %d%%: cobras %ls</value>
+  </data>
+  <data name="MarketListingRules" xml:space="preserve">
+    <value>Se publica por %d horas, hasta %d publicaciones.</value>
+  </data>
+  <data name="MarketListButton" xml:space="preserve">
+    <value>Publicar</value>
+  </data>
+  <data name="MarketAnnounce" xml:space="preserve">
+    <value>Anunciar con /post</value>
+  </data>
+  <data name="MarketListQuestion" xml:space="preserve">
+    <value>¿Publicar %ls por %ls? Comisión: %ls Zen.</value>
+  </data>
+  <data name="MarketProceeds" xml:space="preserve">
+    <value>Pago por tus ventas</value>
+  </data>
+  <data name="MarketReturnedItems" xml:space="preserve">
+    <value>Objetos para retirar</value>
+  </data>
+  <data name="MarketReturnedCancelled" xml:space="preserve">
+    <value>%ls (cancelado)</value>
+  </data>
+  <data name="MarketReturnedExpired" xml:space="preserve">
+    <value>%ls (vencido)</value>
+  </data>
+  <data name="MarketReturnedBought" xml:space="preserve">
+    <value>%ls (comprado)</value>
+  </data>
+  <data name="MarketNothingToCollectYet" xml:space="preserve">
+    <value>No hay nada para cobrar.</value>
+  </data>
+  <data name="MarketCollectAll" xml:space="preserve">
+    <value>Cobrar todo</value>
+  </data>
+  <data name="MarketListed" xml:space="preserve">
+    <value>Objeto publicado.</value>
+  </data>
+  <data name="MarketBought" xml:space="preserve">
+    <value>Comprado. Retiralo con Julia, la encargada del mercado.</value>
+  </data>
+  <data name="MarketListingCancelled" xml:space="preserve">
+    <value>Publicación cancelada; el objeto te espera en Cobrar.</value>
+  </data>
+  <data name="MarketCollected" xml:space="preserve">
+    <value>Cobrado.</value>
+  </data>
+  <data name="MarketDone" xml:space="preserve">
+    <value>Listo.</value>
+  </data>
+  <data name="MarketResultDisabled" xml:space="preserve">
+    <value>El mercado está cerrado en este momento.</value>
+  </data>
+  <data name="MarketResultNotAtClerk" xml:space="preserve">
+    <value>Solo puedes vender y cobrar con el encargado del mercado.</value>
+  </data>
+  <data name="MarketResultBusy" xml:space="preserve">
+    <value>No puedes usar el mercado mientras comercias o con tu tienda abierta.</value>
+  </data>
+  <data name="MarketResultLevelTooLow" xml:space="preserve">
+    <value>Tu nivel es demasiado bajo para vender.</value>
+  </data>
+  <data name="MarketResultItemNotFound" xml:space="preserve">
+    <value>No se encontró el objeto.</value>
+  </data>
+  <data name="MarketResultItemNotSellable" xml:space="preserve">
+    <value>Este objeto no se puede vender en el mercado.</value>
+  </data>
+  <data name="MarketResultInvalidPrice" xml:space="preserve">
+    <value>El precio está fuera del rango permitido.</value>
+  </data>
+  <data name="MarketResultCurrencyNotAllowed" xml:space="preserve">
+    <value>Esa moneda no se acepta.</value>
+  </data>
+  <data name="MarketResultTooManyListings" xml:space="preserve">
+    <value>Ya tienes el máximo de publicaciones.</value>
+  </data>
+  <data name="MarketResultNotEnoughZen" xml:space="preserve">
+    <value>No tienes suficiente Zen.</value>
+  </data>
+  <data name="MarketResultListingNotAvailable" xml:space="preserve">
+    <value>Ese objeto ya no está disponible.</value>
+  </data>
+  <data name="MarketResultOwnListing" xml:space="preserve">
+    <value>No puedes comprar tu propio objeto.</value>
+  </data>
+  <data name="MarketResultPriceChanged" xml:space="preserve">
+    <value>El precio cambió. Vuelve a buscar.</value>
+  </data>
+  <data name="MarketResultNotEnoughItems" xml:space="preserve">
+    <value>No tienes suficientes joyas para pagar.</value>
+  </data>
+  <data name="MarketResultExactAmountNotPayable" xml:space="preserve">
+    <value>Tus joyas no suman el precio exacto (los paquetes no se separan).</value>
+  </data>
+  <data name="MarketResultInventoryFull" xml:space="preserve">
+    <value>Tu inventario está lleno.</value>
+  </data>
+  <data name="MarketResultNothingToCollect" xml:space="preserve">
+    <value>No hay nada para cobrar.</value>
+  </data>
+  <data name="MarketResultPartiallyCollected" xml:space="preserve">
+    <value>Solo se cobró una parte: haz lugar en el inventario o gasta Zen.</value>
+  </data>
+  <data name="MarketResultNotOwnListing" xml:space="preserve">
+    <value>Esa publicación no es tuya.</value>
+  </data>
+  <data name="MarketResultFailed" xml:space="preserve">
+    <value>El mercado falló. Inténtalo más tarde.</value>
+  </data>
 </root>

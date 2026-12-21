@@ -149,6 +149,7 @@ using namespace mu::ui::window;
 #include "Network/RoundTripMeter.h"
 #include "GameLogic/Buffs/BuffCountdown.h"
 #include "GameLogic/Events/EventSchedule.h"
+#include "UI/Market/GlobalMarketUpdates.h"
 #include "GameLogic/Monsters/BossHealthBar.h"
 #include "GameLogic/Monsters/BossDamageRanking.h"
 #include "GameLogic/Combat/PvpMode.h"
@@ -1437,6 +1438,9 @@ static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXT
     // ones of a previous character before asking for them again.
     GameLogic::Commands::Catalog().Reset();
     GameLogic::Commands::Catalog().RequestOnce();
+
+    // MU Volta: the server's texts (e.g. /rename) follow the game language.
+    UI::Market::TellUiLanguage();
 
     // A character without a stored key configuration gets none from the server
     // (OpenMU sends it right after the join packet, or not at all; it waited in
@@ -14512,6 +14516,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             {
                 GameLogic::BossDamageRanking::Current().Apply(std::move(*ranking), GetTickCount64());
             }
+            break;
+        default:
+            // The global market's answers (C2 FA 06-0B).
+            UI::Market::ReceiveResponse(received_span);
             break;
         }
     }

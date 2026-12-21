@@ -10,6 +10,7 @@
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h" // g_pGenericConfirmDialog
 #include "UI/Dialogs/GenericMenuDialog.h" // g_pGenericMenuDialog
+#include "UI/Market/GlobalMarketUpdates.h"
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "GameLogic/Events/w_CursedTemple.h"
@@ -275,6 +276,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     {
         // MU Volta: the event schedule.
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_EVENT_SCHEDULE);
+        PlayBuffer(SOUND_CLICK01);
+        return false;
+    }
+    else if (mu::ui::window::IsPress('Y') == true)
+    {
+        // MU Volta: the global market; it opens on the server's answer.
+        UI::Market::ToggleWindow();
         PlayBuffer(SOUND_CLICK01);
         return false;
     }

@@ -134,6 +134,9 @@ enum INTERFACE_LIST
     // MU Volta: the event schedule on the H key (UI/Dialogs/EventScheduleWindow.h). Just before INTERFACE_END, same
     // reasoning as INTERFACE_CREDITS above.
     INTERFACE_EVENT_SCHEDULE,
+    // MU Volta: the global market on the Y key and at the market clerk (UI/Market/GlobalMarketWindow.h). Just before
+    // INTERFACE_END, same reasoning as INTERFACE_CREDITS above.
+    INTERFACE_GLOBAL_MARKET,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

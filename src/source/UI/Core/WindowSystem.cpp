@@ -87,6 +87,7 @@ CSystem::CSystem()
     m_pMuHelperDetail = nullptr;
     m_pNewHelpWindow = nullptr;
     m_pEventScheduleWindow = nullptr;
+    m_pGlobalMarketWindow = nullptr;
     m_pNewChatCommandWindow = nullptr;
     m_pNewItemExplanationWindow = nullptr;
     m_pNewSetItemExplanation = nullptr;
@@ -382,6 +383,12 @@ bool CSystem::LoadMainSceneInterface()
         return false;
     }
 
+    m_pGlobalMarketWindow = new CGlobalMarketWindow;
+    if (m_pGlobalMarketWindow->Create(m_pNewUIMng) == false)
+    {
+        return false;
+    }
+
     m_pNewItemExplanationWindow = new CItemExplanationWindow;
     if (m_pNewItemExplanationWindow->Create(m_pNewUIMng) == false)
     {
@@ -643,6 +650,7 @@ void CSystem::UnloadMainSceneInterface()
 
     SAFE_DELETE(m_pNewHelpWindow);
     SAFE_DELETE(m_pEventScheduleWindow);
+    SAFE_DELETE(m_pGlobalMarketWindow);
     SAFE_DELETE(m_pNewChatCommandWindow);
     SAFE_DELETE(m_pNewItemExplanationWindow);
     SAFE_DELETE(m_pNewSetItemExplanation);
@@ -995,6 +1003,10 @@ void CSystem::Show(DWORD dwKey)
         Hide(INTERFACE_HELP);
         m_pEventScheduleWindow->OpenningProcess();
     }
+    else if (dwKey == INTERFACE_GLOBAL_MARKET)
+    {
+        m_pGlobalMarketWindow->OpenningProcess();
+    }
     else if (dwKey == INTERFACE_ITEM_EXPLANATION)
     {
         Hide(INTERFACE_MOVEMAP);
@@ -1322,6 +1334,10 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_BLOODCASTLE)
     {
         g_pEnterBloodCastle->ClosingProcess();
+    }
+    else if (dwKey == INTERFACE_GLOBAL_MARKET)
+    {
+        m_pGlobalMarketWindow->ClosingProcess();
     }
     else if (dwKey == INTERFACE_DEVILSQUARE)
     {
@@ -1967,14 +1983,8 @@ void CSystem::UpdateSendMoveInterface()
     {
         Hide(INTERFACE_CURSEDTEMPLE_NPC);
     }
-    if (IsVisible(INTERFACE_MYSHOP_INVENTORY))
-    {
-        Hide(INTERFACE_MYSHOP_INVENTORY);
-    }
-    if (IsVisible(INTERFACE_PURCHASESHOP_INVENTORY))
-    {
-        Hide(INTERFACE_PURCHASESHOP_INVENTORY);
-    }
+    // MU Volta: the personal store windows stay open while walking, so MU Helper (which walks to every
+    // monster) doesn't close them each step. The server lets a store be set up and browsed on the move.
     if (IsVisible(INTERFACE_DUELWATCH))
     {
         Hide(INTERFACE_DUELWATCH);

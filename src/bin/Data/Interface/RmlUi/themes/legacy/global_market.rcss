@@ -1,0 +1,207 @@
+/* MU Volta: the global market window (global_market.rml) in the shared window frame (window_shell.rcss), like the
+   event schedule. As tall as its contents; sized for the 640x480dp reference screen with the inventory open beside
+   it at the clerk. dp throughout, text in rem (RmlNativeText.h). */
+#panel {
+	width: 450dp;
+	height: auto; /* #panel is the document body, which base.rcss makes full-screen */
+	font-family: "token(font-body)";
+	font-size: 1rem;
+	color: token(text-primary);
+}
+
+/* The shell's content box in flow, so the frame follows the contents. */
+#panel .window-shell-content {
+	position: relative;
+	top: auto;
+	bottom: auto;
+	left: auto;
+	right: auto;
+	margin: 20dp 14dp 14dp 14dp;
+	z-index: 1; /* above the shell's absolutely positioned sprite layers */
+}
+#panel .window-shell-content.has-title { margin-top: 4dp; }
+
+/* The body: the shell's stone back (msgbox_back) gives way to the docked panels' semi-transparent black
+   (docked_panel_frame.rcss's .gbox-content-fill), so the game shows through; the frame's caps, borders and title
+   stay. The caps are transparent inside their border, so only the back fills the body. */
+#panel .window-shell-sprite-back {
+	decorator: none;
+	background-color: token(surface-panel-content);
+}
+
+/* Buttons in flow (base.rcss places .btn absolutely). */
+#panel .btn {
+	position: relative;
+	display: inline-block;
+	height: 18dp;
+	line-height: 18dp;
+	margin: 0 2dp;
+	white-space: nowrap;
+}
+
+.gm-tabs { display: block; width: 100%; text-align: center; margin-bottom: 6dp; }
+#panel .gm-tab { width: 96dp; }
+#panel .gm-tab.active { color: token(accent-gold); }
+
+.gm-page { display: block; width: 100%; }
+.gm-line { display: block; width: 100%; height: 20dp; line-height: 18dp; margin-bottom: 3dp; white-space: nowrap; }
+.gm-center { text-align: center; }
+/* The pieces of a line line up by their tops: at the baseline (the default) the Search button sat lower than the
+   name field in game, over the dropdowns below. */
+.gm-line > * { vertical-align: top; }
+.gm-label { display: inline-block; width: 48dp; }
+
+.gm-name-field, .gm-price-field {
+	display: inline-block;
+	width: 170dp;
+	height: 18dp;
+	padding: 1dp 4dp;
+}
+#panel .gm-small-btn { width: 80dp; }
+#panel .gm-wide-btn { width: 108dp; }
+
+/* The dropdowns: the options window's custom dropdown (option_window.rcss), sized for this window. The list floats
+   over the rows below it (z-index); opaque so its entries stay readable. */
+.gm-dropdown {
+	position: relative;
+	display: inline-block;
+	width: 132dp;
+	height: 18dp;
+	margin-right: 4dp;
+	vertical-align: top;
+}
+.gm-line .gm-dropdown { line-height: 18dp; }
+.gm-dropdown-value {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	padding: 0 4dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+	pointer-events: auto;
+	background-color: token(surface-control);
+	border-width: 1dp;
+	border-color: token(border-control);
+	color: token(text-input);
+}
+.gm-dropdown-value:hover, .gm-dropdown-value.open { color: token(text-primary); }
+.gm-dropdown-list {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 100%;
+	box-sizing: border-box;
+	width: 100%;
+	max-height: 250dp;
+	overflow-y: auto;
+	z-index: 2;
+	pointer-events: auto;
+	background-color: token(surface-control);
+	border-width: 1dp;
+	border-color: token(border-control);
+}
+.gm-dropdown-list scrollbarvertical { width: 6dp; margin: 0; }
+.gm-dropdown-list scrollbarvertical slidertrack { background-color: token(surface-recessed); }
+.gm-dropdown-list scrollbarvertical sliderbar { background-color: token(control-thumb); }
+.gm-dropdown-list scrollbarvertical sliderarrowdec, .gm-dropdown-list scrollbarvertical sliderarrowinc { width: 0; height: 0; }
+.gm-dropdown-option {
+	display: block;
+	height: 14dp;
+	line-height: 14dp;
+	padding: 0 4dp;
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-input);
+}
+.gm-dropdown-option:hover { color: token(text-primary); background-color: token(border-control); }
+.gm-dropdown-option.selected { color: token(text-primary); background-color: #8f6922; }
+
+.gm-toggle {
+	display: inline-block;
+	margin-right: 14dp;
+	cursor: pointer;
+	pointer-events: auto;
+	color: token(text-muted);
+}
+.gm-toggle.checked { color: token(accent-gold); }
+/* A toggle's box: empty, or filled while it is on. */
+.gm-check {
+	display: inline-block;
+	width: 7dp;
+	height: 7dp;
+	margin-right: 4dp;
+	border: 1dp token(text-muted);
+}
+.gm-toggle.checked .gm-check { background-color: token(accent-gold); border-color: token(accent-gold); }
+
+/* Twelve rows show; the page's twenty scroll. */
+.gm-rows {
+	display: block;
+	width: 100%;
+	height: 168dp;
+}
+.gm-row {
+	display: block;
+	width: 100%;
+	height: 14dp;
+	line-height: 14dp;
+	white-space: nowrap;
+	pointer-events: auto;
+}
+/* By their tops too: the Cancel and Buy buttons (13dp in a 14dp row) sat lower than the row's text in game. */
+.gm-row > * { vertical-align: top; }
+.gm-row:hover { background-color: token(surface-hover); }
+.gm-header { color: token(text-heading); font-weight: bold; }
+.gm-cell {
+	display: inline-block;
+	overflow: hidden;
+}
+/* Column widths for the longest usual values and headers, in English and Spanish: a 10 letter seller, "23h 59m" and
+   the bold "Time left", "1,500,000,000 Zen", "1,000 Joya de Bendición" and the two-part "1 Chaos + 5,000,000 Zen".
+   The item takes what is left (its tooltip shows a cut name in full). With the Buy button (48dp with its margins, for
+   "Comprar") and the spaces between the cells (about 3dp each) the row stays within the 422dp content box. */
+.gm-item { width: 106dp; }
+.gm-price { width: 128dp; }
+.gm-seller { width: 60dp; }
+.gm-time { width: 52dp; }
+.gm-item.excellent, .gm-sell-item.excellent { color: #4cff80; }
+.gm-item.ancient, .gm-sell-item.ancient { color: #4cd2ff; }
+#panel .gm-row-btn { width: 44dp; height: 13dp; line-height: 13dp; }
+/* The viewer's own listing, in the Buy button's place. */
+.gm-own { display: inline-block; width: 44dp; margin: 0 2dp; text-align: center; color: token(text-muted); }
+
+.gm-pager { text-align: center; margin-top: 4dp; }
+.gm-page-text { display: inline-block; width: 180dp; text-align: center; }
+
+.gm-sell-box {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 40dp;
+	padding: 4dp 0;
+	margin-bottom: 6dp;
+	text-align: center;
+	border: 1dp token(border-control);
+	background-color: rgba(0, 0, 0, 100); /* semi-transparent, as the window's body */
+	pointer-events: auto;
+}
+.gm-sell-hint { line-height: 32dp; color: token(text-muted); }
+.gm-sell-item { line-height: 16dp; }
+/* The item's slot, its inventory cells at 20dp each (C++ sets its size); the image the model is drawn into is far
+   larger, as a model reaches past its slot. */
+.gm-sell-preview { display: block; width: 100%; text-align: center; margin-bottom: 3dp; }
+.gm-sell-slot { position: relative; display: inline-block; width: 20dp; height: 20dp; }
+#gm_sell_item3d { position: absolute; left: -80dp; top: -60dp; width: 200dp; height: 200dp; pointer-events: none; }
+
+.gm-heading { display: block; font-weight: bold; color: #80b3ff; margin: 4dp 0 2dp 0; }
+.gm-note { display: block; width: 100%; white-space: normal; margin-bottom: 2dp; color: token(text-secondary); }
+.gm-hint { text-align: center; margin-top: 4dp; }
+.gm-message { display: block; width: 100%; height: 14dp; text-align: center; margin-top: 4dp; color: token(accent-gold); }
+.gm-message.error { color: token(semantic-danger); }
+
+/* Last, so the hidden tab pages, tabs and notes beat their own display above. */
+#panel .hidden { display: none; }

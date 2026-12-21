@@ -1,0 +1,159 @@
+<rml>
+<head>
+	<title>Global Market</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="global_market.rcss"/>
+	<link type="text/template" href="window_shell.rml"/>
+</head>
+<!-- MU Volta: the global market (CGlobalMarketWindow) on the Y key and at the market clerk, in the shared window frame
+     (window_shell.rml) like the event schedule: screen-centered, dragged by any part that is not a control, closed
+     with its button, Esc or Y. Tabs: Search (anywhere), My listings, Sell where the server allows listing (the
+     opening's flags: at the clerk, and anywhere if the server allows it) and Collect at the clerk only; away from the
+     clerk the line above the message says what needs it. Tab pages are hidden, not removed, so their elements stay
+     while the window is open. A row shows the item's tooltip while the pointer is over it (drawn by C++). -->
+<body template="window_shell" data-model="global_market">
+	<div class="gm-tabs">
+		<div class="btn gm-tab" data-class-active="tab == 0" data-event-click="market_tab(0)">{{labels.tab_search}}</div>
+		<div class="btn gm-tab" data-class-active="tab == 1" data-event-click="market_tab(1)">{{labels.tab_my_listings}}</div>
+		<div class="btn gm-tab" data-class-hidden="!can_list" data-class-active="tab == 2" data-event-click="market_tab(2)">{{labels.tab_sell}}</div>
+		<div class="btn gm-tab" data-class-hidden="!at_clerk" data-class-active="tab == 3" data-event-click="market_tab(3)">{{labels.tab_collect}}</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 0">
+		<div class="gm-line">
+			<span class="gm-label">{{labels.name}}</span>
+			<input id="gm_name" type="text" class="text-field gm-name-field" data-value="search_name" maxlength="20"/>
+			<div class="btn gm-small-btn" data-event-click="market_search">{{labels.search}}</div>
+		</div>
+		<!-- The options window's custom dropdown (see option_window.rml for why not RmlUi's <select>): the value opens
+		     and closes its list (a sibling, so a pick doesn't also toggle), an entry picks itself. open_dropdown
+		     numbers them: 0 category, 1 sort, 2 currency, 3 the sell currency, 4 the second part's currency. -->
+		<div class="gm-line gm-filters">
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 0" data-event-click="market_toggle_dropdown(0)">{{category_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 0">
+					<div class="gm-dropdown-option" data-for="label : category_labels" data-class-selected="it_index == category_index"
+					     data-event-click="market_pick(0, it_index)">{{label}}</div>
+				</div>
+			</div>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 1" data-event-click="market_toggle_dropdown(1)">{{sort_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 1">
+					<div class="gm-dropdown-option" data-for="label : sort_labels" data-class-selected="it_index == sort_index"
+					     data-event-click="market_pick(1, it_index)">{{label}}</div>
+				</div>
+			</div>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 2" data-event-click="market_toggle_dropdown(2)">{{currency_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 2">
+					<div class="gm-dropdown-option" data-for="label : currency_labels" data-class-selected="it_index == currency_index"
+					     data-event-click="market_pick(2, it_index)">{{label}}</div>
+				</div>
+			</div>
+		</div>
+		<div class="gm-line">
+			<div class="gm-toggle" data-class-checked="for_my_class" data-event-click="market_toggle('my_class')"><span class="gm-check"></span>{{labels.for_my_class}}</div>
+			<div class="gm-toggle" data-class-checked="only_excellent" data-event-click="market_toggle('excellent')"><span class="gm-check"></span>{{labels.excellent}}</div>
+			<div class="gm-toggle" data-class-checked="only_ancient" data-event-click="market_toggle('ancient')"><span class="gm-check"></span>{{labels.ancient}}</div>
+		</div>
+		<div class="gm-row gm-header">
+			<div class="gm-cell gm-item">{{labels.column_item}}</div>
+			<div class="gm-cell gm-price">{{labels.column_price}}</div>
+			<div class="gm-cell gm-seller">{{labels.column_seller}}</div>
+			<div class="gm-cell gm-time">{{labels.column_time_left}}</div>
+		</div>
+		<div class="gm-rows scroll-pane">
+			<div class="gm-row" data-for="row, i : rows" data-event-mouseover="market_hover(0, i)">
+				<div class="gm-cell gm-item" data-class-excellent="row.quality == 'excellent'" data-class-ancient="row.quality == 'ancient'">{{row.name}}</div>
+				<div class="gm-cell gm-price">{{row.price}}</div>
+				<div class="gm-cell gm-seller">{{row.seller}}</div>
+				<div class="gm-cell gm-time">{{row.time_left}}</div>
+				<div class="btn gm-row-btn" data-class-hidden="row.own" data-event-click="market_buy(i)">{{labels.buy}}</div>
+				<span class="gm-own" data-class-hidden="!row.own">{{labels.own}}</span>
+			</div>
+		</div>
+		<div class="gm-line gm-pager">
+			<div class="btn gm-small-btn" data-class-disabled="!can_previous" data-event-click="market_page(-1)">{{labels.previous}}</div>
+			<span class="gm-page-text">{{page_text}}</span>
+			<div class="btn gm-small-btn" data-class-disabled="!can_next" data-event-click="market_page(1)">{{labels.next}}</div>
+		</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 1">
+		<div class="gm-row gm-header">
+			<div class="gm-cell gm-item">{{labels.column_item}}</div>
+			<div class="gm-cell gm-price">{{labels.column_price}}</div>
+			<div class="gm-cell gm-time">{{labels.column_time_left}}</div>
+		</div>
+		<div class="gm-rows scroll-pane">
+			<div class="gm-row" data-for="row, i : own_rows" data-event-mouseover="market_hover(1, i)">
+				<div class="gm-cell gm-item" data-class-excellent="row.quality == 'excellent'" data-class-ancient="row.quality == 'ancient'">{{row.name}}</div>
+				<div class="gm-cell gm-price">{{row.price}}</div>
+				<div class="gm-cell gm-time">{{row.time_left}}</div>
+				<div class="btn gm-row-btn" data-event-click="market_cancel(i)">{{labels.cancel}}</div>
+			</div>
+		</div>
+		<div class="gm-note">{{own_empty_text}}</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 2">
+		<!-- The dropped item as the inventory draws it: the live 3D model framed by #gm_sell_slot (sized by C++ to the
+		     item's inventory cells) and drawn into #gm_sell_item3d, which reaches past the slot as a model does. -->
+		<div id="gm_sell_box" class="gm-sell-box">
+			<div class="gm-sell-preview" data-class-hidden="!has_sell_item"><div id="gm_sell_slot" class="gm-sell-slot"><img id="gm_sell_item3d"/></div></div>
+			<div class="gm-sell-item" data-class-hidden="!has_sell_item"
+			     data-class-excellent="sell_item_quality == 'excellent'" data-class-ancient="sell_item_quality == 'ancient'">{{sell_item_name}}</div>
+			<div class="gm-sell-hint" data-class-hidden="has_sell_item">{{labels.sell_hint}}</div>
+		</div>
+		<div class="gm-line">
+			<span class="gm-label">{{labels.price}}</span>
+			<input id="gm_price" type="text" class="text-field text-field--numeric gm-price-field" data-value="sell_price" maxlength="10"/>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 3" data-event-click="market_toggle_dropdown(3)">{{sell_currency_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 3">
+					<div class="gm-dropdown-option" data-for="label : sell_currency_labels" data-class-selected="it_index == sell_currency_index"
+					     data-event-click="market_pick(3, it_index)">{{label}}</div>
+				</div>
+			</div>
+		</div>
+		<!-- An optional second part in another currency: its currency starts at none. -->
+		<div class="gm-line">
+			<span class="gm-label">+</span>
+			<input id="gm_price2" type="text" class="text-field text-field--numeric gm-price-field" data-value="sell_price2" maxlength="10"/>
+			<div class="gm-dropdown">
+				<div class="gm-dropdown-value" data-class-open="open_dropdown == 4" data-event-click="market_toggle_dropdown(4)">{{sell_currency2_text}}</div>
+				<div class="gm-dropdown-list" data-class-hidden="open_dropdown != 4">
+					<div class="gm-dropdown-option" data-for="label : sell_currency2_labels" data-class-selected="it_index == sell_currency2_index"
+					     data-event-click="market_pick(4, it_index)">{{label}}</div>
+				</div>
+			</div>
+		</div>
+		<div class="gm-note">{{fee_text}}</div>
+		<div class="gm-note">{{payout_text}}</div>
+		<div class="gm-note">{{rules_text}}</div>
+		<div class="gm-line">
+			<div class="gm-toggle" data-class-checked="announce" data-event-click="market_toggle('announce')"><span class="gm-check"></span>{{labels.announce}}</div>
+		</div>
+		<div class="gm-line gm-center">
+			<div class="btn gm-wide-btn" data-class-disabled="!has_sell_item" data-event-click="market_list">{{labels.list_button}}</div>
+		</div>
+	</div>
+
+	<div class="gm-page" data-class-hidden="tab != 3">
+		<div class="gm-heading">{{labels.proceeds}}</div>
+		<div class="gm-note" data-for="line : credit_lines">{{line}}</div>
+		<div class="gm-heading">{{labels.returned}}</div>
+		<div class="gm-note" data-for="line : returned_lines">{{line}}</div>
+		<div class="gm-note">{{collection_empty_text}}</div>
+		<div class="gm-line gm-center">
+			<div class="btn gm-wide-btn" data-event-click="market_collect">{{labels.collect_all}}</div>
+		</div>
+	</div>
+
+	<div class="gm-note gm-hint" data-class-hidden="at_clerk">{{clerk_hint}}</div>
+	<div class="gm-message" data-class-error="message_error">{{message}}</div>
+	<div class="gm-line gm-center">
+		<div class="btn gm-wide-btn" data-event-click="market_close">{{labels.close}}</div>
+	</div>
+</body>
+</rml>
