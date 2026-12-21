@@ -49,8 +49,16 @@
 	text-align: center;
 	margin-top: 10dp;
 }
-.es-close-btn {
+/* The button in flow (base.rcss places .btn absolutely), like the global market's buttons. */
+#panel .btn {
+	position: relative;
 	display: inline-block;
+	height: 18dp;
+	line-height: 18dp;
+	margin: 0 2dp;
+	white-space: nowrap;
+}
+#panel .es-close-btn {
 	width: 96dp;
 	text-align: center;
 }
