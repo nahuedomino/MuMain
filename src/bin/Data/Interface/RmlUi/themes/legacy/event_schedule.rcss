@@ -20,6 +20,14 @@
 }
 #panel .window-shell-content.has-title { margin-top: 4dp; }
 
+/* The body: the shell's stone back (msgbox_back) gives way to the docked panels' semi-transparent black
+   (docked_panel_frame.rcss's .gbox-content-fill), so the game shows through, like the global market window
+   (global_market.rcss); the frame's caps, borders and title stay. */
+#panel .window-shell-sprite-back {
+	decorator: none;
+	background-color: token(surface-panel-content);
+}
+
 .es-lines { display: block; width: 100%; }
 .es-line {
 	display: block;
@@ -34,6 +42,8 @@
 	margin-bottom: 5dp;
 }
 .es-line.spacer { height: 8dp; margin-bottom: 0; }
+/* An invasion whose bosses are all dead ("killed by ..."), until its normal end. */
+.es-line.finished { color: #ff5a4a; }
 
 .es-button-row {
 	display: block;
@@ -41,8 +51,16 @@
 	text-align: center;
 	margin-top: 10dp;
 }
-.es-close-btn {
+/* The button in flow (base.rcss places .btn absolutely), like the global market's buttons. */
+#panel .btn {
+	position: relative;
 	display: inline-block;
+	height: 18dp;
+	line-height: 18dp;
+	margin: 0 2dp;
+	white-space: nowrap;
+}
+#panel .es-close-btn {
 	width: 96dp;
 	text-align: center;
 }
