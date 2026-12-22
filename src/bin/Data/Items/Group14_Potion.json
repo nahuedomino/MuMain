@@ -5573,6 +5573,198 @@
       "droppable": false,
       "sellable": false,
       "repairable": false
+    },
+    {
+      "number": 172,
+      "name": {
+        "en": "Seal of Ascension (3 days)",
+        "es": "Sello de Ascensión (3 días)",
+        "pt": "Selo da Ascensão (3 dias)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience +10% for 3 days.",
+            "es": "Clic derecho: experiencia +10% por 3 días.",
+            "pt": "Clique direito: experiência +10% por 3 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
+    },
+    {
+      "number": 173,
+      "name": {
+        "en": "Seal of Ascension (7 days)",
+        "es": "Sello de Ascensión (7 días)",
+        "pt": "Selo da Ascensão (7 dias)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience +10% for 7 days.",
+            "es": "Clic derecho: experiencia +10% por 7 días.",
+            "pt": "Clique direito: experiência +10% por 7 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
+    },
+    {
+      "number": 174,
+      "name": {
+        "en": "Seal of Wealth (3 days)",
+        "es": "Sello de Riqueza (3 días)",
+        "pt": "Selo da Riqueza (3 dias)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience and zen +10% for 3 days.",
+            "es": "Clic derecho: experiencia y zen +10% por 3 días.",
+            "pt": "Clique direito: experiência e zen +10% por 3 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
+    },
+    {
+      "number": 175,
+      "name": {
+        "en": "Seal of Wealth (7 days)",
+        "es": "Sello de Riqueza (7 días)",
+        "pt": "Selo da Riqueza (7 dias)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience and zen +10% for 7 days.",
+            "es": "Clic derecho: experiencia y zen +10% por 7 días.",
+            "pt": "Clique direito: experiência e zen +10% por 7 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
+    },
+    {
+      "number": 176,
+      "name": {
+        "en": "Cherry Blossom Wine (7 days)",
+        "es": "Vino de Flor de Cerezo (7 días)",
+        "pt": "Vinho de Flor de Cerejeira (7 dias)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: maximum mana +700 for 7 days.",
+            "es": "Clic derecho: maná máximo +700 por 7 días.",
+            "pt": "Clique direito: mana máxima +700 por 7 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 2,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
+    },
+    {
+      "number": 177,
+      "name": {
+        "en": "EXP Pack",
+        "es": "Pack de experiencia",
+        "pt": "Pacote de experiência"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: both seals for 7 days and 30 VIP days.",
+            "es": "Clic derecho: los dos sellos por 7 días y 30 días VIP.",
+            "pt": "Clique direito: os dois selos por 7 dias e 30 dias VIP."
+          }
+        },
+        {
+          "text": {
+            "en": "Calendar days, online or not.",
+            "es": "Días de calendario, conectado o no.",
+            "pt": "Dias corridos, online ou não."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "droppable": false,
+      "sellable": false,
+      "repairable": false
     }
   ]
 }

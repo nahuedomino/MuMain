@@ -22,6 +22,11 @@
       "textureFolders": ["Item/Ingameshop"]
     },
     {
+      "name": "cherryBlossomWine",
+      "file": "Data/Item/cherryblossom/chwine.bmd",
+      "textureFolders": ["Item/cherryblossom"]
+    },
+    {
       "name": "darkLordScroll",
       "file": "Data/Item/skillScroll.bmd",
       "textureFolders": ["Item"]
@@ -110,6 +115,16 @@
       "name": "packageBox",
       "file": "Data/Item/Ingameshop/package_money_item.bmd",
       "textureFolders": ["Item/Ingameshop"]
+    },
+    {
+      "name": "sealOfAscension",
+      "file": "Data/Item/partCharge1/monmark01.bmd",
+      "textureFolders": ["Item/partCharge1"]
+    },
+    {
+      "name": "sealOfWealth",
+      "file": "Data/Item/partCharge1/monmark02.bmd",
+      "textureFolders": ["Item/partCharge1"]
     },
     {
       "name": "secromiconFragment",

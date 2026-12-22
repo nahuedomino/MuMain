@@ -324,6 +324,17 @@ TEST_CASE("Item categories come from the item data [data][items][rules]")
     CHECK_FALSE(IsVipTicket(&rageFighterCard));
     CHECK_FALSE(IsVipTicket(nullptr));
 
+    // MU Volta: the W Coin buffs of calendar days (14/172-177) are used with a right-click too.
+    for (int number = 172; number <= 177; ++number)
+    {
+        const ITEM timedBuff = MakeItem(ITEM_POTION + number);
+        CHECK(IsTimedBuffItem(&timedBuff));
+    }
+    CHECK_FALSE(IsTimedBuffItem(&vipTicket30));
+    const ITEM afterTimedBuffs = MakeItem(ITEM_POTION + 178);
+    CHECK_FALSE(IsTimedBuffItem(&afterTimedBuffs));
+    CHECK_FALSE(IsTimedBuffItem(nullptr));
+
     // MU Volta: right-clicking a seal uses it; seals 13/43-45 have a ring slot, so they used to go to a ring slot.
     for (const int sealType : {ITEM_SEAL_OF_ASCENSION, ITEM_SEAL_OF_WEALTH, ITEM_SEAL_OF_SUSTENANCE, ITEM_SEAL_OF_HEALING,
                                ITEM_SEAL_OF_DIVINITY, ITEM_MASTER_SEAL_OF_ASCENSION, ITEM_MASTER_SEAL_OF_WEALTH})

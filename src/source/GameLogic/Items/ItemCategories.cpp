@@ -281,6 +281,11 @@ namespace GameLogic::Items
         return pItem != nullptr && (pItem->Type == ITEM_VIP_TICKET_15_DAYS || pItem->Type == ITEM_VIP_TICKET_30_DAYS);
     }
 
+    bool IsTimedBuffItem(const ITEM* pItem)
+    {
+        return pItem != nullptr && pItem->Type >= ITEM_TIMED_BUFF_FIRST && pItem->Type <= ITEM_TIMED_BUFF_LAST;
+    }
+
     bool IsSealItem(const ITEM* pItem)
     {
         if (pItem == nullptr)

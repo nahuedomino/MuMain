@@ -232,7 +232,7 @@ TEST_CASE("Every item's tooltip is as recorded [data][items][tooltip]")
                     changedTooltips.emplace_back(key, text);
                 }
             });
-        CHECK(tooltips == 913 * 30 * 16); // MU Volta: + the VIP tickets 14/170 and 14/171
+        CHECK(tooltips == 919 * 30 * 16); // MU Volta: + the VIP tickets 14/170 and 14/171, the timed buffs 14/172-177
     }
     SetItemTooltipTextMeasure(nullptr);
 

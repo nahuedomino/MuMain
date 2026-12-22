@@ -450,8 +450,7 @@
     },
     {
       "number": 43,
-      "file": "Data/Item/partCharge1/monmark01.bmd",
-      "textureFolders": ["Item/partCharge1"],
+      "model": "sealOfAscension",
       "inventory": {
         "anchor": [0.5, 0.7],
         "offset": [0.005, -0.027],
@@ -469,8 +468,7 @@
     },
     {
       "number": 44,
-      "file": "Data/Item/partCharge1/monmark02.bmd",
-      "textureFolders": ["Item/partCharge1"],
+      "model": "sealOfWealth",
       "inventory": {
         "anchor": [0.5, 0.7],
         "offset": [0.005, -0.03],
