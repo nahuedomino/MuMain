@@ -345,6 +345,8 @@ message are gone (`feat(buffs)` 267716c5a).
 
 Version 1.51.31 (2026-12-22) is a fork-only release on upstream `v1.51.0`: the global market (`feat(market)`, Y from anywhere, Julia NPC 547 at the clerk; needs OpenMU image mv49 or later), the event window's invasion bosses left and 'killed by' lines (`feat(events)`), the MU Helper aims self buffs at the hero instead of the cursor, so a DK with Swell Life no longer walks off (`179718182`), potions from the Magic Backpack once the main grid has none (`a35e396c3`) and long chat lines split at the width they are drawn (`38eddbdb6`).
 
+Version 1.51.32 (2026-12-23) is a fork-only release on upstream `v1.51.0`: the W Coin buffs of calendar days (seals, Cherry Blossom Wine, EXP pack, items 14/172-177, used with a right-click; `e445c8e77`) and the VIP buff saying EXP +20% (`1b2232986`), both for OpenMU image mv55 and the shop SQL of 2026-12-23; the renderer waits at most 100 ms for a free swapchain texture, so a minimized or covered window no longer freezes the game (`02f79cbe7`); the trade request question closes when the server answers or times out the request (`c3797d066`); Follow and the MU Helper no longer run together and follow walks are only re-sent when needed (`76c29201c`, `81b658d32`).
+
 Version 1.51.30 (2026-12-19) is a fork-only release on upstream `v1.51.0`: the automatic reconnect gives up after
 three "account is already connected" answers in a row and goes back to the login screen with that message, instead of
 logging in again every ~15 s and fighting another computer over the account (`483e760a2`); the Orb of Summoning shows
