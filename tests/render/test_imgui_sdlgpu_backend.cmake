@@ -324,7 +324,10 @@ require_call_count(end_frame "SDL_BeginGPURenderPass" 1
     "EndFrame must begin only the post-RmlUi pass itself; the frame passes go through the replay helpers")
 require_match(end_frame "postUiColorTarget\\.load_op = SDL_GPU_LOADOP_LOAD"
     "EndFrame's post-RmlUi pass must load the main pass and RmlUi content rather than clear it")
-require_call_count(end_frame "SDL_SubmitGPUCommandBuffer" 1 "EndFrame must keep one direct frame submission")
+# The frame's one submission is SubmitPresentedFrame, which keeps the fence of a frame that drew into the swapchain.
+require_call_count(end_frame "SubmitPresentedFrame" 1 "EndFrame must keep one frame submission")
+require_call_count(end_frame "SDL_SubmitGPUCommandBuffer" 0
+    "EndFrame must submit the frame through SubmitPresentedFrame only")
 require_call_count(end_frame "SDL_SubmitGPUCommandBufferAndAcquireFence" 0
     "EndFrame must not add a second frame submission through a fence")
 require_call_count(end_frame "RenderEditorOverlayPass" 1 "EndFrame must draw the editor exactly once")
