@@ -3897,7 +3897,8 @@ public:
     }
 
     // Submits the frame's command buffer; a frame that drew into the swapchain leaves its fence for the next frames
-    // to wait for (WaitForFreeSwapchainTexture).
+    // to wait for (WaitForFreeSwapchainTexture). The fences of frames finished before this submit go back after it,
+    // once SDL has reclaimed those frames (PresentedFrameFences).
     static void SubmitPresentedFrame()
     {
         if (!s_swapchainTexture)
@@ -3906,6 +3907,7 @@ public:
             s_cmdBuf = nullptr;
             return;
         }
+        s_presentedFrames.FinishedBeforeSubmit(s_device);
         SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(s_cmdBuf);
         s_cmdBuf = nullptr;
         if (!fence)
@@ -3913,7 +3915,8 @@ public:
             mu::log::Get("render")->error("SDL_gpu -- frame submit failed: {}", SDL_GetError());
             return;
         }
-        s_presentedFrames.Add(s_device, fence);
+        s_presentedFrames.ReleaseAfterSubmit(s_device);
+        s_presentedFrames.Add(fence);
     }
 
     void EndFrame() override
