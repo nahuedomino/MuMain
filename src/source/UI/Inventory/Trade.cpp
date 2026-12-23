@@ -56,6 +56,21 @@ bool TradeWindowIsOpen()
 {
     return g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE);
 }
+
+// A partner's trade request waits for the hero's answer. The server answers it itself when the hero takes too long
+// (10 s, then it declines), so its dialog closes with any answer from the server, not only the hero's own.
+bool s_tradeRequestAwaitsAnswer = false;
+
+bool TradeRequestAwaitsAnswer()
+{
+    return s_tradeRequestAwaitsAnswer;
+}
+
+void AnswerTradeRequest(bool accept)
+{
+    s_tradeRequestAwaitsAnswer = false;
+    SocketClient->ToGameServer()->SendTradeRequestResponse(accept);
+}
 } // namespace
 
 CTrade::CTrade()
@@ -723,8 +738,10 @@ bool CTrade::ProcessToReceiveTradeRequest(const wchar_t* pszYourID)
         {pszYourID, false},
         {I18N::Game::WouldLikeToTradeWithYou, false},
     };
-    cfg.onPrimary = [] { SocketClient->ToGameServer()->SendTradeRequestResponse(true); };
-    cfg.onCancel = [] { SocketClient->ToGameServer()->SendTradeRequestResponse(false); };
+    cfg.onPrimary = [] { AnswerTradeRequest(true); };
+    cfg.onCancel = [] { AnswerTradeRequest(false); };
+    cfg.isValid = TradeRequestAwaitsAnswer;
+    s_tradeRequestAwaitsAnswer = true;
     mu::ui::window::g_pGenericConfirmDialog->Show(std::move(cfg));
 
     mu::ui::window::CInventoryCtrl::BackupPickedItem();
@@ -733,6 +750,8 @@ bool CTrade::ProcessToReceiveTradeRequest(const wchar_t* pszYourID)
 
 void CTrade::ProcessToReceiveTradeResult(UI::Trade::RequestReply reply, const UI::Trade::Partner& partner)
 {
+    // The server ended the request, the hero's answer or not: a request dialog still open would answer nothing.
+    s_tradeRequestAwaitsAnswer = false;
     switch (reply)
     {
     case UI::Trade::RequestReply::Declined:
