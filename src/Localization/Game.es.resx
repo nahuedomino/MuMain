@@ -9513,4 +9513,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketResultFailed" xml:space="preserve">
     <value>El mercado falló. Inténtalo más tarde.</value>
   </data>
+  <data name="FollowNeedsMuHelperOff" xml:space="preserve">
+    <value>Desactiva el MU Helper para seguir a un personaje.</value>
+  </data>
+  <data name="FollowStoppedByMuHelper" xml:space="preserve">
+    <value>Dejaste de seguir: el MU Helper está activo.</value>
+  </data>
 </root>

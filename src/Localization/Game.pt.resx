@@ -9186,4 +9186,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Max. %ls" xml:space="preserve">
     <value>Máx. %ls</value>
   </data>
+  <data name="FollowNeedsMuHelperOff" xml:space="preserve">
+    <value>Desative o MU Helper para seguir um personagem.</value>
+  </data>
+  <data name="FollowStoppedByMuHelper" xml:space="preserve">
+    <value>Você parou de seguir: o MU Helper está ativo.</value>
+  </data>
 </root>

@@ -153,6 +153,10 @@ namespace MUHelper
         m_supportWaitingForManaSince.reset();
         m_bSupportWaitingForMana = false;
 
+        // Follow and the helper both steer the hero, and fighting over its walk froze clients; the helper wins.
+        // The Command window refuses a new follow while the helper runs.
+        g_iFollowCharacter = -1;
+
         m_bActive = true;
         UpdateCounterattacking();
 
