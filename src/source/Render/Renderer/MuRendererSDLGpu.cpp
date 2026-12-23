@@ -60,6 +60,7 @@
 #include "Render/PostProcessing/BloomSource.h"
 #include "Render/PostProcessing/EdgeSmoothing.h"
 #include "Render/Renderer/FrameExtension.h"
+#include "Render/Renderer/PresentedFrameFences.h"
 #include "Render/PostProcessing/RenderScale.h"
 #include "Render/PostProcessing/SceneBoundary.h"
 #include "Render/Terrain/TerrainHeightGrid.h"
@@ -335,7 +336,15 @@ static SDL_GPUCommandBuffer* s_cmdBuf = nullptr;
 static SDL_GPURenderPass* s_renderPass = nullptr;
 static SDL_GPUTexture* s_swapchainTexture = nullptr;
 
-// Swapchain dimensions in physical pixels (from SDL_WaitAndAcquireGPUSwapchainTexture).
+// The frames handed to the display, which a new frame waits for before it takes a swapchain texture.
+static Render::Renderer::PresentedFrameFences s_presentedFrames;
+// The longest the game loop waits for a free swapchain texture; past it the frame is skipped, so packets, the pings
+// to the server and the MU Helper keep running while the GPU or the window's compositor holds the frames back.
+static constexpr auto k_SwapchainWaitCap = std::chrono::milliseconds(100);
+// How often a skipped frame of that kind is logged at most.
+static constexpr auto k_SwapchainWaitLogInterval = std::chrono::seconds(10);
+
+// Swapchain dimensions in physical pixels (from SDL_AcquireGPUSwapchainTexture).
 // Used for viewport calculations — distinct from logical window size on HiDPI/Retina.
 static Uint32 s_swapW = 0u;
 static Uint32 s_swapH = 0u;
@@ -2426,6 +2435,7 @@ public:
         ReleaseScaledSceneDepths();
         s_postProcessing.Release();
 
+        s_presentedFrames.Clear(s_device);
         SDL_ReleaseWindowFromGPUDevice(s_device, s_window);
         SDL_DestroyGPUDevice(s_device);
         s_device = nullptr;
@@ -2445,17 +2455,43 @@ public:
                (SDL_GetWindowFlags(s_window) & (SDL_WINDOW_OCCLUDED | SDL_WINDOW_MINIMIZED)) != 0;
     }
 
-    // Waits on the same frame-in-flight fence as BeginFrame's acquire, so the acquire after it returns at once.
+    // Notes the frames skipped because the oldest frame in flight didn't finish within k_SwapchainWaitCap.
+    static void LogSwapchainWaitTimedOut()
+    {
+        static unsigned int skippedSinceLog = 0;
+        static std::chrono::steady_clock::time_point lastLog{};
+        ++skippedSinceLog;
+        const auto now = std::chrono::steady_clock::now();
+        if (lastLog != std::chrono::steady_clock::time_point{} && now - lastLog < k_SwapchainWaitLogInterval)
+        {
+            return;
+        }
+        mu::log::Get("render")->warn("SDL_gpu -- {} frame(s) skipped: the GPU didn't finish a frame within {} ms",
+                                     skippedSinceLog, k_SwapchainWaitCap.count());
+        skippedSinceLog = 0;
+        lastLog = now;
+    }
+
+    // Waits, up to k_SwapchainWaitCap, until a swapchain texture is free, as SDL_WaitForGPUSwapchain would without
+    // a limit. False when the frame should be skipped.
+    static bool WaitForFreeSwapchainTexture()
+    {
+        if (s_presentedFrames.WaitForFreeFrame(s_device, k_SwapchainWaitCap))
+        {
+            return true;
+        }
+        LogSwapchainWaitTimedOut();
+        return false;
+    }
+
+    // Waits for the frame in flight BeginFrame's acquire would wait for, so the acquire after it returns at once.
     void WaitForSwapchain() override
     {
         if (!s_device || !s_window || !Render::TargetFramesMayWait() || IsWindowOutOfSight())
         {
             return;
         }
-        if (!SDL_WaitForGPUSwapchain(s_device, s_window))
-        {
-            mu::log::Get("render")->error("SDL_gpu -- SDL_WaitForGPUSwapchain failed: {}", SDL_GetError());
-        }
+        (void)WaitForFreeSwapchainTexture();
     }
 
     // -----------------------------------------------------------------------
@@ -2574,6 +2610,7 @@ public:
         // the frames in flight are full, and the loop ran on without drawing, several times per displayed frame on
         // Vulkan and Direct3D 12 alike. The game loop already waited in WaitForSwapchain, before reading input, so
         // this returns at once there; it still paces the frames drawn outside it (the title and loading screens).
+        // The wait is ours, with a cap (s_presentedFrames), not SDL's, which never gives up.
         // Nothing of the window can be seen: skip the frame like a hidden one, without waiting for a drawable.
         if (IsWindowOutOfSight())
         {
@@ -2583,13 +2620,16 @@ public:
         }
 
         // Where the host paces the frames instead, a frame without a free texture is skipped.
-        const bool mayWait = Render::TargetFramesMayWait();
-        const auto acquire = mayWait ? &SDL_WaitAndAcquireGPUSwapchainTexture : &SDL_AcquireGPUSwapchainTexture;
-        if (!acquire(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH))
+        if (Render::TargetFramesMayWait() && !WaitForFreeSwapchainTexture())
         {
-            mu::log::Get("render")->error(
-                "SDL_gpu -- {} failed: {}",
-                mayWait ? "SDL_WaitAndAcquireGPUSwapchainTexture" : "SDL_AcquireGPUSwapchainTexture", SDL_GetError());
+            Render::FrameStatsOfRenderer().Skipped();
+            SDL_CancelGPUCommandBuffer(s_cmdBuf);
+            s_cmdBuf = nullptr;
+            return;
+        }
+        if (!SDL_AcquireGPUSwapchainTexture(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH))
+        {
+            mu::log::Get("render")->error("SDL_gpu -- SDL_AcquireGPUSwapchainTexture failed: {}", SDL_GetError());
             SDL_CancelGPUCommandBuffer(s_cmdBuf);
             s_cmdBuf = nullptr;
             FailPendingFrameReadback();
@@ -3833,6 +3873,26 @@ public:
         s_previousDrawCommands.fill(kNoDrawCommand);
     }
 
+    // Submits the frame's command buffer; a frame that drew into the swapchain leaves its fence for the next frames
+    // to wait for (WaitForFreeSwapchainTexture).
+    static void SubmitPresentedFrame()
+    {
+        if (!s_swapchainTexture)
+        {
+            SDL_SubmitGPUCommandBuffer(s_cmdBuf);
+            s_cmdBuf = nullptr;
+            return;
+        }
+        SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(s_cmdBuf);
+        s_cmdBuf = nullptr;
+        if (!fence)
+        {
+            mu::log::Get("render")->error("SDL_gpu -- frame submit failed: {}", SDL_GetError());
+            return;
+        }
+        s_presentedFrames.Add(s_device, fence);
+    }
+
     void EndFrame() override
     {
         if (!s_frameActive)
@@ -4118,8 +4178,7 @@ public:
         if (s_cmdBuf)
         {
             FRAME_PROFILE(RendererSubmit);
-            SDL_SubmitGPUCommandBuffer(s_cmdBuf);
-            s_cmdBuf = nullptr;
+            SubmitPresentedFrame();
         }
 
         s_swapchainTexture = nullptr;

@@ -65,6 +65,15 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME presented_frame_fences_tests
+    SOURCES
+        test_presented_frame_fences.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/PresentedFrameFences.cpp
+    LINK_LIBS
+        SDL3::SDL3
+)
+
+mu_add_test(
     NAME sdl_gpu_depth_state_tests
     SOURCES
         test_sdl_gpu_depth_state.cpp
