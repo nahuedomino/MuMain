@@ -39,6 +39,7 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Renderer/MuRenderer.h"
+#include "Render/Renderer/DrawableBackoff.h"
 #include "Render/PostProcessing/RenderScale.h"
 #include "Render/Look/LookPresetSetting.h"
 #include "Render/Look/LookProfileSetting.h"
@@ -1297,6 +1298,7 @@ void HandleWindowResize(int width, int height)
 // the wait for the display, so the frames would run as fast as the CPU allows. They run the game at the reference
 // 25 fps instead: a client in the background, like a character following another, keeps moving at full speed
 // (movement is scaled up to 25 fps) without burning a core. The FPS chosen before comes back once it's visible.
+// The same while the renderer pauses asking for a swapchain texture the system didn't give (DrawableBackoff).
 static void PaceFramesOutOfSight()
 {
     const bool outOfSight =
@@ -1319,13 +1321,15 @@ static void PaceFramesOutOfSight()
                                          static_cast<double>(nowMs - outOfSightSinceMs) / 1000.0);
         }
     }
-    if (outOfSight && !g_HasOutOfSightFpsOverride && !g_HasInactiveFpsOverride)
+    const bool pacedAsHidden =
+        outOfSight || Render::Renderer::DrawableBackoffOfRenderer().Paused(std::chrono::steady_clock::now());
+    if (pacedAsHidden && !g_HasOutOfSightFpsOverride && !g_HasInactiveFpsOverride)
     {
         g_TargetFpsBeforeOutOfSight = GetTargetFps();
         SetTargetFps(REFERENCE_FPS);
         g_HasOutOfSightFpsOverride = true;
     }
-    else if (!outOfSight && g_HasOutOfSightFpsOverride)
+    else if (!pacedAsHidden && g_HasOutOfSightFpsOverride)
     {
         SetTargetFps(g_TargetFpsBeforeOutOfSight);
         g_HasOutOfSightFpsOverride = false;

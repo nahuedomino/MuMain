@@ -60,7 +60,9 @@
 #include "Render/PostProcessing/BloomSource.h"
 #include "Render/PostProcessing/EdgeSmoothing.h"
 #include "Render/Renderer/FrameExtension.h"
+#include "Render/Renderer/DrawableBackoff.h"
 #include "Render/Renderer/PresentedFrameFences.h"
+#include "Render/Renderer/TextureUpdateQueue.h"
 #include "Render/PostProcessing/RenderScale.h"
 #include "Render/PostProcessing/SceneBoundary.h"
 #include "Render/Terrain/TerrainHeightGrid.h"
@@ -2627,7 +2629,28 @@ public:
             s_cmdBuf = nullptr;
             return;
         }
-        if (!SDL_AcquireGPUSwapchainTexture(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH))
+        // The system had no texture to give for a while (DrawableBackoff): skip the frame without asking again.
+        auto& drawableBackoff = Render::Renderer::DrawableBackoffOfRenderer();
+        if (drawableBackoff.Paused(std::chrono::steady_clock::now()))
+        {
+            Render::FrameStatsOfRenderer().Skipped();
+            SDL_CancelGPUCommandBuffer(s_cmdBuf);
+            s_cmdBuf = nullptr;
+            return;
+        }
+        const auto acquireStarted = std::chrono::steady_clock::now();
+        const bool acquired =
+            SDL_AcquireGPUSwapchainTexture(s_cmdBuf, s_window, &s_swapchainTexture, &s_swapW, &s_swapH);
+        if (acquired &&
+            drawableBackoff.Acquired(acquireStarted, std::chrono::steady_clock::now(), s_swapchainTexture != nullptr))
+        {
+            mu::log::Get("render")->warn(
+                "SDL_gpu -- no swapchain texture within {} ms: frames skipped for {} s",
+                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - acquireStarted)
+                    .count(),
+                std::chrono::duration_cast<std::chrono::seconds>(Render::Renderer::DrawableBackoff::Pause).count());
+        }
+        if (!acquired)
         {
             mu::log::Get("render")->error("SDL_gpu -- SDL_AcquireGPUSwapchainTexture failed: {}", SDL_GetError());
             SDL_CancelGPUCommandBuffer(s_cmdBuf);
@@ -4959,7 +4982,7 @@ public:
         cmd.width = width;
         cmd.height = height;
         cmd.bytesPerRow = width * 4; // RGBA8
-        s_textureUpdates.push_back(std::move(cmd));
+        Render::Renderer::QueueLatestPerTexture(s_textureUpdates, std::move(cmd));
         ++s_dbgTextureUploadsThisFrame;
         FrameProfiler::Count(FrameProfiler::Counter::TextureUploads);
     }
