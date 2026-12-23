@@ -2,6 +2,8 @@
 #include "stdafx.h"
 #include "GameLogic/Social/FriendRules.h"
 #include "I18N/All.h"
+#include "MUHelper/MuHelper.h"
+#include "UI/Chat/ChatMessages.h"
 
 #include "UI/HUD/CommandWindow.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
@@ -584,6 +586,13 @@ bool mu::ui::window::CCommandWindow::CommandFollow(int iSelectedChaIndex)
 {
     if (iSelectedChaIndex < 0)
     {
+        return false;
+    }
+
+    // Follow and the MU Helper both steer the hero; fighting over its walk froze clients.
+    if (MUHelper::g_MuHelper.IsActive())
+    {
+        UI::Chat::PostSystem(I18N::Game::FollowNeedsMuHelperOff, mu::ui::window::TYPE_ERROR_MESSAGE);
         return false;
     }
 

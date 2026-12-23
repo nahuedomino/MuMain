@@ -1824,6 +1824,10 @@ void ReceiveMuHelperStatusUpdate(std::span<const BYTE> ReceiveBuffer)
     }
     else
     {
+        if (g_iFollowCharacter >= 0 && !MUHelper::g_MuHelper.IsActive())
+        {
+            UI::Chat::PostSystem(I18N::Game::FollowStoppedByMuHelper, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        }
         MUHelper::g_MuHelper.Start();
 
         if (pMuHelperStatus->Money > 0 && pMuHelperStatus->ConsumeMoney)

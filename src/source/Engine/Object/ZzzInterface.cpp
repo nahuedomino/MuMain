@@ -23,6 +23,8 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "UI/Chat/ChatInput.h"
+#include "GameLogic/Automation/Follow.h"
+#include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Combat/ServerReposition.h"
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
@@ -3102,12 +3104,28 @@ static bool FollowCharacterStep(CHARACTER* c, OBJECT* o)
         return false;
     }
 
+    // Who and where the last follow walk was planned for: a walk is kept until it ends or that changes.
+    static int walkCharacter = -1;
+    static int walkX = 0;
+    static int walkY = 0;
+
+    const int followX = (int)(followCharacter->Object.Position[0] / TERRAIN_SCALE);
+    const int followY = (int)(followCharacter->Object.Position[1] / TERRAIN_SCALE);
+    if (!GameLogic::Automation::FollowNeedsNewWalk(GameLogic::Automation::IsWalkInProgress(), walkCharacter, walkX,
+                                                   walkY, g_iFollowCharacter, followX, followY))
+    {
+        return true;
+    }
+
     c->MovementType = MOVEMENT_MOVE;
     ActionTarget = g_iFollowCharacter;
-    TargetX = (int)(followCharacter->Object.Position[0] / TERRAIN_SCALE);
-    TargetY = (int)(followCharacter->Object.Position[1] / TERRAIN_SCALE);
+    TargetX = followX;
+    TargetY = followY;
     if (PathFinding2((c->PositionX), (c->PositionY), TargetX, TargetY, &c->Path))
     {
+        walkCharacter = g_iFollowCharacter;
+        walkX = followX;
+        walkY = followY;
         SendMove(c, o);
     }
 

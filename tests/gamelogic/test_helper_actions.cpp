@@ -23,6 +23,7 @@
 #include <vector>
 
 extern int SelectedCharacter;
+extern int g_iFollowCharacter;
 extern int TargetX;
 extern int TargetY;
 
@@ -603,4 +604,17 @@ TEST_CASE("the helper repairs worn equipment, but never arrows or bolts [gamelog
     CHECK_FALSE(ShouldRepairEquipment(false, false, 50, 99, 50));
     CHECK(ShouldRepairEquipment(false, false, 49, 99, 50));
     CHECK_FALSE(ShouldRepairEquipment(false, false, 0, 0, 50));
+}
+
+TEST_CASE("Starting the helper stops following a character [helper_actions][follow]")
+{
+    HelperActionFixture fixture;
+    MUHelper::g_MuHelper.Stop();
+    constexpr int FollowedCharacter = 1;
+    g_iFollowCharacter = FollowedCharacter;
+
+    MUHelper::g_MuHelper.Start();
+
+    CHECK(MUHelper::g_MuHelper.IsActive());
+    CHECK(g_iFollowCharacter == -1);
 }

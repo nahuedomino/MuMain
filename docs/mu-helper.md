@@ -53,6 +53,13 @@ monster that cannot be reached, behind a wall or with no path, is skipped for tw
 seconds so reachable ones are fought first.
 Range changes apply immediately while the Helper runs.
 
+The Helper and the Command window's Follow both steer the character, so they
+don't run together: starting the Helper stops following ("Follow stopped: the
+MU Helper is on."), and Follow is refused while the Helper runs ("Turn off the
+MU Helper to follow a character."). Following sends a new walk only when the
+last one ended or the followed character moved more than two tiles from where
+it stood when that walk was planned, not on every frame.
+
 Automated movement finishes its current path before planning another one, even
 when low frame rates make a walk last longer than a Helper tick. Once the return
 delay expires, returning to the starting position takes priority over collecting

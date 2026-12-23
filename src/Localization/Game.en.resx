@@ -10047,4 +10047,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketResultFailed" xml:space="preserve">
     <value>The market failed. Try again later.</value>
   </data>
+  <data name="FollowNeedsMuHelperOff" xml:space="preserve">
+    <value>Turn off the MU Helper to follow a character.</value>
+  </data>
+  <data name="FollowStoppedByMuHelper" xml:space="preserve">
+    <value>Follow stopped: the MU Helper is on.</value>
+  </data>
 </root>
