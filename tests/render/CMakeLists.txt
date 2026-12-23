@@ -74,6 +74,12 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME afk_frame_skipping_tests
+    SOURCES
+        test_afk_frame_skipping.cpp
+)
+
+mu_add_test(
     NAME sdl_gpu_depth_state_tests
     SOURCES
         test_sdl_gpu_depth_state.cpp

@@ -61,6 +61,7 @@
 #include "Render/PostProcessing/EdgeSmoothing.h"
 #include "Render/Renderer/FrameExtension.h"
 #include "Render/Renderer/PresentedFrameFences.h"
+#include "Render/Renderer/TextureUpdateQueue.h"
 #include "Render/PostProcessing/RenderScale.h"
 #include "Render/PostProcessing/SceneBoundary.h"
 #include "Render/Terrain/TerrainHeightGrid.h"
@@ -4959,7 +4960,7 @@ public:
         cmd.width = width;
         cmd.height = height;
         cmd.bytesPerRow = width * 4; // RGBA8
-        s_textureUpdates.push_back(std::move(cmd));
+        Render::Renderer::QueueLatestPerTexture(s_textureUpdates, std::move(cmd));
         ++s_dbgTextureUploadsThisFrame;
         FrameProfiler::Count(FrameProfiler::Counter::TextureUploads);
     }
