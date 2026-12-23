@@ -1,5 +1,6 @@
 #include "Render/Renderer/PresentedFrameFences.h"
 
+#include <algorithm>
 #include <thread>
 
 namespace Render::Renderer
@@ -13,45 +14,78 @@ constexpr auto SleepBetweenQueries = std::chrono::milliseconds(1);
 
 PresentedFrameFences::PresentedFrameFences(Calls calls) : m_calls(calls) {}
 
-void PresentedFrameFences::Add(SDL_GPUDevice* device, SDL_GPUFence* fence)
+void PresentedFrameFences::Add(SDL_GPUFence* fence)
 {
     if (fence == nullptr)
     {
         return;
     }
-    m_fences.push_back(fence);
-    // A frame submitted while another wait timed out leaves more than FramesInFlight; the oldest beyond that are
-    // waited for along with the newest anyway, so only finished ones go.
-    ReleaseFinished(device);
+    m_fences.push_back({fence, false, false});
+}
+
+std::size_t PresentedFrameFences::Unfinished() const
+{
+    return static_cast<std::size_t>(
+        std::count_if(m_fences.begin(), m_fences.end(), [](const Frame& frame) { return !frame.finished; }));
 }
 
 bool PresentedFrameFences::WaitForFreeFrame(SDL_GPUDevice* device, Clock::duration cap)
 {
-    ReleaseFinished(device);
     const auto start = m_calls.now();
-    while (m_fences.size() >= FramesInFlight)
+    for (Frame& frame : m_fences)
     {
-        if (m_calls.query(device, m_fences.front()))
+        if (Unfinished() < FramesInFlight)
         {
-            ReleaseOldest(device);
+            return true;
+        }
+        if (frame.finished)
+        {
             continue;
         }
-        const auto waited = m_calls.now() - start;
-        if (waited >= cap)
+        while (!m_calls.query(device, frame.fence))
         {
-            return false;
+            const auto waited = m_calls.now() - start;
+            if (waited >= cap)
+            {
+                return false;
+            }
+            m_calls.idle(waited);
         }
-        m_calls.idle(waited);
+        frame.finished = true;
     }
-    return true;
+    return Unfinished() < FramesInFlight;
+}
+
+void PresentedFrameFences::FinishedBeforeSubmit(SDL_GPUDevice* device)
+{
+    for (Frame& frame : m_fences)
+    {
+        frame.finished = frame.finished || m_calls.query(device, frame.fence);
+        frame.reclaimable = frame.finished;
+    }
+}
+
+void PresentedFrameFences::ReleaseAfterSubmit(SDL_GPUDevice* device)
+{
+    std::erase_if(m_fences,
+                  [this, device](const Frame& frame)
+                  {
+                      if (!frame.reclaimable)
+                      {
+                          return false;
+                      }
+                      m_calls.release(device, frame.fence);
+                      return true;
+                  });
 }
 
 void PresentedFrameFences::Clear(SDL_GPUDevice* device)
 {
-    while (!m_fences.empty())
+    for (const Frame& frame : m_fences)
     {
-        ReleaseOldest(device);
+        m_calls.release(device, frame.fence);
     }
+    m_fences.clear();
 }
 
 void PresentedFrameFences::IdleBetweenQueries(Clock::duration waited)
@@ -62,19 +96,5 @@ void PresentedFrameFences::IdleBetweenQueries(Clock::duration waited)
         return;
     }
     std::this_thread::sleep_for(SleepBetweenQueries);
-}
-
-void PresentedFrameFences::ReleaseFinished(SDL_GPUDevice* device)
-{
-    while (!m_fences.empty() && m_calls.query(device, m_fences.front()))
-    {
-        ReleaseOldest(device);
-    }
-}
-
-void PresentedFrameFences::ReleaseOldest(SDL_GPUDevice* device)
-{
-    m_calls.release(device, m_fences.front());
-    m_fences.pop_front();
 }
 } // namespace Render::Renderer
