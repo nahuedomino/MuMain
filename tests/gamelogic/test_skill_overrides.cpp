@@ -133,3 +133,17 @@ TEST_CASE("Flame Strike reaches 4 tiles, other skills keep their range [skills]"
     CHECK(skills[AT_SKILL_FLAME_STRIKE].Distance == 4);
     CHECK(skills[AT_SKILL_FIRE_SLASH].Distance == 3);
 }
+
+TEST_CASE("Infinity Arrow needs level 100, its mana and AG stay [skills]")
+{
+    std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
+    skills[AT_SKILL_INFINITY_ARROW].Level = 220;
+    skills[AT_SKILL_INFINITY_ARROW].Mana = 50;
+    skills[AT_SKILL_INFINITY_ARROW].AbilityGuage = 10;
+
+    GameLogic::Skills::ApplyMuVoltaSkillOverrides(skills.data(), MAX_SKILLS);
+
+    CHECK(skills[AT_SKILL_INFINITY_ARROW].Level == 100);
+    CHECK(skills[AT_SKILL_INFINITY_ARROW].Mana == 50);
+    CHECK(skills[AT_SKILL_INFINITY_ARROW].AbilityGuage == 10);
+}
