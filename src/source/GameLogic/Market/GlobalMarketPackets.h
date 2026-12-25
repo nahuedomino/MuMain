@@ -18,6 +18,8 @@ inline constexpr std::uint8_t ResponseCode = 0xFA;
 
 // The group byte of a price or credit in zen (any other value is the group of a price item).
 inline constexpr std::uint8_t ZenGroup = 0xFF;
+// The price "item" group of W Coin, the account's WCoin C (OpenMU MarketRules.WCoinGroup).
+inline constexpr std::uint8_t WCoinGroup = 0xFE;
 // The class byte of a search for any class.
 inline constexpr std::uint8_t AnyClass = 0xFF;
 inline constexpr std::size_t ListingIdLength = 16;
@@ -74,6 +76,7 @@ enum class Result : std::uint8_t
     PartiallyCollected = 18,
     NotOwnListing = 19,
     Failed = 20,
+    NotEnoughWCoin = 21,
 };
 
 enum class Sort : std::uint8_t
@@ -88,6 +91,7 @@ enum class CurrencyFilter : std::uint8_t
     Any = 0,
     Zen = 1,
     Items = 2,
+    WCoin = 3,
 };
 
 // The flags of a search: only items with all of them.
@@ -121,6 +125,11 @@ struct Price
     [[nodiscard]] bool IsZen() const
     {
         return group == ZenGroup;
+    }
+
+    [[nodiscard]] bool IsWCoin() const
+    {
+        return group == WCoinGroup;
     }
 
     // A price's second part: none while its amount is 0.
@@ -162,7 +171,12 @@ struct OpenInfo
     std::uint8_t taxPercent = 0;
     std::uint16_t durationHours = 0;
     std::uint8_t maximumListings = 0;
+    // When W Coin is allowed, ParseOpen adds it as the last price item.
     std::vector<PriceItem> priceItems;
+    bool wCoinAllowed = false;
+    std::uint8_t wCoinTaxPercent = 0;
+    std::uint32_t minimumWCoinPrice = 0;
+    std::uint32_t maximumWCoinPrice = 0;
 };
 
 // A row of a page (07) or of the own listings (08). `item` holds the item as the inventory packets carry it.

@@ -38,7 +38,7 @@ namespace
 {
 constexpr int LastItemGroup = 15;
 constexpr int SortCount = 3;
-constexpr int CurrencyFilterCount = 3;
+constexpr int CurrencyFilterCount = 4;
 constexpr std::size_t TextBufferSize = 512;
 // The price field's maxlength (global_market.rml).
 constexpr std::size_t MaximumPriceDigits = 10;
@@ -105,6 +105,8 @@ const wchar_t* CurrencyFilterText(CurrencyFilter filter)
         return I18N::Game::MarketZenOnly;
     case CurrencyFilter::Items:
         return I18N::Game::MarketJewelsOnly;
+    case CurrencyFilter::WCoin:
+        return I18N::Game::MarketWCoinOnly;
     case CurrencyFilter::Any:
         break;
     }
@@ -1190,7 +1192,9 @@ void CGlobalMarketWindow::SyncSellBox()
     payout2.amount = price2.IsSet() ? Payout(*rules, price2) : 0;
     Price payout = price.value_or(currency);
     payout.amount = price ? Payout(*rules, *price) : 0;
-    model.payoutText = price ? Text(Format(I18N::Game::MarketPayout, static_cast<int>(rules->taxPercent),
+    // The tax of the first part; a W Coin part comes first and has its own tax.
+    const int taxPercent = price && price->IsWCoin() ? rules->wCoinTaxPercent : rules->taxPercent;
+    model.payoutText = price ? Text(Format(I18N::Game::MarketPayout, taxPercent,
                                            UI::Market::FormatListingPrice(payout, payout2).c_str()))
                              : Rml::String();
     model.rulesText = Text(Format(I18N::Game::MarketListingRules, static_cast<int>(rules->durationHours),

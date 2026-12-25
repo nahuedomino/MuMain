@@ -9798,6 +9798,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketJewelsOnly" xml:space="preserve">
     <value>Jewels only</value>
   </data>
+  <data name="MarketWCoinOnly" xml:space="preserve">
+    <value>W Coin only</value>
+  </data>
   <data name="MarketShortBless" xml:space="preserve">
     <value>Bless</value>
   </data>
@@ -10016,6 +10019,9 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   </data>
   <data name="MarketResultNotEnoughZen" xml:space="preserve">
     <value>You don't have enough Zen.</value>
+  </data>
+  <data name="MarketResultNotEnoughWCoin" xml:space="preserve">
+    <value>You don't have enough W Coin.</value>
   </data>
   <data name="MarketResultListingNotAvailable" xml:space="preserve">
     <value>That item is no longer available.</value>

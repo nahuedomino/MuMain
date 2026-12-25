@@ -9264,6 +9264,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketJewelsOnly" xml:space="preserve">
     <value>Solo joyas</value>
   </data>
+  <data name="MarketWCoinOnly" xml:space="preserve">
+    <value>Solo W Coin</value>
+  </data>
   <data name="MarketShortBless" xml:space="preserve">
     <value>Bendición</value>
   </data>
@@ -9482,6 +9485,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="MarketResultNotEnoughZen" xml:space="preserve">
     <value>No tienes suficiente Zen.</value>
+  </data>
+  <data name="MarketResultNotEnoughWCoin" xml:space="preserve">
+    <value>No tienes suficientes W Coin.</value>
   </data>
   <data name="MarketResultListingNotAvailable" xml:space="preserve">
     <value>Ese objeto ya no está disponible.</value>

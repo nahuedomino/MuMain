@@ -86,13 +86,16 @@ const Bytes Kris = {0x00, 0x01, 7 << 3, 0x20, 0x04};
 const Bytes ExcellentSword = {0x00, 0x05, 0x00, 0x30, 0x03, 0x12, 0x3F};
 
 // At the clerk by default: collecting and listing.
-Bytes OpenPacket(std::uint8_t flags = OpenAtClerk | OpenCanList)
+Bytes OpenPacket(std::uint8_t flags = OpenAtClerk | OpenCanList, int wCoinAllowed = -1)
 {
     ServerPacket packet(0x06);
     packet.Byte(flags).Byte(1).Little(10000, 4).Byte(5).Little(72, 2).Byte(10).Byte(5);
     const std::initializer_list<std::pair<int, int>> priceItems = {{14, 13}, {14, 14}, {12, 15}, {14, 16}, {14, 22}};
     for (const auto& [group, number] : priceItems)
         packet.Byte(static_cast<std::uint8_t>(group)).Little(static_cast<std::uint16_t>(number), 2);
+    // -1: an older server without the W Coin fields.
+    if (wCoinAllowed >= 0)
+        packet.Byte(static_cast<std::uint8_t>(wCoinAllowed)).Byte(10).Little(10, 4).Little(100000, 4);
     return packet.Finish();
 }
 
@@ -119,6 +122,37 @@ TEST_CASE("The market opening gives the rules and the price items [market][packe
     CHECK(info->priceItems[2].group == 12);
     CHECK(info->priceItems[2].number == 15);
     CHECK(info->priceItems[4].number == 22);
+}
+
+TEST_CASE("W Coin is the last price item when the server allows it [market][packets][wcoin]")
+{
+    const auto allowed = ParseOpen(OpenPacket(OpenAtClerk | OpenCanList, 1));
+    REQUIRE(allowed.has_value());
+    CHECK(allowed->wCoinAllowed);
+    CHECK(allowed->wCoinTaxPercent == 10);
+    CHECK(allowed->minimumWCoinPrice == 10);
+    CHECK(allowed->maximumWCoinPrice == 100000);
+    REQUIRE(allowed->priceItems.size() == 6);
+    CHECK(allowed->priceItems[5].group == WCoinGroup);
+
+    const auto off = ParseOpen(OpenPacket(OpenAtClerk | OpenCanList, 0));
+    REQUIRE(off.has_value());
+    CHECK_FALSE(off->wCoinAllowed);
+    CHECK(off->priceItems.size() == 5);
+
+    const auto older = ParseOpen(OpenPacket());
+    REQUIRE(older.has_value());
+    CHECK_FALSE(older->wCoinAllowed);
+    CHECK(older->priceItems.size() == 5);
+
+    // 10 % of W Coin prices, rounded down; zen keeps 5 %; the minimum fee in Zen.
+    const OpenInfo rules = *allowed;
+    CHECK(Payout(rules, Price{1009, WCoinGroup, 0}) == 909);
+    CHECK(Payout(rules, Price{1009, ZenGroup, 0}) == 959);
+    CHECK(ListingFee(rules, Price{500, WCoinGroup, 0}) == 10000);
+    CHECK(UI::Market::FormatPrice(Price{450, WCoinGroup, 0}) == L"450 W Coin");
+    CHECK(UI::Market::FormatListingPrice(Price{500, WCoinGroup, 0}, Price{1000000, ZenGroup, 0}) ==
+          L"500 W Coin + 1,000,000 Zen");
 }
 
 TEST_CASE("The market opening tells apart the clerk and listing from anywhere [market][packets]")
@@ -575,14 +609,14 @@ TEST_CASE("The market texts: time left, amounts and one message per result [mark
     CHECK(UI::Market::FormatPrice(1500000, ZenGroup, 0) == L"1,500,000 Zen");
 
     std::set<std::wstring> messages;
-    for (std::uint8_t code = 0; code <= static_cast<std::uint8_t>(Result::Failed); ++code)
+    for (std::uint8_t code = 0; code <= static_cast<std::uint8_t>(Result::NotEnoughWCoin); ++code)
     {
         const wchar_t* text = UI::Market::ResultText(static_cast<Result>(code));
         REQUIRE(text != nullptr);
         CHECK(std::wstring(text).size() > 0);
         messages.insert(text);
     }
-    CHECK(messages.size() == static_cast<std::size_t>(Result::Failed) + 1);
+    CHECK(messages.size() == static_cast<std::size_t>(Result::NotEnoughWCoin) + 1);
     CHECK(std::wstring(UI::Market::ResultText(static_cast<Result>(200))) == I18N::Game::MarketResultFailed);
 
     CHECK(std::wstring(UI::Market::GroupName(-1)) == I18N::Game::MarketAllItems);

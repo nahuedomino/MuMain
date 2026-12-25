@@ -248,6 +248,17 @@ std::optional<OpenInfo> ParseOpen(std::span<const std::uint8_t> packet)
             return std::nullopt;
     }
 
+    // W Coin, after the price items; missing on an older server: not allowed.
+    std::uint8_t wCoinAllowed = 0;
+    if (reader.Byte(wCoinAllowed) && reader.Byte(info.wCoinTaxPercent) && reader.UInt32(info.minimumWCoinPrice) &&
+        reader.UInt32(info.maximumWCoinPrice))
+    {
+        info.wCoinAllowed = wCoinAllowed != 0;
+    }
+
+    if (info.wCoinAllowed)
+        info.priceItems.push_back(PriceItem{WCoinGroup, 0});
+
     return info;
 }
 

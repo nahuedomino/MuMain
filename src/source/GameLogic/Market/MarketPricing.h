@@ -14,6 +14,7 @@ namespace GameLogic::Market
                                        const Price& price2 = {0, ZenGroup, 0});
 
 // The tax percent of a price part, rounded down (in the part's currency); each part is taxed on its own.
+// W Coin prices have their own tax.
 [[nodiscard]] std::uint32_t SalesTax(const OpenInfo& rules, const Price& price);
 
 // What the seller collects of a price part: the part without its tax.

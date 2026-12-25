@@ -39,6 +39,7 @@ const wchar_t* const* const ResultTexts[] = {
     &I18N::Game::MarketResultPartiallyCollected,
     &I18N::Game::MarketResultNotOwnListing,
     &I18N::Game::MarketResultFailed,
+    &I18N::Game::MarketResultNotEnoughWCoin,
 };
 
 const wchar_t* const* const GroupNames[] = {
@@ -81,6 +82,9 @@ std::wstring CurrencyName(std::uint8_t group, std::uint16_t number)
 {
     if (group == GameLogic::Market::ZenGroup)
         return L"Zen";
+
+    if (group == GameLogic::Market::WCoinGroup)
+        return L"W Coin";
 
     return GetItemNameText(group * MAX_ITEM_INDEX + number, 0);
 }
