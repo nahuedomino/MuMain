@@ -34,6 +34,7 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_PENETRATION_STR, -1, 5, -1, -1, -1}, // AG 11 -> 5
     {AT_SKILL_MULTI_SHOT, -1, 5, -1, -1, 220},     // AG 7 -> 5
     {AT_SKILL_INFINITY_ARROW, -1, -1, -1, -1, 100}, // level 220 -> 100, every elf has it (2026-12-25, infinity-arrow-elves-1225.sql)
+    {AT_SKILL_FIREBURST, -1, -1, -1, -1, 60}, // level 74 -> 60, energy stays 79 (2026-12-25, fireburst-scroll-level-60-1225.sql)
     // The skills of the level 220 crystals and scrolls (Skill.bmd says 100 for some), as the server requires.
     {AT_SKILL_STRIKE_OF_DESTRUCTION, -1, -1, -1, -1, 220},
     {AT_SKILL_EXPANSION_OF_WIZARDRY, -1, -1, -1, -1, 220},
@@ -41,7 +42,35 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_FLAME_STRIKE, -1, -1, -1, -1, 220, 4}, // range 4 since 2026-12-07 (server: 3)
     {AT_SKILL_GIGANTIC_STORM, -1, -1, -1, -1, 220},
 };
+
+// Skills whose energy requirement stays what the server checks although their level changed above: the client derives
+// it from Skill.bmd's Energy and Level (SkillManager::GetSkillInformation_Energy).
+struct EnergyOverride
+{
+    int skill;
+    int energy;
+};
+
+constexpr EnergyOverride EnergyOverrides[] = {
+    {AT_SKILL_FIREBURST, 79},
+};
 } // namespace
+
+bool TryGetMuVoltaSkillEnergy(int skill, int* energy)
+{
+    for (const EnergyOverride& change : EnergyOverrides)
+    {
+        if (change.skill == skill)
+        {
+            if (energy != nullptr)
+            {
+                *energy = change.energy;
+            }
+            return true;
+        }
+    }
+    return false;
+}
 
 void ApplyMuVoltaSkillOverrides(SKILL_ATTRIBUTE* skills, int count)
 {

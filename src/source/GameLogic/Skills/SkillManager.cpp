@@ -7,6 +7,7 @@
 #include "World/MapInfra/MapManager.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "GameLogic/Skills/MuVoltaSkillOverrides.h"
 
 CSkillManager gSkillManager;
 
@@ -163,6 +164,12 @@ void CSkillManager::GetSkillInformation(int iType, int iLevel, wchar_t* lpszName
 void CSkillManager::GetSkillInformation_Energy(int iType, int* piEnergy)
 {
     if (!piEnergy) return;
+
+    // MU Volta: a skill whose level we changed keeps the energy the server checks.
+    if (GameLogic::Skills::TryGetMuVoltaSkillEnergy(iType, piEnergy))
+    {
+        return;
+    }
 
     SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
 

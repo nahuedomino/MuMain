@@ -147,3 +147,19 @@ TEST_CASE("Infinity Arrow needs level 100, its mana and AG stay [skills]")
     CHECK(skills[AT_SKILL_INFINITY_ARROW].Mana == 50);
     CHECK(skills[AT_SKILL_INFINITY_ARROW].AbilityGuage == 10);
 }
+
+TEST_CASE("Fire Burst needs level 60 and keeps the server's 79 energy [skills]")
+{
+    std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
+    skills[AT_SKILL_FIREBURST].Level = 74;
+    skills[AT_SKILL_FIREBURST].Energy = 20;
+
+    GameLogic::Skills::ApplyMuVoltaSkillOverrides(skills.data(), MAX_SKILLS);
+
+    CHECK(skills[AT_SKILL_FIREBURST].Level == 60);
+    int energy = 0;
+    CHECK(GameLogic::Skills::TryGetMuVoltaSkillEnergy(AT_SKILL_FIREBURST, &energy));
+    CHECK(energy == 79);
+    CHECK_FALSE(GameLogic::Skills::TryGetMuVoltaSkillEnergy(AT_SKILL_INFINITY_ARROW, &energy));
+    CHECK(energy == 79);
+}
