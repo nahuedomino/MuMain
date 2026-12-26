@@ -33,7 +33,10 @@ constexpr SkillOverride Overrides[] = {
     {AT_SKILL_PENETRATION, -1, 3, -1, -1, -1},     // AG 9 -> 3 (2026-12-08, elf-penetration-multishot-ag.sql)
     {AT_SKILL_PENETRATION_STR, -1, 5, -1, -1, -1}, // AG 11 -> 5
     {AT_SKILL_MULTI_SHOT, -1, 5, -1, -1, 220},     // AG 7 -> 5
-    {AT_SKILL_INFINITY_ARROW, -1, -1, -1, -1, 100}, // level 220 -> 100, every elf has it (2026-12-25, infinity-arrow-elves-1225.sql)
+    // level 220 -> 100, every elf has it (2026-12-25, infinity-arrow-elves-1225.sql); mana 50 -> 0, only AG
+    // (infinity-arrow-no-mana-1227.sql)
+    {AT_SKILL_INFINITY_ARROW, 0, -1, -1, -1, 100},
+    {AT_SKILL_INFINITY_ARROW_STR, 0, -1, -1, -1, -1}, // mana 55 -> 0
     {AT_SKILL_FIREBURST, -1, -1, -1, -1, 60}, // level 74 -> 60, energy stays 79 (2026-12-25, fireburst-scroll-level-60-1225.sql)
     // The skills of the level 220 crystals and scrolls (Skill.bmd says 100 for some), as the server requires.
     {AT_SKILL_STRIKE_OF_DESTRUCTION, -1, -1, -1, -1, 220},
