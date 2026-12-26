@@ -9432,6 +9432,30 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MarketReturnedBought" xml:space="preserve">
     <value>%ls (comprado)</value>
   </data>
+  <data name="MarketColumnStatus" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="MarketColumnBuyer" xml:space="preserve">
+    <value>Comprador</value>
+  </data>
+  <data name="MarketColumnToCollect" xml:space="preserve">
+    <value>A cobrar</value>
+  </data>
+  <data name="MarketStatusSold" xml:space="preserve">
+    <value>Vendido</value>
+  </data>
+  <data name="MarketStatusExpired" xml:space="preserve">
+    <value>Vencido</value>
+  </data>
+  <data name="MarketStatusCancelled" xml:space="preserve">
+    <value>Cancelado</value>
+  </data>
+  <data name="MarketStatusBought" xml:space="preserve">
+    <value>Comprado</value>
+  </data>
+  <data name="MarketCollectTheItem" xml:space="preserve">
+    <value>El objeto</value>
+  </data>
   <data name="MarketNothingToCollectYet" xml:space="preserve">
     <value>No hay nada para cobrar.</value>
   </data>

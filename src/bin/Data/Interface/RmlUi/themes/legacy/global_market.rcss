@@ -168,6 +168,11 @@
 .gm-price { width: 128dp; }
 .gm-seller { width: 60dp; }
 .gm-time { width: 52dp; }
+/* Collect: the status ("Cancelado") and what is left to collect, which takes the price's width plus the Buy button's. */
+.gm-status { width: 52dp; }
+.gm-collect-amount { width: 176dp; }
+/* Below the totals: ten rows show. */
+.gm-collect-rows { height: 140dp; }
 .gm-item.excellent, .gm-sell-item.excellent { color: #4cff80; }
 .gm-item.ancient, .gm-sell-item.ancient { color: #4cd2ff; }
 #panel .gm-row-btn { width: 44dp; height: 13dp; line-height: 13dp; }

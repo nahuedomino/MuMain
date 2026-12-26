@@ -9966,6 +9966,30 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MarketReturnedBought" xml:space="preserve">
     <value>%ls (bought)</value>
   </data>
+  <data name="MarketColumnStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="MarketColumnBuyer" xml:space="preserve">
+    <value>Buyer</value>
+  </data>
+  <data name="MarketColumnToCollect" xml:space="preserve">
+    <value>To collect</value>
+  </data>
+  <data name="MarketStatusSold" xml:space="preserve">
+    <value>Sold</value>
+  </data>
+  <data name="MarketStatusExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="MarketStatusCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="MarketStatusBought" xml:space="preserve">
+    <value>Bought</value>
+  </data>
+  <data name="MarketCollectTheItem" xml:space="preserve">
+    <value>The item</value>
+  </data>
   <data name="MarketNothingToCollectYet" xml:space="preserve">
     <value>Nothing waiting to be collected.</value>
   </data>

@@ -140,10 +140,24 @@
 	</div>
 
 	<div class="gm-page" data-class-hidden="tab != 3">
+		<!-- The totals per currency, then a row per sale (sold to whom, what is left of its payment) and per waiting
+		     item (expired, cancelled or bought). -->
 		<div class="gm-heading">{{labels.proceeds}}</div>
 		<div class="gm-note" data-for="line : credit_lines">{{line}}</div>
-		<div class="gm-heading">{{labels.returned}}</div>
-		<div class="gm-note" data-for="line : returned_lines">{{line}}</div>
+		<div class="gm-row gm-header">
+			<div class="gm-cell gm-item">{{labels.column_item}}</div>
+			<div class="gm-cell gm-status">{{labels.column_status}}</div>
+			<div class="gm-cell gm-seller">{{labels.column_buyer}}</div>
+			<div class="gm-cell gm-collect-amount">{{labels.column_to_collect}}</div>
+		</div>
+		<div class="gm-rows gm-collect-rows scroll-pane">
+			<div class="gm-row" data-for="row : collect_rows">
+				<div class="gm-cell gm-item" data-class-excellent="row.quality == 'excellent'" data-class-ancient="row.quality == 'ancient'">{{row.name}}</div>
+				<div class="gm-cell gm-status">{{row.status}}</div>
+				<div class="gm-cell gm-seller">{{row.buyer}}</div>
+				<div class="gm-cell gm-collect-amount">{{row.amount}}</div>
+			</div>
+		</div>
 		<div class="gm-note">{{collection_empty_text}}</div>
 		<div class="gm-line gm-center">
 			<div class="btn gm-wide-btn" data-event-click="market_collect">{{labels.collect_all}}</div>

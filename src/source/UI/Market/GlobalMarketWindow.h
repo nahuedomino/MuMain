@@ -31,6 +31,17 @@ struct GlobalMarketRowEntry
     bool own = false;
 };
 
+// A row of the Collect tab: a sale whose payment waits, or an item that waits (expired, cancelled or bought).
+struct GlobalMarketCollectEntry
+{
+    Rml::String name;
+    // "excellent", "ancient" or "" -- the theme colours the name.
+    Rml::String quality;
+    Rml::String status;
+    Rml::String buyer;
+    Rml::String amount;
+};
+
 // The fixed texts, built once per opening in the player's language.
 struct GlobalMarketLabels
 {
@@ -38,6 +49,7 @@ struct GlobalMarketLabels
     Rml::String name, search, forMyClass, excellent, ancient, previous, next;
     Rml::String columnItem, columnPrice, columnSeller, columnTimeLeft, buy, own, cancel;
     Rml::String sellHint, price, listButton, announce, proceeds, returned, collectAll, close;
+    Rml::String columnStatus, columnBuyer, columnToCollect;
 };
 
 // The market window's model: the shared window frame's fields (window_shell.rml), the tabs and their contents.
@@ -91,8 +103,9 @@ struct GlobalMarketRmlModel
     std::vector<Rml::String> sellCurrencyLabels;
     int sellCurrencyIndex = 0;
 
-    // Collect.
-    std::vector<Rml::String> creditLines, returnedLines;
+    // Collect: the totals per currency, then a row per sale and per waiting item.
+    std::vector<Rml::String> creditLines;
+    std::vector<GlobalMarketCollectEntry> collectRows;
     Rml::String collectionEmptyText;
 };
 

@@ -323,6 +323,27 @@ std::optional<Collection> ParseCollection(std::span<const std::uint8_t> packet)
         returned.status = static_cast<ReturnStatus>(status);
     }
 
+    // The sales behind the payments; missing on an older server.
+    std::uint8_t saleCount = 0;
+    if (!reader.Byte(saleCount))
+        return collection;
+
+    std::vector<Sale> sales(saleCount);
+    for (auto& sale : sales)
+    {
+        std::uint8_t amountCount = 0;
+        if (!reader.Item(sale.item) || !reader.Name(SellerNameLength, sale.buyer) || !reader.Byte(amountCount))
+            return collection;
+
+        sale.amounts.resize(amountCount);
+        for (auto& amount : sale.amounts)
+        {
+            if (!reader.Byte(amount.group) || !reader.UInt16(amount.number) || !reader.Int64(amount.amount))
+                return collection;
+        }
+    }
+
+    collection.sales = std::move(sales);
     return collection;
 }
 

@@ -765,6 +765,9 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     labels.RegisterMember("returned", &GlobalMarketLabels::returned);
     labels.RegisterMember("collect_all", &GlobalMarketLabels::collectAll);
     labels.RegisterMember("close", &GlobalMarketLabels::close);
+    labels.RegisterMember("column_status", &GlobalMarketLabels::columnStatus);
+    labels.RegisterMember("column_buyer", &GlobalMarketLabels::columnBuyer);
+    labels.RegisterMember("column_to_collect", &GlobalMarketLabels::columnToCollect);
     c.Bind("labels", &model.labels);
 
     c.Bind("tab", &model.tab);
@@ -822,7 +825,14 @@ void CGlobalMarketWindow::BindRmlModel(Rml::DataModelConstructor& c, GlobalMarke
     c.Bind("rules_text", &model.rulesText);
 
     c.Bind("credit_lines", &model.creditLines);
-    c.Bind("returned_lines", &model.returnedLines);
+    auto collectRow = c.RegisterStruct<GlobalMarketCollectEntry>();
+    collectRow.RegisterMember("name", &GlobalMarketCollectEntry::name);
+    collectRow.RegisterMember("quality", &GlobalMarketCollectEntry::quality);
+    collectRow.RegisterMember("status", &GlobalMarketCollectEntry::status);
+    collectRow.RegisterMember("buyer", &GlobalMarketCollectEntry::buyer);
+    collectRow.RegisterMember("amount", &GlobalMarketCollectEntry::amount);
+    c.RegisterArray<std::vector<GlobalMarketCollectEntry>>();
+    c.Bind("collect_rows", &model.collectRows);
     c.Bind("collection_empty_text", &model.collectionEmptyText);
 
     BindEvents(c);
@@ -927,6 +937,9 @@ void CGlobalMarketWindow::SyncLabels()
     labels.returned = Text(I18N::Game::MarketReturnedItems);
     labels.collectAll = Text(I18N::Game::MarketCollectAll);
     labels.close = Text(I18N::Game::Close);
+    labels.columnStatus = Text(I18N::Game::MarketColumnStatus);
+    labels.columnBuyer = Text(I18N::Game::MarketColumnBuyer);
+    labels.columnToCollect = Text(I18N::Game::MarketColumnToCollect);
 
     model.categoryText = Text(std::wstring(UI::Market::GroupName(m_CategoryGroup)) + DropDownMark);
     model.sortText = Text(std::wstring(SortText(m_Sort)) + DropDownMark);
@@ -1079,27 +1092,60 @@ void CGlobalMarketWindow::SyncCollection()
     const auto& collection = CurrentMarket().collection;
     GlobalMarketRmlModel& model = m_RmlView.GetModel();
     model.creditLines.clear();
-    model.returnedLines.clear();
+    model.collectRows.clear();
     if (collection)
     {
         for (const Credit& credit : collection->credits)
             model.creditLines.push_back(Text(UI::Market::FormatPrice(credit.amount, credit.group, credit.number)));
 
+        const auto entryOf = [](const std::vector<std::uint8_t>& data) {
+            GlobalMarketCollectEntry entry;
+            ITEM item{};
+            if (UI::Market::MakeItem(data, item))
+            {
+                entry.name = Text(UI::Market::ItemLabel(item));
+                entry.quality = Quality(item);
+            }
+            else
+            {
+                entry.name = "?";
+            }
+            return entry;
+        };
+
+        // What was sold to whom, and what of its payment is left.
+        for (const Sale& sale : collection->sales)
+        {
+            GlobalMarketCollectEntry entry = entryOf(sale.item);
+            entry.status = Text(I18N::Game::MarketStatusSold);
+            entry.buyer = sale.buyer.empty() ? Rml::String("-") : Rml::String(sale.buyer);
+            std::wstring amount;
+            for (const Credit& part : sale.amounts)
+            {
+                if (!amount.empty())
+                    amount += L" + ";
+                amount += UI::Market::FormatPrice(part.amount, part.group, part.number);
+            }
+            entry.amount = Text(amount);
+            model.collectRows.push_back(std::move(entry));
+        }
+
+        // The items: back from expired or cancelled listings, or bought by the player.
         for (const ReturnedItem& returned : collection->returned)
         {
-            ITEM item{};
-            const std::wstring name =
-                UI::Market::MakeItem(returned.item, item) ? UI::Market::ItemLabel(item) : std::wstring(L"?");
-            const wchar_t* format = returned.status == ReturnStatus::Expired  ? I18N::Game::MarketReturnedExpired
-                                    : returned.status == ReturnStatus::Bought ? I18N::Game::MarketReturnedBought
-                                                                              : I18N::Game::MarketReturnedCancelled;
-            model.returnedLines.push_back(Text(Format(format, name.c_str())));
+            GlobalMarketCollectEntry entry = entryOf(returned.item);
+            entry.status = Text(returned.status == ReturnStatus::Expired  ? I18N::Game::MarketStatusExpired
+                                : returned.status == ReturnStatus::Bought ? I18N::Game::MarketStatusBought
+                                                                          : I18N::Game::MarketStatusCancelled);
+            entry.buyer = "-";
+            entry.amount = Text(I18N::Game::MarketCollectTheItem);
+            model.collectRows.push_back(std::move(entry));
         }
     }
 
     const bool empty = collection && collection->credits.empty() && collection->returned.empty();
     model.collectionEmptyText = empty ? Text(I18N::Game::MarketNothingToCollectYet) : Rml::String();
-    for (const char* field : {"credit_lines", "returned_lines", "collection_empty_text"})
+    for (const char* field : {"credit_lines", "collect_rows", "collection_empty_text"})
         m_RmlView.MarkDirty(field);
 }
 

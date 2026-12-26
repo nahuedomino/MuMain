@@ -203,10 +203,21 @@ struct ReturnedItem
     std::vector<std::uint8_t> item;
 };
 
+// A sold item whose payment waits in the collection box: what was sold, to whom, and what is left to collect.
+struct Sale
+{
+    std::vector<std::uint8_t> item;
+    std::string buyer;
+    // Per currency; two for a price in two currencies.
+    std::vector<Credit> amounts;
+};
+
 struct Collection
 {
     std::vector<Credit> credits;
     std::vector<ReturnedItem> returned;
+    // After the returned items; none from an older server.
+    std::vector<Sale> sales;
 };
 
 // A listing of the player was sold (0B); the payout waits in the collection box.

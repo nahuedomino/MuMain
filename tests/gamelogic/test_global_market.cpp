@@ -314,6 +314,36 @@ TEST_CASE("The collection box gives the credits per currency and the returned it
     REQUIRE(bought->returned.size() == 1);
     CHECK(bought->returned[0].status == ReturnStatus::Bought);
     CHECK(bought->returned[0].item == Kris);
+    CHECK(bought->sales.empty());
+
+    // MU Volta: after the returned items, the sales behind the payments (item, buyer, amounts per currency).
+    const auto withSales = ParseCollection(ServerPacket(0x09)
+                                               .Byte(1)
+                                               .Byte(ZenGroup)
+                                               .Little(0, 2)
+                                               .Little(4'750'000, 8)
+                                               .Byte(0)
+                                               .Byte(1)
+                                               .Item(Kris)
+                                               .Name("Guru")
+                                               .Byte(2)
+                                               .Byte(ZenGroup)
+                                               .Little(0, 2)
+                                               .Little(4'750'000, 8)
+                                               .Byte(14)
+                                               .Little(13, 2)
+                                               .Little(3, 8)
+                                               .Finish());
+    REQUIRE(withSales.has_value());
+    REQUIRE(withSales->sales.size() == 1);
+    CHECK(withSales->sales[0].item == Kris);
+    CHECK(withSales->sales[0].buyer == "Guru");
+    REQUIRE(withSales->sales[0].amounts.size() == 2);
+    CHECK(withSales->sales[0].amounts[0].group == ZenGroup);
+    CHECK(withSales->sales[0].amounts[0].amount == 4'750'000);
+    CHECK(withSales->sales[0].amounts[1].group == 14);
+    CHECK(withSales->sales[0].amounts[1].number == 13);
+    CHECK(withSales->sales[0].amounts[1].amount == 3);
 }
 
 TEST_CASE("The result and the sold notice [market][packets]")
