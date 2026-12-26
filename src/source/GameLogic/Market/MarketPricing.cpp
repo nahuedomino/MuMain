@@ -22,7 +22,7 @@ std::uint32_t ListingFee(const OpenInfo& rules, const Price& price, const Price&
 
 std::uint32_t SalesTax(const OpenInfo& rules, const Price& price)
 {
-    const std::uint64_t percent = std::min<std::uint64_t>(rules.taxPercent, Hundred);
+    const std::uint64_t percent = std::min<std::uint64_t>(price.IsWCoin() ? rules.wCoinTaxPercent : rules.taxPercent, Hundred);
     return static_cast<std::uint32_t>(static_cast<std::uint64_t>(price.amount) * percent / Hundred);
 }
 
