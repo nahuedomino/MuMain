@@ -91,6 +91,8 @@ void CreateFrustrum(float xAspect, float yAspect);
 void CreateFrustrum2D();
 bool TestFrustrum(const vec3_t Position, float Range);
 bool TestFrustrum2D(float x, float y, float Range);
+// The box around the ground that the camera sees, in tiles. Unlike FrustrumBound*, it may reach outside of the map.
+void GetFrustrumHullBox(float& minX, float& minY, float& maxX, float& maxY);
 void CacheActiveFrustum();   // Call once per frame after camera update
 void UpdateFrustrumBounds();
 void ResetFrustrumBoundsFullTerrain();  // Set bounds to cover entire terrain (for scenes without CreateFrustrum)

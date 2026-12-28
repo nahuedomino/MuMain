@@ -189,6 +189,13 @@ mu_add_test(
         MuDep::Cryptopp
 )
 
+# The part of the underwater maps' water surface that a frame draws (Render/Terrain/WaterGrid).
+mu_add_test(
+    NAME water_grid_tests
+    SOURCES
+        test_water_grid.cpp
+)
+
 # The OZT reader of CGlobalBitmap::OpenTga, without the renderer, and the holes it finds in a texture's alpha.
 # It also reads the OZT files shipped in src/bin/Data.
 mu_add_test(

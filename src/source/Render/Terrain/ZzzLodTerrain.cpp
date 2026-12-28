@@ -2776,6 +2776,16 @@ void CacheActiveFrustum()
 #endif
 }
 
+void GetFrustrumHullBox(float& minX, float& minY, float& maxX, float& maxY)
+{
+    const auto [minXIt, maxXIt] = std::minmax_element(FrustrumX, FrustrumX + FrustrumCount);
+    const auto [minYIt, maxYIt] = std::minmax_element(FrustrumY, FrustrumY + FrustrumCount);
+    minX = *minXIt;
+    maxX = *maxXIt;
+    minY = *minYIt;
+    maxY = *maxYIt;
+}
+
 bool TestFrustrum2D(float x, float y, float Range)
 {
     extern EGameScene SceneFlag;

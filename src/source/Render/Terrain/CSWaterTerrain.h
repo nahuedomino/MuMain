@@ -6,6 +6,9 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
+
+#include "Render/Terrain/WaterGrid.h"
 
 class CSWaterTerrain
 {
@@ -17,17 +20,17 @@ private:
     int     m_iWaterPage;
 
     vec3_t  m_vLightVector;
-    vec3_t  m_Vertices[MAX_WATER_GRID * MAX_WATER_GRID];
-    vec3_t  m_Normals[MAX_WATER_GRID * MAX_WATER_GRID];
-    int     m_iTriangleList[MAX_WATER_GRID * MAX_WATER_GRID * 6];
-    int     m_iTriangleListNum;
+    std::vector<std::array<float, 3>> m_Vertices;
+    std::vector<std::array<float, 3>> m_Normals;
+    std::vector<int> m_iTriangleList;
 
     double  m_lastAutoWaveTime;
 
     void    calcBaseWave(void);
     void    calcWave(void);
 
-    void    CreateTerrain(int x, int y);
+    void    CreateTerrain(const Render::Terrain::WaterGrid& grid);
+    float   SurfaceHeight(int x, int y) const;
     void    RenderWaterBitmapTile(float xf, float yf, float lodf, int lodi, vec3_t c[4], bool LightEnable,
                                   float Alpha, float Height, std::uint32_t fallbackColor);
 
@@ -37,7 +40,6 @@ public:
     CSWaterTerrain(int map)
         : m_iMapIndex(map)
         , m_iWaterPage(0)
-        , m_iTriangleListNum(0)
         , m_lastAutoWaveTime(0.0)
     {
         Init();
