@@ -564,8 +564,6 @@ constexpr int ITEM_GROUP_ETC = 15;
 
 #define WATER_TERRAIN_SIZE      256
 #define MAX_WATER_SIZE          4
-#define MAX_WATER_GRID          42
-#define VIEW_WATER_GRID         100
 #define WAVE_SCALE              50.f
 
 //////////////////////////////////////_cswaterterrain end_////////////////////////////////////////////////////

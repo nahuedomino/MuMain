@@ -34,6 +34,9 @@ extern double WorldTime;
 extern float FPS_ANIMATION_FACTOR;
 extern unsigned char TerrainMappingLayer1[];
 extern float TerrainMappingAlpha[];
+extern float FrustrumX[];
+extern float FrustrumY[];
+extern int FrustrumCount;
 
 namespace
 {
@@ -67,6 +70,34 @@ struct ViewScope
     {
         for (int i = 0; i < 3; i++)
             out[i] = g_Camera.Position[i] - g_Camera.Matrix[2][i] * distance;
+    }
+};
+
+// The ground that the camera sees, as a square in tiles; the hull is given back afterwards.
+struct VisibleGroundScope
+{
+    static constexpr int CornerCount = 4;
+    const int savedCount = FrustrumCount;
+    float savedX[CornerCount];
+    float savedY[CornerCount];
+
+    VisibleGroundScope(float minTile, float maxTile)
+    {
+        std::copy_n(FrustrumX, CornerCount, savedX);
+        std::copy_n(FrustrumY, CornerCount, savedY);
+        // Clockwise, as TestFrustrum2D expects it.
+        const float x[CornerCount] = {minTile, minTile, maxTile, maxTile};
+        const float y[CornerCount] = {minTile, maxTile, maxTile, minTile};
+        std::copy_n(x, CornerCount, FrustrumX);
+        std::copy_n(y, CornerCount, FrustrumY);
+        FrustrumCount = CornerCount;
+    }
+
+    ~VisibleGroundScope()
+    {
+        std::copy_n(savedX, CornerCount, FrustrumX);
+        std::copy_n(savedY, CornerCount, FrustrumY);
+        FrustrumCount = savedCount;
     }
 };
 
@@ -526,6 +557,7 @@ TEST_CASE("A Skill Spear's blend mesh light is set where it is created, not by i
 
 TEST_CASE("Drawing Kalima's water again and again leaves its waves as the update stepped them [effects]")
 {
+    const VisibleGroundScope visibleGround(88.f, 112.f);
     auto hero = std::make_unique<CHARACTER>();
     hero->PositionX = 100;
     hero->PositionY = 100;

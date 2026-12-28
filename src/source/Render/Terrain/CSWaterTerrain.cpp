@@ -28,13 +28,26 @@
 
 extern  double   WorldTime;
 extern  float   TerrainMappingAlpha[TERRAIN_SIZE * TERRAIN_SIZE];
-extern  float   g_chrome[MAX_VERTICES][2];
 
 namespace
 {
     constexpr double kAutoWaveIntervalMs = (40.0 / 25.0) * 1000.0; // 1600 ms
     constexpr float kDefaultWaterHeight = 350.0f;
     constexpr float kTileHeightOffset = 400.0f;
+
+    // The water surface under everything the camera sees, whatever the window's shape and the zoom are.
+    Render::Terrain::WaterGrid VisibleWaterGrid()
+    {
+        float minX, minY, maxX, maxY;
+        GetFrustrumHullBox(minX, minY, maxX, maxY);
+        return Render::Terrain::WaterGridCovering(minX, minY, maxX, maxY);
+    }
+
+    bool IsWaterCellVisible(int x, int y)
+    {
+        constexpr float cellsPerTile = Render::Terrain::WaterCellsPerTile;
+        return TestFrustrum2D((x + 0.5f) / cellsPerTile, (y + 0.5f) / cellsPerTile, 0.f);
+    }
 }
 
 void CSWaterTerrain::Init(void)
@@ -61,42 +74,34 @@ void CSWaterTerrain::Render(void)
 {
     if (!gMapManager.InHellas(m_iMapIndex)) return;
 
-    CreateTerrain((Hero->PositionX) * 2, (Hero->PositionY) * 2);
+    CreateTerrain(VisibleWaterGrid());
+    if (m_iTriangleList.empty()) return;
 
-    int i;
-    for (i = 0; i < MAX_WATER_GRID * MAX_WATER_GRID; i++)
+    static thread_local std::vector<mu::Vertex3D> vertices;
+    vertices.resize(m_iTriangleList.size());
+    const std::uint32_t waterColor = mu::PackABGR(0.2f, 0.5f, 0.65f, 1.f);
+    for (std::size_t i = 0; i < vertices.size(); ++i)
     {
-        float* Normal = m_Normals[i];
-        g_chrome[i][0] = Normal[2] * 0.5f + 0.1f;
-        g_chrome[i][1] = Normal[1] * 0.5f + 0.5f;
+        const auto& position = m_Vertices[m_iTriangleList[i]];
+        const auto& normal = m_Normals[m_iTriangleList[i]];
+        // The texture follows the waves: its coordinates come from the normal.
+        vertices[i] = {
+            position[0], position[1], position[2], 0.f, 0.f, 1.f,
+            normal[1] * 0.5f + 0.5f, normal[2] * 0.5f + 0.1f, waterColor,
+        };
     }
-
     EnableAlphaTest();
     BindTexture(BITMAP_MAPTILE);
-    static thread_local std::vector<mu::Vertex3D> vertices;
-    vertices.resize(static_cast<std::size_t>(m_iTriangleListNum));
-    const std::uint32_t waterColor = mu::PackABGR(0.2f, 0.5f, 0.65f, 1.f);
-    for (int j = 0; j < m_iTriangleListNum; ++j)
-    {
-        const int offset = m_iTriangleList[j];
-        vertices[static_cast<std::size_t>(j)] = {
-            m_Vertices[offset][0], m_Vertices[offset][1], m_Vertices[offset][2], 0.f, 0.f, 1.f,
-            g_chrome[offset][1], g_chrome[offset][0], waterColor,
-        };
-    }
     mu::GetRenderer().RenderTriangles(vertices, 0u);
 
+    for (std::size_t i = 0; i < vertices.size(); ++i)
+    {
+        const auto& normal = m_Normals[m_iTriangleList[i]];
+        const float alpha = 1.f - VectorDotProduct(normal, m_vLightVector);
+        vertices[i].color = mu::PackABGR(alpha, alpha * 2.5f, alpha * 3.f, 1.f);
+    }
     EnableAlphaBlend();
     BindTexture(BITMAP_MAPTILE + 1);
-    for (int j = 0; j < m_iTriangleListNum; ++j)
-    {
-        const int offset = m_iTriangleList[j];
-        const float alpha = 1.f - VectorDotProduct(m_Normals[offset], m_vLightVector);
-        vertices[static_cast<std::size_t>(j)] = {
-            m_Vertices[offset][0], m_Vertices[offset][1], m_Vertices[offset][2], 0.f, 0.f, 1.f,
-            g_chrome[offset][1], g_chrome[offset][0], mu::PackABGR(alpha, alpha * 2.5f, alpha * 3.f, 1.f),
-        };
-    }
     mu::GetRenderer().RenderTriangles(vertices, 0u);
 }
 
@@ -114,94 +119,63 @@ void CSWaterTerrain::SpawnAmbientWave(double currentTimeMs)
     m_lastAutoWaveTime = currentTimeMs;
 }
 
-void    CSWaterTerrain::CreateTerrain(int x, int y)
+float CSWaterTerrain::SurfaceHeight(int x, int y) const
 {
-    float   fHeight, fHeight1;
-    int     offset;
-    constexpr int grid = MAX_WATER_GRID / 2;
+    if (x < 0 || y < 0 || x >= WATER_TERRAIN_SIZE || y >= WATER_TERRAIN_SIZE)
+        return kDefaultWaterHeight;
 
-    m_iTriangleListNum = 0;
-    for (int offY = 0, i = y - grid + 6; offY < MAX_WATER_GRID; ++i, offY++)
+    const int offset = x + (y * WATER_TERRAIN_SIZE);
+    const float baseWaves = (m_iWaveHeight[2][offset] + m_iWaveHeight[3][offset]) / 2.f;
+    return kDefaultWaterHeight + (m_iWaveHeight[m_iWaterPage][offset] + baseWaves) * 0.5f;
+}
+
+void CSWaterTerrain::CreateTerrain(const Render::Terrain::WaterGrid& grid)
+{
+    m_iTriangleList.clear();
+    m_Vertices.resize(static_cast<std::size_t>(grid.VertexCount()));
+    m_Normals.assign(static_cast<std::size_t>(grid.VertexCount()), {});
+
+    for (int row = 0; row < grid.rows; ++row)
     {
-        for (int offX = 0, j = x - grid - 4; offX < MAX_WATER_GRID; ++j, offX++)
+        for (int column = 0; column < grid.columns; ++column)
         {
-            if (i < 0 || j < 0) fHeight = kDefaultWaterHeight;
-            else if (i >= WATER_TERRAIN_SIZE || j >= WATER_TERRAIN_SIZE) fHeight = kDefaultWaterHeight;
-            else
-            {
-                offset = j + (i * WATER_TERRAIN_SIZE);
+            const int x = grid.firstX + column;
+            const int y = grid.firstY + row;
+            const int offset = column + (row * grid.columns);
+            m_Vertices[offset] = { x * WAVE_SCALE, y * WAVE_SCALE, SurfaceHeight(x, y) };
 
-                fHeight = m_iWaveHeight[m_iWaterPage][offset] + kDefaultWaterHeight;
-
-                fHeight1 = m_iWaveHeight[2][offset] + kDefaultWaterHeight;
-                fHeight1 += m_iWaveHeight[3][offset] + kDefaultWaterHeight;
-
-                fHeight = (fHeight + fHeight1 / 2.f) * 0.5f;
-            }
-
-            offset = offX + (offY * MAX_WATER_GRID);
-            Vector(static_cast<float>(j) * WAVE_SCALE, static_cast<float>(i) * WAVE_SCALE, fHeight, m_Vertices[offset]);
-            Vector(0.f, 0.f, 0.f, m_Normals[offset]);
-            if (offX >= MAX_WATER_GRID - 1 || offY >= MAX_WATER_GRID - 1)
-            {
-                VectorCopy(m_Normals[offset - 1], m_Normals[offset]);
+            if (column + 1 >= grid.columns || row + 1 >= grid.rows || !IsWaterCellVisible(x, y))
                 continue;
-            }
 
-            if (((offX % 2) == 0 && (offY % 2) == 0) || ((offX % 2) == 1 && (offY % 2) == 1))
-            {
-                m_iTriangleList[m_iTriangleListNum + 0] = offset;
-                m_iTriangleList[m_iTriangleListNum + 1] = offset + 1;
-                m_iTriangleList[m_iTriangleListNum + 2] = offset + 1 + MAX_WATER_GRID;
-
-                m_iTriangleList[m_iTriangleListNum + 3] = offset;
-                m_iTriangleList[m_iTriangleListNum + 4] = offset + 1 + MAX_WATER_GRID;
-                m_iTriangleList[m_iTriangleListNum + 5] = offset + MAX_WATER_GRID;
-            }
+            const int right = offset + 1;
+            const int below = offset + grid.columns;
+            const int belowRight = below + 1;
+            // The diagonals alternate by map cell, so that they stay in place while the grid moves with the camera.
+            if (((x + y) & 1) == 0)
+                m_iTriangleList.insert(m_iTriangleList.end(),
+                                       { offset, right, belowRight, offset, belowRight, below });
             else
-            {
-                m_iTriangleList[m_iTriangleListNum + 0] = offset;
-                m_iTriangleList[m_iTriangleListNum + 1] = offset + 1;
-                m_iTriangleList[m_iTriangleListNum + 2] = offset + MAX_WATER_GRID;
-
-                m_iTriangleList[m_iTriangleListNum + 3] = offset + 1;
-                m_iTriangleList[m_iTriangleListNum + 4] = offset + 1 + MAX_WATER_GRID;
-                m_iTriangleList[m_iTriangleListNum + 5] = offset + MAX_WATER_GRID;
-            }
-
-            m_iTriangleListNum += 6;
+                m_iTriangleList.insert(m_iTriangleList.end(), { offset, right, below, right, belowRight, below });
         }
     }
 
-    std::array<int, MAX_WATER_GRID * MAX_WATER_GRID> normalUseCounts{};
-    vec3_t  normalV;
-    for (int j = 0; j < m_iTriangleListNum; j += 3)
+    for (std::size_t i = 0; i < m_iTriangleList.size(); i += 3)
     {
-        const int v1 = m_iTriangleList[j + 0];
-        const int v2 = m_iTriangleList[j + 1];
-        const int v3 = m_iTriangleList[j + 2];
-
-        FaceNormalize(m_Vertices[v1], m_Vertices[v2], m_Vertices[v3], normalV);
-
-        VectorAdd(normalV, m_Normals[v1], m_Normals[v1]);
-        VectorAdd(normalV, m_Normals[v2], m_Normals[v2]);
-        VectorAdd(normalV, m_Normals[v3], m_Normals[v3]);
-
-        normalUseCounts[v1]++;
-        normalUseCounts[v2]++;
-        normalUseCounts[v3]++;
-    }
-
-    for (int i = 0; i < MAX_WATER_GRID * MAX_WATER_GRID; ++i)
-    {
-        if (normalUseCounts[i] > 0)
+        const int* corners = &m_iTriangleList[i];
+        vec3_t faceNormal;
+        FaceNormalize(m_Vertices[corners[0]].data(), m_Vertices[corners[1]].data(), m_Vertices[corners[2]].data(),
+                      faceNormal);
+        for (int corner = 0; corner < 3; ++corner)
         {
-            const float invCount = 1.0f / static_cast<float>(normalUseCounts[i]);
-            m_Normals[i][0] *= invCount;
-            m_Normals[i][1] *= invCount;
-            m_Normals[i][2] *= invCount;
-            VectorNormalize(m_Normals[i]);
+            auto& normal = m_Normals[corners[corner]];
+            VectorAdd(faceNormal, normal, normal);
         }
+    }
+
+    for (auto& normal : m_Normals)
+    {
+        if (normal[0] != 0.f || normal[1] != 0.f || normal[2] != 0.f)
+            VectorNormalize(normal.data());
     }
 }
 
@@ -270,17 +244,11 @@ void    CSWaterTerrain::calcBaseWave(void)
     */
     int MaxHeight;
     int offset;
-    int HeroX = static_cast<int>((Hero->PositionX) * 2);
-    int HeroY = static_cast<int>((Hero->PositionY) * 2);
-    /*
-        int HeroX = ( Hero->Object.Position[0]/TERRAIN_SCALE )*2;
-        int HeroY = ( Hero->Object.Position[1]/TERRAIN_SCALE )*2;
-    */
-
-    int StartX = std::max<int>(0, HeroX - (VIEW_WATER_GRID / 2));
-    int StartY = std::max<int>(0, HeroY - (VIEW_WATER_GRID / 2));
-    int EndX = std::min<int>(WATER_TERRAIN_SIZE, HeroX + (VIEW_WATER_GRID / 2));
-    int EndY = std::min<int>(WATER_TERRAIN_SIZE, HeroY + (VIEW_WATER_GRID / 2));
+    const Render::Terrain::WaterGrid grid = VisibleWaterGrid();
+    const int StartX = std::max<int>(0, grid.firstX);
+    const int StartY = std::max<int>(0, grid.firstY);
+    const int EndX = std::min<int>(WATER_TERRAIN_SIZE, grid.firstX + grid.columns);
+    const int EndY = std::min<int>(WATER_TERRAIN_SIZE, grid.firstY + grid.rows);
     for (int i = StartY; i < EndY; i++)        //  y
     {
         for (int j = StartX; j < EndX; j++)    //  x
