@@ -17,6 +17,7 @@
 #include "UI/RmlBridge/RmlDialogCanvas.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/RmlBridge/RmlInputFieldType.h"
 #include "UI/RmlBridge/RmlNumericInputFilter.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
@@ -368,7 +369,7 @@ void CGenericConfirmDialog::ApplyInputFieldConfig(const Rml::String& value)
     // Order matters: changing "type" makes RmlUi tear down and rebuild the element's InputType
     // (ElementFormControlInput::OnAttributeChange), dropping whatever value it held -- so the
     // type/limit go on first and the seeded value last.
-    field->SetAttribute("type", m_Active.input->masked ? "password" : "text");
+    UI::RmlBridge::SetInputFieldType(*field, m_Active.input->masked ? "password" : "text");
     field->SetAttribute("maxlength", m_Active.input->maxLength);
     field->SetClass(UI::RmlBridge::NumericFieldClass, m_Active.input->numericOnly);
 
