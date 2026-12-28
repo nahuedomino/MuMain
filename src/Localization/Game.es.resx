@@ -9549,4 +9549,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="FollowStoppedByMuHelper" xml:space="preserve">
     <value>Dejaste de seguir: el MU Helper está activo.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>El personaje está desconectado.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>El personaje no existe.</value>
+  </data>
 </root>

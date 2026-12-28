@@ -9263,4 +9263,10 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Der Charakter ist offline.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Der Charakter existiert nicht.</value>
+  </data>
 </root>

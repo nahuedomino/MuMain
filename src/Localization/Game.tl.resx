@@ -9133,4 +9133,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Offline ang karakter.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Walang ganoong karakter.</value>
+  </data>
 </root>

@@ -10083,4 +10083,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="FollowStoppedByMuHelper" xml:space="preserve">
     <value>Follow stopped: the MU Helper is on.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>The character is offline.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>The character does not exist.</value>
+  </data>
 </root>

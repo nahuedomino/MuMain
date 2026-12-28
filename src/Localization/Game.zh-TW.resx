@@ -9133,4 +9133,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>轉生 %d</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>該角色不在線上。</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>該角色不存在。</value>
+  </data>
 </root>
