@@ -661,3 +661,76 @@ TEST_CASE("The hit interval follows the attack speed down to the server's floor 
     CHECK(MinimumHitInterval(100).count() == 330);
     CHECK(MinimumHitInterval(1000).count() == 60);
 }
+
+namespace
+{
+constexpr ActionSkillType Finisher = static_cast<ActionSkillType>(43);
+constexpr int ComboSkillAg = 10;
+
+// A combo of three skills, each for 10 AG.
+void UseCombo(HelperActionFixture& fixture, bool fallback)
+{
+    auto config = MUHelper::g_MuHelper.GetConfig();
+    config.aiSkill = {Primary, Extra, Finisher};
+    config.bUseCombo = true;
+    config.bFallbackBasicAttack = fallback;
+    MUHelper::g_MuHelper.Load(config);
+    for (const auto skill : {Primary, Extra, Finisher})
+        fixture.attributes[skill].AbilityGuage = ComboSkillAg;
+    fixture.machine.Character.ManaMax = fixture.machine.Character.SkillManaMax = 100;
+}
+} // namespace
+
+TEST_CASE("A combo short of AG hits plainly until all three skills can be paid [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, true);
+
+    // Enough for two skills only: no combo is started.
+    fixture.machine.Character.SkillMana = 29;
+    fixture.Tick();
+    CHECK(submittedCasts.empty());
+    CHECK(basicAttacks.size() == 1);
+
+    fixture.machine.Character.SkillMana = 30;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 1);
+    CHECK(submittedCasts[0].first == Primary);
+
+    // A started combo only needs what is left of it.
+    fixture.machine.Character.SkillMana = 20;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 2);
+    CHECK(submittedCasts[1].first == Extra);
+
+    // One that runs dry starts over from the first skill.
+    fixture.machine.Character.SkillMana = 9;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 2);
+    CHECK(basicAttacks.size() == 2);
+    fixture.machine.Character.SkillMana = 30;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 3);
+    CHECK(submittedCasts[2].first == Primary);
+}
+
+TEST_CASE("A combo that costs more AG than the maximum starts with full AG [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, true);
+    fixture.machine.Character.SkillMana = fixture.machine.Character.SkillManaMax = 25;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 1);
+    CHECK(basicAttacks.empty());
+}
+
+TEST_CASE("Without the basic attack fallback a combo waits for AG as before [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, false);
+    fixture.machine.Character.SkillMana = 5;
+    castResults[Primary] = GameLogic::Automation::SkillResult::NotReady;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 1);
+    CHECK(basicAttacks.empty());
+}

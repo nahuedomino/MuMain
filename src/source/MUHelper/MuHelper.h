@@ -79,6 +79,7 @@ private:
     bool IsShortOfManaFor(ActionSkillType iSkill) const;
     int SimulateBasicAttack(int iTarget);
     int SimulateComboAttack();
+    bool IsShortForRestOfCombo() const;
     int GetNearestTarget();
     int GetFarthestAttackingTarget();
     // MU Volta: the nearest player who attacked the hero (GameLogic::Combat::HeroAggressors) and the helper may fight
