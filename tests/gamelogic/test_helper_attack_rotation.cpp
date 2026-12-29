@@ -1027,3 +1027,28 @@ TEST_CASE("A refused conditional skill yields to the rotation for a helper secon
     }
     CHECK(fixture.Select(4, 5) != ExtraOne);
 }
+
+TEST_CASE("A plain attack waits while a monster's hit staggers the hero [basic_attack]")
+{
+    using namespace GameLogic::Automation;
+    SkillFixture fixture;
+    fixture.PrepareKnightCast(Primary);
+    auto characters = std::make_unique<CHARACTER[]>(MAX_CHARACTERS_CLIENT);
+    auto* previous = CharactersClient;
+    CharactersClient = characters.get();
+    fixture.hero.PositionX = fixture.hero.PositionY = MovementStartTile;
+    auto& target = characters[0];
+    target.Key = 123;
+    target.Object.Live = true;
+    target.Object.Kind = KIND_MONSTER;
+    for (auto* object : {&fixture.hero.Object, &target.Object})
+        object->Position[0] = object->Position[1] = (MovementStartTile + 0.5f) * TERRAIN_SCALE;
+
+    // The stagger replaces the swing's animation, so it does not count as a swing in progress.
+    fixture.hero.Object.CurrentAction = PLAYER_SHOCK;
+    CHECK_FALSE(IsSwingInProgress());
+    CHECK(AttackObject(target.Key, false, 6) == AttackResult::Busy);
+    CHECK(fixture.hero.Object.CurrentAction == PLAYER_SHOCK);
+    CHECK(SelectedCharacter == -1);
+    CharactersClient = previous;
+}

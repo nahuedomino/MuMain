@@ -129,6 +129,7 @@ namespace MUHelper
 
         m_attackSkills.Reset();
         m_iTotalCost = 0;
+        m_nextBasicAttackAt = {};
         m_iComboState = 0;
         m_iCurrentBuffIndex = 0;
         m_iCurrentBuffPartyIndex = 0;
@@ -1119,6 +1120,11 @@ namespace MUHelper
             return 0;
         }
 
+        if (m_now < m_nextBasicAttackAt)
+        {
+            return 0;
+        }
+
         // Players only when fighting back at one (PvP Counterattack); otherwise monsters, as it always was.
         const bool bAllowPlayers = IsPlayerTarget(iTarget) && GetCounterattackTarget() == iTarget;
         const AttackResult result = GameLogic::Automation::AttackObject(iTarget, bAllowPlayers, m_iHuntingDistance);
@@ -1128,7 +1134,13 @@ namespace MUHelper
             ForgetTarget(iTarget, result == AttackResult::NoPath || result == AttackResult::Blocked);
         }
 
-        return result == AttackResult::Attacked ? 1 : 0;
+        if (result != AttackResult::Attacked)
+        {
+            return 0;
+        }
+
+        m_nextBasicAttackAt = m_now + GameLogic::Automation::MinimumHitInterval(CharacterAttribute->AttackSpeed);
+        return 1;
     }
 
     int CMuHelper::Regroup()
