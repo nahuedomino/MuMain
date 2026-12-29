@@ -9133,4 +9133,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>Puno na ang listahan ng item (12 item). Magbura ng isa para makapagdagdag.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>Masyadong mahaba ang pangalan. Sapat na ang bahagi nito.</value>
+  </data>
 </root>

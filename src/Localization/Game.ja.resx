@@ -7765,4 +7765,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>アイテムリストがいっぱいです（12個）。追加するには1つ削除してください。</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>名前が長すぎます。名前の一部だけで十分です。</value>
+  </data>
 </root>

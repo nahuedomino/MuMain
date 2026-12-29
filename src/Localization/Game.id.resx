@@ -9133,4 +9133,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>Daftar item penuh (12 item). Hapus satu untuk menambah yang lain.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>Nama terlalu panjang. Sebagian nama sudah cukup.</value>
+  </data>
 </root>

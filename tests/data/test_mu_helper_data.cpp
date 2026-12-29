@@ -54,3 +54,41 @@ TEST_CASE("Helper data keeps the server's setting in byte 30 [data][helper]")
 
     CHECK(reinterpret_cast<const BYTE*>(&saved)[ServerSettingByte] == MinimumSockets);
 }
+
+TEST_CASE("Every extra item the helper list accepts is saved [data][helper][extra_items]")
+{
+    using MUHelper::AddExtraItemResult;
+    MUHelper::ConfigData config;
+    for (size_t i = 0; i < MUHelper::MaxExtraItems; ++i)
+    {
+        CHECK(MUHelper::AddExtraItem(config, L"Fourteen char" + std::wstring(1, static_cast<wchar_t>(L'a' + i))) ==
+              AddExtraItemResult::Added);
+    }
+
+    PRECEIVE_MUHELPER_DATA saved{};
+    MUHelper::ConfigDataSerDe::Serialize(config, saved);
+    MUHelper::ConfigData loaded;
+    MUHelper::ConfigDataSerDe::Deserialize(saved, loaded);
+    CHECK(loaded.aExtraItems.size() == 12);
+    CHECK(loaded.aExtraItems == config.aExtraItems);
+}
+
+TEST_CASE("The helper list refuses what could not be saved [data][helper][extra_items]")
+{
+    using MUHelper::AddExtraItemResult;
+    MUHelper::ConfigData config;
+    CHECK(MUHelper::AddExtraItem(config, L"Crest of Monarch") == AddExtraItemResult::NameTooLong);
+    CHECK(config.aExtraItems.empty());
+
+    for (wchar_t letter = L'a'; config.aExtraItems.size() < MUHelper::MaxExtraItems; ++letter)
+    {
+        MUHelper::AddExtraItem(config, std::wstring(1, letter));
+    }
+    CHECK(MUHelper::AddExtraItem(config, L"Bless") == AddExtraItemResult::ListFull);
+    CHECK(config.aExtraItems.size() == 12);
+    // One that is already listed takes no more room.
+    CHECK(MUHelper::AddExtraItem(config, L"a") == AddExtraItemResult::Added);
+
+    config.aExtraItems.erase(L"a");
+    CHECK(MUHelper::AddExtraItem(config, L"Bless") == AddExtraItemResult::Added);
+}

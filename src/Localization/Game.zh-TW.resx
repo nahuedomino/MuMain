@@ -9133,4 +9133,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>轉生 %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>物品清單已滿（12個）。請先刪除一個再新增。</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>名稱過長。輸入名稱的一部分即可。</value>
+  </data>
 </root>

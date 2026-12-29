@@ -9192,4 +9192,10 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="FollowStoppedByMuHelper" xml:space="preserve">
     <value>Você parou de seguir: o MU Helper está ativo.</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>A lista de itens está cheia (12 itens). Apague um para adicionar outro.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>O nome é longo demais. Basta uma parte do nome.</value>
+  </data>
 </root>

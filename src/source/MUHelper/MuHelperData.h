@@ -4,6 +4,7 @@
 #include <set>
 #include <array>
 #include <string>
+#include <type_traits>
 #include "Network/Server/WSclient.h"
 
 namespace MUHelper
@@ -111,6 +112,20 @@ namespace MUHelper
         // they were received.
         std::array<BYTE, sizeof(PRECEIVE_MUHELPER_DATA::_UnusedPadding)> aUnusedBytes{};
     } ConfigData;
+
+    // The saved data has room for this many extra item names, each with its terminating zero.
+    inline constexpr std::size_t MaxExtraItems = std::extent_v<decltype(PRECEIVE_MUHELPER_DATA::ExtraItems), 0>;
+    inline constexpr std::size_t ExtraItemNameBytes = std::extent_v<decltype(PRECEIVE_MUHELPER_DATA::ExtraItems), 1>;
+
+    enum class AddExtraItemResult
+    {
+        Added,
+        ListFull,
+        NameTooLong,
+    };
+
+    // Adds an item name to pick up, unless it could not be saved: saving dropped such names without a word.
+    AddExtraItemResult AddExtraItem(ConfigData& config, const std::wstring& name);
 
     class ConfigDataSerDe
     {

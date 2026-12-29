@@ -362,7 +362,18 @@ void CMuHelperConfigWindow::AddExtraItem()
         return;
 
     const std::wstring name = StringUtils::NarrowToWide(model.itemName);
-    UI::MuHelper::StagedConfig().aExtraItems.insert(name);
+    // A refused name stays in the field, so the player can shorten it or make room.
+    switch (MUHelper::AddExtraItem(UI::MuHelper::StagedConfig(), name))
+    {
+    case AddExtraItemResult::ListFull:
+        g_pSystemLogBox->AddText(I18N::Game::MuHelperItemListFull, TYPE_ERROR_MESSAGE);
+        return;
+    case AddExtraItemResult::NameTooLong:
+        g_pSystemLogBox->AddText(I18N::Game::MuHelperItemNameTooLong, TYPE_ERROR_MESSAGE);
+        return;
+    case AddExtraItemResult::Added:
+        break;
+    }
     m_selectedExtraItem = model.itemName;
 
     model.itemName.clear();
