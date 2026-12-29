@@ -29,6 +29,7 @@
     {"index": 18, "name": {"en": "LostTower5", "es": "TorrePerdida5", "pt": "TorrePerdida5"}, "command": "LostTower5", "level": 60, "zen": 7000, "gate": 37},
     {"index": 19, "name": {"en": "LostTower6", "es": "TorrePerdida6", "pt": "TorrePerdida6"}, "command": "LostTower6", "level": 70, "zen": 7500, "gate": 39},
     {"index": 20, "name": {"en": "LostTower7", "es": "TorrePerdida7", "pt": "TorrePerdida7"}, "command": "LostTower7", "level": 70, "zen": 8000, "gate": 41},
+    {"index": 50, "name": {"en": "LostTower8", "es": "TorrePerdida8", "pt": "TorrePerdida8"}, "command": "LostTower8", "level": 100, "zen": 8500},
     {"index": 21, "name": {"en": "Tarkan", "es": "Tarkan", "pt": "Tarkan"}, "command": "Tarkan", "level": 140, "zen": 8000, "gate": 57},
     {"index": 22, "name": {"en": "Tarkan2", "es": "Tarkan2", "pt": "Tarkan2"}, "command": "Tarkan2", "level": 140, "zen": 8500, "gate": 77},
     {"index": 25, "name": {"en": "Aida1", "es": "Aida1", "pt": "Aida1"}, "command": "Aida1", "level": 150, "zen": 8500, "gate": 119},
