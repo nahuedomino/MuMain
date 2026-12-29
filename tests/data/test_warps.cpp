@@ -169,7 +169,13 @@ TEST_CASE("Warps: the shipped file reads without problems and writes back as it 
     const Data::Maps::WarpsLoadResult result = Data::Maps::LoadWarpsFile(ShippedFile());
     INFO(Messages(result.issues));
     CHECK(result.issues.empty());
-    CHECK(result.list.warps.size() == 37);
+    REQUIRE(result.list.warps.size() == 38);
+    // MU Volta: LostTower8 (50) is listed right after LostTower7 (20).
+    const auto lostTower7 = std::find_if(result.list.warps.begin(), result.list.warps.end(),
+                                         [](const Warp& warp) { return warp.index == 20; });
+    REQUIRE(lostTower7 != result.list.warps.end());
+    REQUIRE(std::next(lostTower7) != result.list.warps.end());
+    CHECK(std::next(lostTower7)->index == 50);
 
     const std::optional<std::string> text = Data::ReadTextFile(ShippedFile());
     REQUIRE(text);
