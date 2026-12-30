@@ -5,6 +5,7 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Engine/Object/ZzzObject.h"
+#include "GameLogic/Automation/Attack.h"
 #include "GameLogic/Automation/Pickup.h"
 #include "GameLogic/Automation/Repair.h"
 #include "GameLogic/Automation/Skill.h"
@@ -40,6 +41,8 @@ std::vector<std::pair<ActionSkillType, int>> submittedCasts;
 std::map<ActionSkillType, GameLogic::Automation::SkillResult> castResults;
 std::map<int, GameLogic::Automation::SkillResult> targetCastResults;
 std::vector<int> pickupAttempts;
+std::vector<int> basicAttacks;
+GameLogic::Automation::AttackResult basicAttackResult;
 GameLogic::Automation::PickupResult pickupResult;
 
 struct HelperActionFixture
@@ -65,6 +68,8 @@ struct HelperActionFixture
         castResults.clear();
         targetCastResults.clear();
         pickupAttempts.clear();
+        basicAttacks.clear();
+        basicAttackResult = GameLogic::Automation::AttackResult::Busy;
         pickupResult = GameLogic::Automation::PickupResult::NoPath;
         for (int drop = 0; drop < previousDropLive.size(); ++drop)
             std::copy_n(Items[DropSlot - drop].Object.Position, 3, previousDropPositions[drop].begin());
@@ -180,6 +185,17 @@ SkillResult CastSkill(ActionSkillType skill, bool, int targetKey, bool, int)
         return target->second;
     const auto result = castResults.find(skill);
     return result == castResults.end() ? SkillResult::Cast : result->second;
+}
+
+AttackResult AttackObject(int targetKey, bool, int)
+{
+    basicAttacks.push_back(targetKey);
+    return basicAttackResult;
+}
+
+bool IsSwingInProgress()
+{
+    return false;
 }
 
 bool IsSelfPositionSkill(ActionSkillType)
@@ -617,4 +633,104 @@ TEST_CASE("Starting the helper stops following a character [helper_actions][foll
 
     CHECK(MUHelper::g_MuHelper.IsActive());
     CHECK(g_iFollowCharacter == -1);
+}
+
+TEST_CASE("Plain hits keep the server's pace when a monster's hit cuts the swing short [helper_actions][basic_attack]")
+{
+    using namespace std::chrono_literals;
+    HelperActionFixture fixture;
+    auto config = MUHelper::g_MuHelper.GetConfig();
+    config.aiSkill = {0, 0, 0};
+    config.bFallbackBasicAttack = true;
+    MUHelper::g_MuHelper.Load(config);
+    fixture.machine.Character.AttackSpeed = 100; // 330 ms between hits
+    basicAttackResult = GameLogic::Automation::AttackResult::Attacked;
+
+    fixture.Tick(250ms);
+    CHECK(basicAttacks.size() == 1);
+    fixture.Tick(250ms);
+    CHECK(basicAttacks.size() == 1);
+    fixture.Tick(100ms);
+    CHECK(basicAttacks.size() == 2);
+}
+
+TEST_CASE("The hit interval follows the attack speed down to the server's floor [helper_actions][basic_attack]")
+{
+    using GameLogic::Automation::MinimumHitInterval;
+    CHECK(MinimumHitInterval(0).count() == 450);
+    CHECK(MinimumHitInterval(100).count() == 330);
+    CHECK(MinimumHitInterval(1000).count() == 60);
+}
+
+namespace
+{
+constexpr ActionSkillType Finisher = static_cast<ActionSkillType>(43);
+constexpr int ComboSkillAg = 10;
+
+// A combo of three skills, each for 10 AG.
+void UseCombo(HelperActionFixture& fixture, bool fallback)
+{
+    auto config = MUHelper::g_MuHelper.GetConfig();
+    config.aiSkill = {Primary, Extra, Finisher};
+    config.bUseCombo = true;
+    config.bFallbackBasicAttack = fallback;
+    MUHelper::g_MuHelper.Load(config);
+    for (const auto skill : {Primary, Extra, Finisher})
+        fixture.attributes[skill].AbilityGuage = ComboSkillAg;
+    fixture.machine.Character.ManaMax = fixture.machine.Character.SkillManaMax = 100;
+}
+} // namespace
+
+TEST_CASE("A combo short of AG hits plainly until all three skills can be paid [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, true);
+
+    // Enough for two skills only: no combo is started.
+    fixture.machine.Character.SkillMana = 29;
+    fixture.Tick();
+    CHECK(submittedCasts.empty());
+    CHECK(basicAttacks.size() == 1);
+
+    fixture.machine.Character.SkillMana = 30;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 1);
+    CHECK(submittedCasts[0].first == Primary);
+
+    // A started combo only needs what is left of it.
+    fixture.machine.Character.SkillMana = 20;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 2);
+    CHECK(submittedCasts[1].first == Extra);
+
+    // One that runs dry starts over from the first skill.
+    fixture.machine.Character.SkillMana = 9;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 2);
+    CHECK(basicAttacks.size() == 2);
+    fixture.machine.Character.SkillMana = 30;
+    fixture.Tick();
+    REQUIRE(submittedCasts.size() == 3);
+    CHECK(submittedCasts[2].first == Primary);
+}
+
+TEST_CASE("A combo that costs more AG than the maximum starts with full AG [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, true);
+    fixture.machine.Character.SkillMana = fixture.machine.Character.SkillManaMax = 25;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 1);
+    CHECK(basicAttacks.empty());
+}
+
+TEST_CASE("Without the basic attack fallback a combo waits for AG as before [helper_actions][combo]")
+{
+    HelperActionFixture fixture;
+    UseCombo(fixture, false);
+    fixture.machine.Character.SkillMana = 5;
+    castResults[Primary] = GameLogic::Automation::SkillResult::NotReady;
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 1);
+    CHECK(basicAttacks.empty());
 }

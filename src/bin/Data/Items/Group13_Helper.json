@@ -3041,9 +3041,9 @@
       "description": [
         {
           "text": {
-            "en": "Experience +10% for 1 hour",
-            "es": "Experiencia +10% durante 1 hora",
-            "pt": "Experiência +10% por 1 hora"
+            "en": "Experience +10% for 3 hours, until you log out",
+            "es": "Experiencia +10% durante 3 horas, hasta que te desconectes",
+            "pt": "Experiência +10% por 3 horas, até você sair do jogo"
           },
           "color": "blue"
         },
@@ -3089,9 +3089,9 @@
       "description": [
         {
           "text": {
-            "en": "Experience +10% and zen per drop +10% for 1 hour",
-            "es": "Experiencia +10% y zen por drop +10% durante 1 hora",
-            "pt": "Experiência +10% e zen por drop +10% por 1 hora"
+            "en": "Experience +10% and zen per drop +10% for 3 hours, until you log out",
+            "es": "Experiencia +10% y zen por drop +10% durante 3 horas, hasta que te desconectes",
+            "pt": "Experiência +10% e zen por drop +10% por 3 horas, até você sair do jogo"
           },
           "color": "blue"
         },
@@ -3858,9 +3858,9 @@
       "description": [
         {
           "text": {
-            "en": "Experience and master experience +10%, automatic life recovery +5% for 1 hour",
-            "es": "Experiencia y experiencia maestra +10%, recuperación de vida +5% durante 1 hora",
-            "pt": "Experiência e experiência mestre +10%, recuperação de vida +5% por 1 hora"
+            "en": "Experience and master experience +10%, automatic life recovery +5% for 3 hours, until you log out",
+            "es": "Experiencia y experiencia maestra +10%, recuperación de vida +5% durante 3 horas, hasta que te desconectes",
+            "pt": "Experiência e experiência mestre +10%, recuperação de vida +5% por 3 horas, até você sair do jogo"
           },
           "color": "blue"
         },
@@ -5235,9 +5235,9 @@
       "description": [
         {
           "text": {
-            "en": "Master experience +10% for 1 hour",
-            "es": "Experiencia maestra +10% durante 1 hora",
-            "pt": "Experiência mestre +10% por 1 hora"
+            "en": "Master experience +10% for 3 hours, until you log out",
+            "es": "Experiencia maestra +10% durante 3 horas, hasta que te desconectes",
+            "pt": "Experiência mestre +10% por 3 horas, até você sair do jogo"
           },
           "color": "blue"
         },
@@ -5282,9 +5282,9 @@
       "description": [
         {
           "text": {
-            "en": "Master experience +10% and zen per drop +10% for 1 hour",
-            "es": "Experiencia maestra +10% y zen por drop +10% durante 1 hora",
-            "pt": "Experiência mestre +10% e zen por drop +10% por 1 hora"
+            "en": "Master experience +10% and zen per drop +10% for 3 hours, until you log out",
+            "es": "Experiencia maestra +10% y zen por drop +10% durante 3 horas, hasta que te desconectes",
+            "pt": "Experiência mestre +10% e zen por drop +10% por 3 horas, até você sair do jogo"
           },
           "color": "blue"
         },

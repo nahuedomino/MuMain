@@ -1290,4 +1290,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>转生 %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>物品列表已满（12个）。请先删除一个再添加。</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>名称过长。输入名称的一部分即可。</value>
+  </data>
 </root>

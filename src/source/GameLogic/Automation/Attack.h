@@ -7,6 +7,8 @@
 // helper's original behaviour, unchanged.
 #pragma once
 
+#include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <string_view>
 
@@ -50,6 +52,15 @@ inline constexpr float BasicAttackRangeBow = 6.0f;
         return BasicAttackRangeBow;
     }
     return spearEquipped ? BasicAttackRangeSpear : BasicAttackRangeDefault;
+}
+
+// The shortest time between two plain hits the server accepts at this attack speed (OpenMU's SpeedHackDetectPlugIn:
+// 450 ms minus 1.2 ms per point, at least 60 ms). Faster hits are answered with a speed hack warning.
+[[nodiscard]] constexpr std::chrono::milliseconds MinimumHitInterval(int attackSpeed)
+{
+    constexpr int BaseMs = 450;
+    constexpr int FloorMs = 60;
+    return std::chrono::milliseconds(std::max(FloorMs, BaseMs - attackSpeed * 12 / 10));
 }
 
 [[nodiscard]] constexpr std::string_view ResultName(AttackResult result)

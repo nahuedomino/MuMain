@@ -129,6 +129,7 @@ namespace MUHelper
 
         m_attackSkills.Reset();
         m_iTotalCost = 0;
+        m_nextBasicAttackAt = {};
         m_iComboState = 0;
         m_iCurrentBuffIndex = 0;
         m_iCurrentBuffPartyIndex = 0;
@@ -1023,12 +1024,48 @@ namespace MUHelper
             }
         }
 
+        // Without the mana and AG for the rest of the combo the helper hits plainly until they are back, and then
+        // starts the combo from its first skill: casting one skill at a time would spend the AG as it recovers.
+        if (m_config.bFallbackBasicAttack && IsShortForRestOfCombo())
+        {
+            m_iComboState = 0;
+            return Hero->Movement ? 1 : SimulateBasicAttack(m_iCurrentTarget);
+        }
+
         if (SimulateAttack((ActionSkillType)m_config.aiSkill[m_iComboState]))
         {
             m_iComboState = (m_iComboState + 1) % 3;
         }
 
         return 1;
+    }
+
+    bool CMuHelper::IsShortForRestOfCombo() const
+    {
+        DWORD mana = 0;
+        DWORD skillMana = 0;
+        for (size_t i = m_iComboState; i < m_config.aiSkill.size(); i++)
+        {
+            int iMana = 0;
+            int iSkillMana = 0;
+            gSkillManager.GetSkillInformation(m_config.aiSkill[i], 1, nullptr, &iMana, nullptr, &iSkillMana);
+            mana += std::max(iMana, 0);
+            skillMana += std::max(iSkillMana, 0);
+        }
+
+        // A combo that costs more than the maximum is started with everything full.
+        if (CharacterAttribute->Mana < std::min<DWORD>(mana, CharacterAttribute->ManaMax))
+        {
+            // The cast, which is skipped here, is what drinks the mana potion otherwise.
+            const int iPotionIndex = g_pMyInventory->FindManaItemIndex();
+            if (iPotionIndex != -1)
+            {
+                SendRequestUse(iPotionIndex, 0);
+            }
+            return true;
+        }
+
+        return CharacterAttribute->SkillMana < std::min<DWORD>(skillMana, CharacterAttribute->SkillManaMax);
     }
 
     int CMuHelper::SimulateAttack(ActionSkillType iSkill)
@@ -1119,6 +1156,11 @@ namespace MUHelper
             return 0;
         }
 
+        if (m_now < m_nextBasicAttackAt)
+        {
+            return 0;
+        }
+
         // Players only when fighting back at one (PvP Counterattack); otherwise monsters, as it always was.
         const bool bAllowPlayers = IsPlayerTarget(iTarget) && GetCounterattackTarget() == iTarget;
         const AttackResult result = GameLogic::Automation::AttackObject(iTarget, bAllowPlayers, m_iHuntingDistance);
@@ -1128,7 +1170,13 @@ namespace MUHelper
             ForgetTarget(iTarget, result == AttackResult::NoPath || result == AttackResult::Blocked);
         }
 
-        return result == AttackResult::Attacked ? 1 : 0;
+        if (result != AttackResult::Attacked)
+        {
+            return 0;
+        }
+
+        m_nextBasicAttackAt = m_now + GameLogic::Automation::MinimumHitInterval(CharacterAttribute->AttackSpeed);
+        return 1;
     }
 
     int CMuHelper::Regroup()

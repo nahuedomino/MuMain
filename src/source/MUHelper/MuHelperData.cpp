@@ -4,6 +4,32 @@
 namespace MUHelper
 {
 
+namespace
+{
+// False for a name that doesn't fit with its terminating zero, or that has characters the saved data can't hold.
+bool WriteExtraItemName(const std::wstring& name, char (&field)[ExtraItemNameBytes])
+{
+    const size_t bytes = wcstombs(field, name.c_str(), ExtraItemNameBytes);
+    return bytes != static_cast<size_t>(-1) && bytes < ExtraItemNameBytes;
+}
+} // namespace
+
+AddExtraItemResult AddExtraItem(ConfigData& config, const std::wstring& name)
+{
+    char field[ExtraItemNameBytes] = {};
+    if (!WriteExtraItemName(name, field))
+    {
+        return AddExtraItemResult::NameTooLong;
+    }
+    if (config.aExtraItems.size() >= MaxExtraItems && config.aExtraItems.count(name) == 0)
+    {
+        return AddExtraItemResult::ListFull;
+    }
+
+    config.aExtraItems.insert(name);
+    return AddExtraItemResult::Added;
+}
+
 void ConfigDataSerDe::Serialize(const ConfigData& gameData, PRECEIVE_MUHELPER_DATA& netData)
 {
     memset(&netData, 0, sizeof(netData));
@@ -126,15 +152,14 @@ void ConfigDataSerDe::Serialize(const ConfigData& gameData, PRECEIVE_MUHELPER_DA
     int iItemIndex = 0;
     for (const auto& wsItem : gameData.aExtraItems)
     {
-        if (iItemIndex >= 12)
+        if (iItemIndex >= static_cast<int>(MaxExtraItems))
         {
             break;
         }
 
-        size_t n = wcstombs(netData.ExtraItems[iItemIndex], wsItem.c_str(), 15);
-        if (n == (size_t)-1 || n == 15)
+        if (!WriteExtraItemName(wsItem, netData.ExtraItems[iItemIndex]))
         {
-            memset(netData.ExtraItems[iItemIndex], 0, 15);
+            memset(netData.ExtraItems[iItemIndex], 0, ExtraItemNameBytes);
         }
         iItemIndex++;
     }

@@ -2949,9 +2949,10 @@ enum
     // MU Volta: the VIP tickets of the in-game shop; the server adds their days to the account.
     ITEM_VIP_TICKET_15_DAYS = ITEM_POTION + 170,
     ITEM_VIP_TICKET_30_DAYS = ITEM_POTION + 171,
-    // MU Volta: the W Coin buffs of calendar days (seals of 3 and 7 days, 7-day Cherry Blossom Wine, EXP pack).
+    // MU Volta: the buffs of calendar days: for W Coin the seals of 3 and 7 days, the 7-day Cherry Blossom Wine and
+    // the EXP pack (172-177), for Goblin Points the seals of 1 day (178, 179).
     ITEM_TIMED_BUFF_FIRST = ITEM_POTION + 172,
-    ITEM_TIMED_BUFF_LAST = ITEM_POTION + 177,
+    ITEM_TIMED_BUFF_LAST = ITEM_POTION + 179,
     ITEM_SCROLL_OF_POISON = ITEM_ETC + 0,
     ITEM_SCROLL_OF_METEORITE = ITEM_ETC + 1,
     ITEM_SCROLL_OF_LIGHTING = ITEM_ETC + 2,

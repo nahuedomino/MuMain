@@ -9263,4 +9263,10 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Warp resets %d" xml:space="preserve">
     <value>R %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>Die Itemliste ist voll (12 Items). Lösche eines, um ein anderes hinzuzufügen.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>Der Name ist zu lang. Ein Teil des Namens genügt.</value>
+  </data>
 </root>

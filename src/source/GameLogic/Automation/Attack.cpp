@@ -162,10 +162,20 @@ AttackResult AttackObject(int targetKey, bool allowPlayers, int huntingDistance)
         return AttackResult::SafeZone;
     }
 
+    // A monster's hit cuts the swing short with the shock animation, which is not a swing: attacking again right
+    // away sent several hits in a row, and the server warned about a speed hack. MoveHero waits for it as well.
+    if (Hero->Object.CurrentAction == PLAYER_SHOCK)
+    {
+        SelectedCharacter = previousSelection;
+        return AttackResult::Busy;
+    }
+
     Hero->MovementType = MOVEMENT_ATTACK;
     ActionTarget = targetIndex;
-    Attacking = 1;
     Action(Hero, &Hero->Object, true);
+    // The caller decides about the next hit. Leaving Attacking at 1 also started the game's own auto-attack on this
+    // target, whose hits came on top of the caller's (CastSkill does the same after a skill).
+    Attacking = -1;
     return AttackResult::Attacked;
 }
 } // namespace GameLogic::Automation

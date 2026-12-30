@@ -79,6 +79,7 @@ private:
     bool IsShortOfManaFor(ActionSkillType iSkill) const;
     int SimulateBasicAttack(int iTarget);
     int SimulateComboAttack();
+    bool IsShortForRestOfCombo() const;
     int GetNearestTarget();
     int GetFarthestAttackingTarget();
     // MU Volta: the nearest player who attacked the hero (GameLogic::Combat::HeroAggressors) and the helper may fight
@@ -116,6 +117,8 @@ private:
     std::map<int, std::chrono::steady_clock::time_point> m_targetRetryAt;
     int m_iCurrentItem;
     int m_iCurrentTarget;
+    // No plain hit before this: a swing cut short by a monster's hit must not speed up the next one.
+    std::chrono::steady_clock::time_point m_nextBasicAttackAt;
     int m_iCurrentBuffIndex;
     int m_iCurrentBuffPartyIndex;
     int m_iCurrentHealPartyIndex;

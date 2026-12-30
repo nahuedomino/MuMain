@@ -9549,4 +9549,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="FollowStoppedByMuHelper" xml:space="preserve">
     <value>Dejaste de seguir: el MU Helper está activo.</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>La lista de ítems está llena (12 ítems). Borra uno para agregar otro.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>El nombre es demasiado largo. Basta con una parte del nombre.</value>
+  </data>
 </root>

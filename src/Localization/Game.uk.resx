@@ -9150,4 +9150,10 @@
   <data name="Warp resets %d" xml:space="preserve">
     <value>Р %d</value>
   </data>
+  <data name="MuHelperItemListFull" xml:space="preserve">
+    <value>Список предметів заповнений (12 предметів). Видаліть один, щоб додати інший.</value>
+  </data>
+  <data name="MuHelperItemNameTooLong" xml:space="preserve">
+    <value>Назва занадто довга. Достатньо її частини.</value>
+  </data>
 </root>
