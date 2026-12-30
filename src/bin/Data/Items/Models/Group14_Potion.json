@@ -2128,6 +2128,20 @@
         "shineBelowPlus3": "seal"
       },
       "renderStyle": "sealOfWealth"
+    },
+    {
+      "number": 180,
+      "model": "characterCard",
+      "inventory": {
+        "anchor": [0.5, 0.7],
+        "offset": [0.002, -0.04],
+        "rotation": [270, 0, 0],
+        "scale": 0.0028
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "scale": 1
+      }
     }
   ]
 }

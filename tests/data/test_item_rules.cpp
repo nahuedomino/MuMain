@@ -324,14 +324,14 @@ TEST_CASE("Item categories come from the item data [data][items][rules]")
     CHECK_FALSE(IsVipTicket(&rageFighterCard));
     CHECK_FALSE(IsVipTicket(nullptr));
 
-    // MU Volta: the buffs of calendar days (14/172-179) are used with a right-click too.
-    for (int number = 172; number <= 179; ++number)
+    // MU Volta: the buffs of calendar days (14/172-180) are used with a right-click too.
+    for (int number = 172; number <= 180; ++number)
     {
         const ITEM timedBuff = MakeItem(ITEM_POTION + number);
         CHECK(IsTimedBuffItem(&timedBuff));
     }
     CHECK_FALSE(IsTimedBuffItem(&vipTicket30));
-    const ITEM afterTimedBuffs = MakeItem(ITEM_POTION + 180);
+    const ITEM afterTimedBuffs = MakeItem(ITEM_POTION + 181);
     CHECK_FALSE(IsTimedBuffItem(&afterTimedBuffs));
     CHECK_FALSE(IsTimedBuffItem(nullptr));
 

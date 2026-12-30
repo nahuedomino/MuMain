@@ -5833,6 +5833,47 @@
       "sellable": false,
       "personalShopSellable": false,
       "repairable": false
+    },
+    {
+      "number": 180,
+      "name": {
+        "en": "Weekend Pack",
+        "es": "Pack Fin de Semana",
+        "pt": "Pacote Fim de Semana"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: VIP and both seals for 3 days.",
+            "es": "Clic derecho: VIP y los dos sellos por 3 días.",
+            "pt": "Clique direito: VIP e os dois selos por 3 dias."
+          }
+        },
+        {
+          "text": {
+            "en": "VIP: experience +20%, /offlevel up to 12 hours.",
+            "es": "VIP: experiencia +20%, /offlevel hasta 12 horas.",
+            "pt": "VIP: experiência +20%, /offlevel até 12 horas."
+          }
+        },
+        {
+          "text": {
+            "en": "72 hours, online or not. Can't be traded.",
+            "es": "72 horas, conectado o no. No se puede comerciar.",
+            "pt": "72 horas, online ou não. Não pode ser negociado."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "tradable": false,
+      "droppable": false,
+      "sellable": false,
+      "personalShopSellable": false,
+      "repairable": false
     }
   ]
 }
