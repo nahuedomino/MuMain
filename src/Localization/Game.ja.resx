@@ -7771,4 +7771,10 @@
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>名前が長すぎます。名前の一部だけで十分です。</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>キャラクターはオフラインです。</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>キャラクターは存在しません。</value>
+  </data>
 </root>

@@ -7,6 +7,7 @@
 #include "Core/Utilities/Log/MuLogger.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Chat/WhisperResultText.h"
 #include "UI/Chat/IncomingFilters.h"
 #include "UI/Combat/SiegeUpdates.h"
 #include "UI/Events/DoppelgangerUpdates.h"
@@ -538,7 +539,6 @@ int FirstTime = 0;
 
 bool LogOut = false;
 
-wchar_t ChatWhisperID[MAX_USERNAME_SIZE + 1];
 
 int MoveCount = 0;
 
@@ -2183,13 +2183,9 @@ void ReceiveChatWhisper(const BYTE* ReceiveBuffer)
 void ReceiveChatWhisperResult(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
-    switch (Data->Value)
+    if (const wchar_t* text = UI::Chat::WhisperResultText(Data->Value))
     {
-    case 0:
-    {
-        UI::Chat::PostChat(ChatWhisperID, I18N::Game::NoUsers, mu::ui::window::TYPE_ERROR_MESSAGE,
-                                mu::ui::window::TYPE_WHISPER_MESSAGE);
-    }
+        UI::Chat::PostChat(L"", text, mu::ui::window::TYPE_ERROR_MESSAGE, mu::ui::window::TYPE_WHISPER_MESSAGE);
     }
 }
 

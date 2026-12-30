@@ -9578,4 +9578,10 @@ Pełny ekran przełącza monitor na wybraną rozdzielczość.</value>
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>Nazwa jest za długa. Wystarczy część nazwy.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Postać jest offline.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Postać nie istnieje.</value>
+  </data>
 </root>

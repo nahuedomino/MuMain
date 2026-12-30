@@ -9139,4 +9139,10 @@
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>Masyadong mahaba ang pangalan. Sapat na ang bahagi nito.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Offline ang karakter.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Walang ganoong karakter.</value>
+  </data>
 </root>

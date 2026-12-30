@@ -10089,4 +10089,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>This name is too long. Part of the name is enough.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>The character is offline.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>The character does not exist.</value>
+  </data>
 </root>

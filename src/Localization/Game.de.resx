@@ -9269,4 +9269,10 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>Der Name ist zu lang. Ein Teil des Namens genügt.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Der Charakter ist offline.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Der Charakter existiert nicht.</value>
+  </data>
 </root>

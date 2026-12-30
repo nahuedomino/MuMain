@@ -9555,4 +9555,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>El nombre es demasiado largo. Basta con una parte del nombre.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>El personaje está desconectado.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>El personaje no existe.</value>
+  </data>
 </root>

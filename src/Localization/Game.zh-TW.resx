@@ -9139,4 +9139,10 @@
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>名稱過長。輸入名稱的一部分即可。</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>該角色不在線上。</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>該角色不存在。</value>
+  </data>
 </root>

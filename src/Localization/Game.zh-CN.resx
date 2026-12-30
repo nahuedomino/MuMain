@@ -1296,4 +1296,10 @@
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>名称过长。输入名称的一部分即可。</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>该角色不在线。</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>该角色不存在。</value>
+  </data>
 </root>

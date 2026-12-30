@@ -9156,4 +9156,10 @@
   <data name="MuHelperItemNameTooLong" xml:space="preserve">
     <value>Название слишком длинное. Достаточно его части.</value>
   </data>
+  <data name="WhisperReceiverOffline" xml:space="preserve">
+    <value>Персонаж не в сети.</value>
+  </data>
+  <data name="WhisperReceiverDoesNotExist" xml:space="preserve">
+    <value>Персонаж не существует.</value>
+  </data>
 </root>
