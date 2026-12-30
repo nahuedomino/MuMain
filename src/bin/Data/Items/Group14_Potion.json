@@ -5765,6 +5765,74 @@
       "droppable": false,
       "sellable": false,
       "repairable": false
+    },
+    {
+      "number": 178,
+      "name": {
+        "en": "Seal of Ascension (1 day)",
+        "es": "Sello de Ascensión (1 día)",
+        "pt": "Selo da Ascensão (1 dia)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience +10% for 1 day.",
+            "es": "Clic derecho: experiencia +10% por 1 día.",
+            "pt": "Clique direito: experiência +10% por 1 dia."
+          }
+        },
+        {
+          "text": {
+            "en": "24 hours, online or not. Can't be traded.",
+            "es": "24 horas, conectado o no. No se puede comerciar.",
+            "pt": "24 horas, online ou não. Não pode ser negociado."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "tradable": false,
+      "droppable": false,
+      "sellable": false,
+      "personalShopSellable": false,
+      "repairable": false
+    },
+    {
+      "number": 179,
+      "name": {
+        "en": "Seal of Wealth (1 day)",
+        "es": "Sello de Riqueza (1 día)",
+        "pt": "Selo da Riqueza (1 dia)"
+      },
+      "tags": ["cashShop"],
+      "description": [
+        {
+          "text": {
+            "en": "Right-click: experience and zen +10% for 1 day.",
+            "es": "Clic derecho: experiencia y zen +10% por 1 día.",
+            "pt": "Clique direito: experiência e zen +10% por 1 dia."
+          }
+        },
+        {
+          "text": {
+            "en": "24 hours, online or not. Can't be traded.",
+            "es": "24 horas, conectado o no. No se puede comerciar.",
+            "pt": "24 horas, online ou não. Não pode ser negociado."
+          }
+        }
+      ],
+      "groundLabels": [{"style": "cashShopItem"}],
+      "tooltipLayout": "noClassLines",
+      "width": 1,
+      "height": 1,
+      "tradable": false,
+      "droppable": false,
+      "sellable": false,
+      "personalShopSellable": false,
+      "repairable": false
     }
   ]
 }

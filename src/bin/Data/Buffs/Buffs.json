@@ -933,7 +933,7 @@
         "number": 43
       },
       "duration": {
-        "values": 1800
+        "values": 10800
       },
       "powerUps": [
         {
@@ -2484,7 +2484,7 @@
         "number": 85
       },
       "duration": {
-        "values": 1800
+        "values": 3600
       },
       "powerUps": [
         {
@@ -2518,7 +2518,7 @@
         "number": 86
       },
       "duration": {
-        "values": 1800
+        "values": 3600
       },
       "powerUps": [
         {
@@ -2552,7 +2552,7 @@
         "number": 87
       },
       "duration": {
-        "values": 1800
+        "values": 3600
       },
       "powerUps": [
         {
@@ -2848,7 +2848,7 @@
         "number": 62
       },
       "duration": {
-        "values": 1800
+        "values": 10800
       },
       "powerUps": [
         {
@@ -3357,7 +3357,7 @@
         "number": 93
       },
       "duration": {
-        "values": 1800
+        "values": 10800
       },
       "powerUps": [
         {
@@ -3396,7 +3396,7 @@
         "number": 94
       },
       "duration": {
-        "values": 1800
+        "values": 10800
       },
       "powerUps": [
         {

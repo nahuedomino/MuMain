@@ -232,7 +232,7 @@ TEST_CASE("Every item's tooltip is as recorded [data][items][tooltip]")
                     changedTooltips.emplace_back(key, text);
                 }
             });
-        CHECK(tooltips == 919 * 30 * 16); // MU Volta: + the VIP tickets 14/170 and 14/171, the timed buffs 14/172-177
+        CHECK(tooltips == 921 * 30 * 16); // MU Volta: + the VIP tickets 14/170 and 14/171, the timed buffs 14/172-179
     }
     SetItemTooltipTextMeasure(nullptr);
 
@@ -554,7 +554,8 @@ TEST_CASE("An item's tooltip shows the values and duration of its buff [data][it
     CHECK(values.addOptionValue1 == addOption.m_byValue1);
     CHECK(values.addOptionValue2 == addOption.m_byValue2);
     CHECK(Engine::Items::TooltipValues::GetItemTooltipValue(values, "addOptionValue1") == static_cast<int>(addOption.m_byValue1));
-    CHECK(values.addOptionTime == addOption.m_Time);
+    // MU Volta: the short seals of the Goblin Point shop last 3 hours, not the row's half hour.
+    CHECK(values.addOptionTime == 3 * 60 * 60);
     // How long it lasts is written only when a line asks for it.
     const std::optional<std::string> duration =
         Engine::Items::TooltipValues::GetItemTooltipText(values, "addOptionDuration");
@@ -565,7 +566,7 @@ TEST_CASE("An item's tooltip shows the values and duration of its buff [data][it
 // The values and durations of the buffs that items give moved from the item add option table (ItemAddOption.bmd) to
 // Data/Buffs/Buffs.json (buffs design B13). They are Webzen's Season 6 numbers, so every item buff keeps its item's
 // row: its options in their order, under the names of Webzen's add option codes (zTeam's S6 ItemAddOption.h, IGCN's for
-// 60 to 68), and its time.
+// 60 to 68), and its time. MU Volta: the seals and Cherry Blossoms of the Goblin Point shop last longer than their row.
 TEST_CASE("Every item buff keeps the values and duration of its item's add option row [data][items][buffs]")
 {
     ClientDataScope client(ClientDirectory);
@@ -607,6 +608,16 @@ TEST_CASE("Every item buff keeps the values and duration of its item's add optio
     };
     // Webzen's level options: the auras add their value per level of the hero.
     const std::set<int> perLevel = {66, 67};
+    // MU Volta: buff number -> seconds, as the server has them (mu-volta-client, server-sql/goblin-seals-1230.sql).
+    const std::map<int, int> ownDurations = {
+        {29, 10800},  // Seal of Ascension
+        {78, 3600},   // Cherry Blossom Wine
+        {79, 3600},   // Cherry Blossom Rice Cake
+        {80, 3600},   // Cherry Blossom Flower Petal
+        {87, 10800},  // Seal of Healing
+        {101, 10800}, // Master Seal of Ascension
+        {102, 10800}, // Master Seal of Wealth
+    };
     int itemBuffs = 0;
     for (const Data::Buffs::BuffDefinition& buff : g_BuffDatabase.GetAll())
     {
@@ -643,7 +654,10 @@ TEST_CASE("Every item buff keeps the values and duration of its item's add optio
             ++powerUp;
         }
         CHECK(powerUp == buff.powerUps.size());
-        CHECK(GameLogic::Buffs::GetDuration(buff) == static_cast<int>(row.m_Time));
+        const auto ownDuration = ownDurations.find(buff.number);
+        const int expectedDuration =
+            ownDuration != ownDurations.end() ? ownDuration->second : static_cast<int>(row.m_Time);
+        CHECK(GameLogic::Buffs::GetDuration(buff) == expectedDuration);
         ++itemBuffs;
     }
     // 44: MU Volta's buff 103 is the VIP buff (no item), not Gladiator's Honor (13/95).
