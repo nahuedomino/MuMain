@@ -490,7 +490,9 @@ bool mu::ui::window::CCommandWindow::CommandGuild(CHARACTER* pSelectedChar)
         g_pSystemLogBox->AddText(I18N::Game::YouAreAlreadyInAGuild, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
     }
-    if ((pSelectedChar->GuildMarkIndex < 0) || (pSelectedChar->GuildStatus != G_MASTER))
+    // The guild master and the assistant master can both accept new members.
+    const bool canAcceptMembers = pSelectedChar->GuildStatus == G_MASTER || pSelectedChar->GuildStatus == G_SUB_MASTER;
+    if (pSelectedChar->GuildMarkIndex < 0 || !canAcceptMembers)
     {
         g_pSystemLogBox->AddText(I18N::Game::TheUserIsNotAGuildMaster, mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return false;
